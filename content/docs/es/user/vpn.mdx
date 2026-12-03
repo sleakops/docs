@@ -44,7 +44,7 @@ Cópialo e impórtalo en el cliente Pritunl, y podrás conectarte:
 </Zoom>
 
 :::tip
-Si tu cuenta usa la nueva VPN (V2) y el cliente Pritunl no puede importar el perfil, puede que la red desde la que te conectas no tenga permitido llegar al servidor VPN. Un administrador puede permitirla en **Allowed IPs for port 443** (ver más abajo).
+Si tu cuenta usa la nueva VPN (V2) y el cliente Pritunl no puede importar el perfil (se agota el tiempo de espera), puede que un administrador haya restringido el puerto 443 a algunas redes y la tuya no esté entre ellas. Un administrador puede agregarla, o abrir el puerto a todos, en **Allowed IPs for port 443** (ver más abajo).
 :::
 
 ## Configura tu VPN
@@ -91,6 +91,8 @@ Las rutas marcadas como **Managed** no se pueden cambiar ni quitar: cubren la re
 
 ### IPs permitidas para el puerto 443
 
-El puerto 443 del servidor VPN está cerrado por defecto, salvo para SleakOps. Agrega los rangos de IP de quienes importan su perfil desde el enlace, porque su cliente Pritunl lo descarga desde este puerto. Una vez conectado a la VPN, la interfaz web está disponible en la dirección privada de la VPN, así que no necesita rangos. Usa `0.0.0.0/0` solo para abrirlo a todos. Guardar esto no desconecta a nadie.
+Cuando los usuarios importan su perfil desde el enlace, su cliente Pritunl lo descarga por el puerto 443 del servidor VPN, desde la red en la que están. Los servidores VPN nuevos arrancan **abiertos a todos**, así que el enlace funciona desde cualquier red. Revisa el ajuste actual en esta sección y cámbialo si lo necesitas.
 
-Ingresa los rangos en **Allowed ranges** (IPv4 en notación CIDR, por ejemplo `203.0.113.0/24`) y haz clic en **Save allowed IPs**. El cambio tarda uno o dos minutos en aplicarse.
+Para limitar quién llega a él, elige **Only these ranges**, ingresa los rangos en **Allowed ranges** (IPv4 en notación CIDR, por ejemplo `203.0.113.0/24`) y haz clic en **Save port 443 access**. SleakOps siempre puede llegar al puerto. Los usuarios de cualquier otra red ya no pueden importar su perfil desde el enlace y, sin rangos en la lista, no puede nadie. Para deshacerlo, elige **Open to everyone** y guarda.
+
+Una vez conectado a la VPN, la interfaz web está disponible en la dirección privada de la VPN, elijas lo que elijas aquí. El cambio tarda uno o dos minutos en aplicarse y no desconecta a nadie.

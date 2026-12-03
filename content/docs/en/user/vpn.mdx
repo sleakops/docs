@@ -44,7 +44,7 @@ Copy it and import it into the Pritunl client, and you'll be able to connect to 
 </Zoom>
 
 :::tip
-If your account uses the new VPN (V2) and the Pritunl client can't import the profile, the network you are on may not be allowed to reach the VPN server. An admin can allow it in **Allowed IPs for port 443** (see below).
+If your account uses the new VPN (V2) and the Pritunl client can't import the profile (it times out), an admin may have restricted port 443 to some networks, and the one you are on is not among them. An admin can add it, or open the port to everyone, in **Allowed IPs for port 443** (see below).
 :::
 
 ## Configure your VPN
@@ -91,6 +91,8 @@ Routes marked **Managed** can't be changed or removed: they cover the account's 
 
 ### Allowed IPs for port 443
 
-Port 443 of the VPN server is closed by default, except to SleakOps. Add the IP ranges of the people who import their profile from the link, because their Pritunl client downloads it from this port. Once connected to the VPN, the web interface is available at the VPN's private address, so it needs no ranges. Use `0.0.0.0/0` only to open it to everyone. Saving this does not disconnect anyone.
+When users import their profile from the link, their Pritunl client downloads it through port 443 of the VPN server, from the network they are on. New VPN servers start **open to everyone**, so the link works from any network. Check the current setting in this section and change it if you need to.
 
-Enter the ranges in **Allowed ranges** (IPv4 in CIDR notation, e.g. `203.0.113.0/24`) and click **Save allowed IPs**. The change takes a minute or two to apply.
+To limit who can reach it, choose **Only these ranges**, enter the ranges in **Allowed ranges** (IPv4 in CIDR notation, e.g. `203.0.113.0/24`) and click **Save port 443 access**. SleakOps can always reach the port. Users on any other network can no longer import their profile from the link, and with no ranges listed nobody can. To undo it, choose **Open to everyone** and save.
+
+Once connected to the VPN, the web interface is available at the VPN's private address, whatever you choose here. The change takes a minute or two to apply and does not disconnect anyone.
