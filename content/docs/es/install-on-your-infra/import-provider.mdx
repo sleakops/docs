@@ -43,6 +43,18 @@ Usá el flujo por defecto ([Providers](/docs/provider)) cuando quieras que Sleak
      />
    </Zoom>
 
+## Si tus cuentas de AWS están vacías
+
+Activá **My AWS accounts are empty** (aparece debajo del toggle de importación) cuando traés cuentas de AWS vacías y no tenés acceso a la cuenta management de tu organización. SleakOps prepara cada cuenta desde cero en lugar de conectar una red existente.
+
+1. Creá el provider con los dos toggles activados. El wizard omite **Connect to AWS** y te lleva directo a **Accounts & Networking**.
+2. Hacé clic en **Install SleakOps in account** y elegí **Security** como **Account type**, con su AWS account ID. Agregá primero la cuenta security: los otros tipos quedan deshabilitados hasta que se crea.
+3. Iniciá sesión en la cuenta de AWS security y hacé clic en **Open CloudFormation** para ejecutar el stack ahí.
+4. Cuando la cuenta security esté creada, agregá las demás de la misma forma, eligiendo **Management**, **Development** o **Production** como tipo. Cada tipo se usa una sola vez por provider.
+5. Para cada cuenta, iniciá sesión en esa cuenta de AWS y ejecutá su stack de CloudFormation.
+
+No hace falta completar ningún formulario de red: una vez que corre el stack, SleakOps crea la red, los roles y los accesos de la cuenta por sí solo, y la cuenta muestra **Setting up access…** hasta que está lista. Cuando las cuentas management, development y production están listas, SleakOps conecta sus redes.
+
 ## Próximo paso
 
 Desde **Accounts & Networking**, [conectá tus cuentas de AWS existentes](/docs/install-on-your-infra/import-accounts) al provider.
