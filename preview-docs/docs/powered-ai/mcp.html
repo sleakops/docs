@@ -13,8 +13,8 @@
 
 <link rel="alternate" type="application/rss+xml" href="/preview-docs/changelog/rss.xml" title="SleakOps Documentation RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/preview-docs/changelog/atom.xml" title="SleakOps Documentation Atom Feed"><link rel="stylesheet" href="/preview-docs/assets/css/styles.d6e8485f.css">
-<script src="/preview-docs/assets/js/runtime~main.e74b16e2.js" defer="defer"></script>
-<script src="/preview-docs/assets/js/main.5f897b44.js" defer="defer"></script>
+<script src="/preview-docs/assets/js/runtime~main.4f799140.js" defer="defer"></script>
+<script src="/preview-docs/assets/js/main.b9ef0669.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -42,7 +42,7 @@
 <li class="">A session lasts up to 8 hours. When it expires the client asks you to sign in again in the browser.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="gateway-mode">Gateway mode<a href="#gateway-mode" class="hash-link" aria-label="Direct link to Gateway mode" title="Direct link to Gateway mode" translate="no">​</a></h2>
-<p>The server runs in <strong>gateway mode</strong>: instead of loading 70+ tool definitions into your agent&#x27;s context, it exposes only two meta-tools:</p>
+<p>The server runs in <strong>gateway mode</strong>: instead of loading 60+ tool definitions into your agent&#x27;s context, it exposes only two meta-tools:</p>
 <ul>
 <li class=""><code>search_tools(query)</code> — without a query returns the full catalog (tool name + one-line summary); with a query returns the best matches with their full description and input schema.</li>
 <li class=""><code>execute_tool(tool_name, arguments)</code> — runs any tool by name, validating the arguments against its schema.</li>
@@ -56,7 +56,6 @@
 <p>The import tools register resources that already exist in your AWS accounts — SleakOps manages them without recreating them:</p>
 <ul>
 <li class=""><strong>Dependencies</strong> — &quot;Import the RDS instance prod-main-db as a dependency of my-app&quot; (database imports ask for their credentials).</li>
-<li class=""><strong>Workloads</strong> — import the workloads of an existing Helm release as a SleakOps project.</li>
 </ul>
 <p>Onboarding a new AWS account (provider, account, network configuration) and importing an EKS cluster are done with the console&#x27;s import wizard, not through the MCP.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="deploying-a-static-site-end-to-end">Deploying a static site end-to-end<a href="#deploying-a-static-site-end-to-end" class="hash-link" aria-label="Direct link to Deploying a static site end-to-end" title="Direct link to Deploying a static site end-to-end" translate="no">​</a></h3>
@@ -66,8 +65,8 @@
 <li class=""><strong>Attach the site&#x27;s domain</strong> — &quot;Serve it at landing.dev.example.com&quot;. The agent calls <code>create_static</code>; the URL must be a direct subdomain of the environment&#x27;s domain. Do this <strong>before</strong> the first deployment: a static project&#x27;s deployable workloads are its Statics, so a deployment without one is rejected.</li>
 <li class=""><strong>First publish is automatic</strong> — once the site&#x27;s domain is active, SleakOps triggers the first build and its deploy on its own.</li>
 <li class=""><strong>Ship updates</strong> — &quot;Build main and deploy it when it finishes&quot;. The agent chains <code>trigger_build</code>, <code>create_release</code>, <code>create_deployment</code>, <code>approve_deployment</code> and <code>wait_for_deployment</code>. Each deploy syncs the build output to the project&#x27;s bucket and invalidates the CloudFront cache of every Static with invalidate on deploy enabled (the default).</li>
-<li class=""><strong>Refresh the cache on demand</strong> — &quot;Invalidate the cache of the landing site&quot;. The agent calls <code>invalidate_static</code>, useful when invalidate on deploy is disabled or you need to force a refresh.</li>
 </ol>
+<p>To refresh a site&#x27;s cache on demand — invalidate on deploy disabled, or a forced refresh — use <strong>Invalidate cache</strong> in the Static&#x27;s detail in the console.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-mcp-does-not-do">What the MCP does not do<a href="#what-the-mcp-does-not-do" class="hash-link" aria-label="Direct link to What the MCP does not do" title="Direct link to What the MCP does not do" translate="no">​</a></h2>
 <p>Two things stay a deliberate decision in the console:</p>
 <ul>
@@ -75,6 +74,11 @@
 <li class=""><strong>Creating or reconfiguring the platform&#x27;s own infrastructure</strong> — clusters, cluster addons, environments, providers and AWS accounts. Those operations cost money and reshape your AWS footprint.</li>
 </ul>
 <p>The agent can still <strong>read</strong> all of it to answer questions and diagnose, and node pools are fully manageable: sizing a cluster&#x27;s capacity is day-to-day work.</p>
+<p>Two operations are not part of the hosted MCP&#x27;s catalog either:</p>
+<ul>
+<li class=""><strong>Invalidating a static site&#x27;s cache on demand</strong> — see the end of <a href="#deploying-a-static-site-end-to-end" class="">Deploying a static site end-to-end</a>.</li>
+<li class=""><strong>Importing the workloads of an existing Helm release</strong> as a SleakOps project — use <strong>Import Project</strong> in the console (<a class="" href="/preview-docs/docs/project/import-project">Import a project</a>).</li>
+</ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="faqs">FAQs<a href="#faqs" class="hash-link" aria-label="Direct link to FAQs" title="Direct link to FAQs" translate="no">​</a></h2>
 <details class="details_lb9f alert alert--info details_b_Ee" data-collapsed="true"><summary><h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="my-client-says-it-cant-connect">My client says it can&#x27;t connect<a href="#my-client-says-it-cant-connect" class="hash-link" aria-label="Direct link to My client says it can&#x27;t connect" title="Direct link to My client says it can&#x27;t connect" translate="no">​</a></h3></summary><div><div class="collapsibleContent_i85q"><p>Check that your client supports remote MCP servers over HTTP with OAuth, and that the entry uses <code>&quot;type&quot;: &quot;http&quot;</code> with the URL <code>https://mcp.sleakops.com/mcp</code>. If the browser never opens, clear the client&#x27;s stored MCP tokens and reconnect so it starts a fresh sign-in.</p></div></div></details>
 <details class="details_lb9f alert alert--info details_b_Ee" data-collapsed="true"><summary><h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="it-asks-me-to-sign-in-again">It asks me to sign in again<a href="#it-asks-me-to-sign-in-again" class="hash-link" aria-label="Direct link to It asks me to sign in again" title="Direct link to It asks me to sign in again" translate="no">​</a></h3></summary><div><div class="collapsibleContent_i85q"><p>Sessions last up to 8 hours; after that the server rejects the old access and your client reopens the sign-in page. Signing in again is all that&#x27;s needed.</p></div></div></details>
