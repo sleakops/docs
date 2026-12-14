@@ -27,7 +27,7 @@ Los upgrades los crea SleakOps. Vos actuás sobre los que ya están encolados pa
 
 Upgrades vive en `/upgrades/` y tiene una entrada dedicada en el footer del sidebar para usuarios Admin y Editor.
 
-Cuando hay al menos un upgrade **Pending**, el ícono del sidebar se vuelve rojo y muestra un contador con la cantidad de upgrades pendientes en todas las cuentas.
+Cuando hay al menos un upgrade **Pending** o en **Error**, el ícono del sidebar se vuelve rojo y muestra un contador con la cantidad de esos upgrades en todas las cuentas.
 
 ## Leer la tabla de Upgrades
 
@@ -47,7 +47,7 @@ Filtrá la tabla por **State** (Pending, In Progress, Completed, Error), **Accou
 | **Estado** | **Significado** |
 |---|---|
 | **Pending** | Agendado pero no iniciado. Lo podés ejecutar ahora o mover su fecha. |
-| **Running** | Ejecución en curso. El upgrade no se puede cancelar ni reprogramar. |
+| **Running** | Ejecución en curso. El upgrade no se puede cancelar ni reprogramar, y el recurso que actualiza (por ejemplo el Cluster o el Addon) no se puede editar ni borrar hasta que termine. |
 | **Completed** | Terminó con éxito. |
 | **Error** | La ejecución falló. El drawer muestra el error y podés reintentar desde el panel. |
 
@@ -67,9 +67,9 @@ Dos maneras:
   />
 </Zoom>
 
-Elegir **Execute Now** abre un modal de confirmación. Cuando el upgrade tiene prerequisites, aparecen como banner de advertencia dentro del modal — completá esos pasos manuales antes de confirmar.
+El ícono de play de la lista y **Execute Now** abren un modal de confirmación. Cuando el upgrade tiene prerequisites, el modal los lista bajo **Before you start**: qué va a hacer el upgrade y qué tener listo, los mismos pasos que la pestaña **Instructions**. Leelos antes de confirmar.
 
-{/* TODO: screenshot - modal de confirmación de Execute con el banner de advertencia de prerequisites. Requiere un MigrationType con prerequisites configurados. */}
+{/* TODO: screenshot - modal de confirmación de Execute con la lista Before you start. Requiere un MigrationType con prerequisites configurados. */}
 
 El botón Execute aparece deshabilitado cuando:
 
@@ -114,6 +114,8 @@ Mientras el upgrade esté Pending, el label de la pestaña **Instructions** se p
 ## Cuando un upgrade falla
 
 Ante un fallo, el upgrade pasa al estado **Error** y el drawer muestra el mensaje arriba de la pestaña Details. Abrí el upgrade y hacé clic en **Execute** de nuevo para reintentar — el retry corre la misma operación con los mismos parámetros.
+
+Un upgrade de versión del cluster que falló mantiene el cluster marcado como pendiente de actualización, y su configuración queda bloqueada para edición hasta que el reintento termine.
 
 SleakOps no hace rollback automático. Si un upgrade debe deshacerse, contactá a soporte.
 

@@ -27,7 +27,7 @@ Upgrades are created by SleakOps. You act on the ones queued for your accounts �
 
 Upgrades live at `/upgrades/`, with a dedicated entry in the sidebar footer for Admin and Editor users.
 
-When at least one upgrade is **Pending**, the sidebar icon turns red and shows a counter with the number of pending upgrades across every account.
+When at least one upgrade is **Pending** or in **Error**, the sidebar icon turns red and shows a counter with the number of those upgrades across every account.
 
 ## Reading the Upgrades list
 
@@ -47,7 +47,7 @@ Filter the list by **State** (Pending, In Progress, Completed, Error), **Account
 | **State** | **Meaning** |
 |---|---|
 | **Pending** | Scheduled but not yet started. You can execute it now or move its scheduled date. |
-| **Running** | Execution is in progress. The upgrade can't be cancelled or rescheduled. |
+| **Running** | Execution is in progress. The upgrade can't be cancelled or rescheduled, and the resource it upgrades (for example the Cluster or Addon) can't be edited or deleted until it finishes. |
 | **Completed** | Finished successfully. |
 | **Error** | Execution failed. The drawer shows the error, and you can retry from the panel. |
 
@@ -67,9 +67,9 @@ Two ways:
   />
 </Zoom>
 
-Choosing **Execute Now** opens a confirmation modal. When the upgrade has prerequisites, they appear as a warning banner inside the modal — finish those manual steps before confirming.
+The play icon in the list and **Execute Now** both open a confirmation modal. When the upgrade has prerequisites, the modal lists them under **Before you start**: what the upgrade will do and what to have ready, the same steps as the **Instructions** tab. Read them before confirming.
 
-{/* TODO: screenshot - execute confirmation modal with the prerequisites warning banner. Requires a MigrationType with prerequisites set. */}
+{/* TODO: screenshot - execute confirmation modal with the Before you start list. Requires a MigrationType with prerequisites set. */}
 
 The Execute button is disabled when:
 
@@ -114,6 +114,8 @@ While the upgrade is Pending, the **Instructions** tab label turns orange to rem
 ## When an upgrade fails
 
 On failure the upgrade enters the **Error** state and the drawer shows the message at the top of the Details tab. Open the upgrade and click **Execute** again to retry — the retry runs the same operation with the same parameters.
+
+A failed cluster version upgrade keeps the cluster flagged as needing an update, and its settings stay locked for editing until the retry completes.
 
 SleakOps doesn't perform automatic rollbacks. If an upgrade needs to be undone, contact support.
 
