@@ -20,7 +20,7 @@ Upgrades is where SleakOps surfaces infrastructure changes the platform plans to
 </Zoom>
 
 :::info
-Upgrades are created by SleakOps. You act on the ones queued for your accounts — you can't create or cancel them from the panel.
+Upgrades are created by SleakOps. You act on the ones queued for your accounts — you can't create them from the panel, and you can only dismiss the ones that offer a **Dismiss** button.
 :::
 
 ## Where to find Upgrades
@@ -50,6 +50,7 @@ Filter the list by **State** (Pending, In Progress, Completed, Error), **Account
 | **Running** | Execution is in progress. The upgrade can't be cancelled or rescheduled, and the resource it upgrades (for example the Cluster or Addon) can't be edited or deleted until it finishes. |
 | **Completed** | Finished successfully. |
 | **Error** | Execution failed. The drawer shows the error, and you can retry from the panel. |
+| **Dismissed** | You declined an optional upgrade. It won't run unless you run it yourself. |
 
 Transitions: `Pending → Running → Completed`. From `Running`, on failure the upgrade lands in `Error`; from `Error` you can retry, which moves it back to `Running`.
 
@@ -75,10 +76,14 @@ The Execute button is disabled when:
 
 - Your role isn't authorized for this upgrade type.
 - The upgrade is already Running or Completed.
-- An **older Pending upgrade of a different type** exists on the same account — that one needs to clear first.
+- It **requires another upgrade** that is still Pending or Running on the same account (for example, the new VPN server before retiring the previous one) — that one needs to clear first.
 - Your company's subscription isn't active.
 
 Once confirmed, the upgrade is queued immediately and can't be stopped.
+
+## Dismissing an upgrade
+
+Some upgrades are optional, such as **Load Balancer TLS 1.3 Only Security Policy**. These show a **Dismiss** button in the drawer header while they are Pending or in Error. A dismissed upgrade doesn't run on its schedule or at its deadline, and it doesn't hold back other upgrades on the account. You can still run it later with **Run now**, until a newer upgrade for the same resource runs.
 
 ## Rescheduling an upgrade
 
@@ -93,7 +98,7 @@ Open the drawer, click **Execute** in the header, and use the **Schedule** secti
 
 The new date must fall inside `[now + 1 hour, deadline]`, where the deadline is the upgrade type's **Limit Date**. The picker disables anything outside that window.
 
-When you have several Pending upgrades of different types on the same account, you can reorder upgrades of the same type freely, but you can't move one across a different-type upgrade — its relative position is fixed.
+When one Pending upgrade requires another on the same account, it can't be scheduled before the one it requires, and the required one can't be moved after it. Any other upgrades can be reordered freely.
 
 ## The Upgrade drawer
 
@@ -132,7 +137,7 @@ SleakOps defines and schedules upgrades centrally. You see the upgrades the plat
 <summary>
 ### Can I cancel a scheduled upgrade?
 </summary>
-No. Cancellation isn't available — every queued upgrade will eventually run. What you can do is reschedule it inside the allowed window or, once the deadline approaches, execute it ahead of time at a moment that fits your maintenance window. If a specific change is no longer relevant for your account, contact the SleakOps team.
+Only optional upgrades can be [dismissed](#dismissing-an-upgrade); every other queued upgrade will eventually run. What you can do is reschedule it inside the allowed window or, once the deadline approaches, execute it ahead of time at a moment that fits your maintenance window. If a specific change is no longer relevant for your account, contact the SleakOps team.
 </details>
 
 <details>

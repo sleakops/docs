@@ -20,7 +20,7 @@ Upgrades es donde SleakOps muestra los cambios de infraestructura que la platafo
 </Zoom>
 
 :::info
-Los upgrades los crea SleakOps. Vos actuás sobre los que ya están encolados para tus cuentas — no se pueden crear ni cancelar desde el panel.
+Los upgrades los crea SleakOps. Vos actuás sobre los que ya están encolados para tus cuentas — no se pueden crear desde el panel, y sólo podés descartar los que ofrecen el botón **Dismiss**.
 :::
 
 ## Dónde encontrar Upgrades
@@ -50,6 +50,7 @@ Filtrá la tabla por **State** (Pending, In Progress, Completed, Error), **Accou
 | **Running** | Ejecución en curso. El upgrade no se puede cancelar ni reprogramar, y el recurso que actualiza (por ejemplo el Cluster o el Addon) no se puede editar ni borrar hasta que termine. |
 | **Completed** | Terminó con éxito. |
 | **Error** | La ejecución falló. El drawer muestra el error y podés reintentar desde el panel. |
+| **Dismissed** | Descartaste un upgrade opcional. No se ejecuta salvo que lo ejecutes vos. |
 
 Transiciones: `Pending → Running → Completed`. Desde `Running`, ante un fallo el upgrade cae a `Error`; desde `Error` podés reintentar y vuelve a `Running`.
 
@@ -75,10 +76,14 @@ El botón Execute aparece deshabilitado cuando:
 
 - Tu rol no está autorizado para este tipo de upgrade.
 - El upgrade ya está Running o Completed.
-- Existe un **upgrade Pending más antiguo y de otro tipo** sobre la misma cuenta — ese tiene que terminar primero.
+- **Requiere otro upgrade** que sigue Pending o Running sobre la misma cuenta (por ejemplo, el nuevo servidor VPN antes de retirar el anterior) — ese tiene que terminar primero.
 - La suscripción de tu empresa no está activa.
 
 Una vez confirmado, el upgrade se encola inmediatamente y no se puede detener.
+
+## Descartar un upgrade
+
+Algunos upgrades son opcionales, como **Load Balancer TLS 1.3 Only Security Policy**. Estos muestran un botón **Dismiss** en el header del drawer mientras están Pending o en Error. Un upgrade descartado no se ejecuta en su fecha programada ni al llegar el deadline, y no frena a los demás upgrades de la cuenta. Igual podés ejecutarlo más adelante con **Run now**, hasta que corra un upgrade más nuevo sobre el mismo recurso.
 
 ## Reprogramar un upgrade
 
@@ -93,7 +98,7 @@ Abrí el drawer, clic en **Execute** en el header y usá la sección **Schedule*
 
 La nueva fecha debe caer dentro de `[ahora + 1 hora, deadline]`, donde el deadline es la **Limit Date** del tipo de upgrade. El picker deshabilita todo lo que esté fuera de esa ventana.
 
-Cuando tenés varios upgrades Pending de distintos tipos sobre la misma cuenta, podés reordenar libremente los upgrades del mismo tipo, pero no podés moverlo cruzando uno de otro tipo — su posición relativa queda fija.
+Cuando un upgrade Pending requiere otro sobre la misma cuenta, no se puede programar antes del que requiere, y el requerido no se puede mover después de él. Los demás upgrades se pueden reordenar libremente.
 
 ## El drawer del Upgrade
 
@@ -132,7 +137,7 @@ SleakOps define y agenda los upgrades de forma centralizada. Vos ves los upgrade
 <summary>
 ### ¿Puedo cancelar un upgrade agendado?
 </summary>
-No. La cancelación no está disponible — todo upgrade encolado va a correrse eventualmente. Lo que sí podés hacer es reprogramarlo dentro de la ventana permitida o, cuando se acerca el deadline, ejecutarlo antes en un momento que se acomode a tu ventana de mantenimiento. Si un cambio puntual deja de ser relevante para tu cuenta, contactá al equipo de SleakOps.
+Sólo los upgrades opcionales se pueden [descartar](#descartar-un-upgrade); todos los demás upgrades encolados van a correrse eventualmente. Lo que sí podés hacer es reprogramarlo dentro de la ventana permitida o, cuando se acerca el deadline, ejecutarlo antes en un momento que se acomode a tu ventana de mantenimiento. Si un cambio puntual deja de ser relevante para tu cuenta, contactá al equipo de SleakOps.
 </details>
 
 <details>
