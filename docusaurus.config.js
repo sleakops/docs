@@ -184,6 +184,7 @@ const config = {
         redirects: [
           { to: "/docs/project/workload/manifests", from: "/docs/project/manifests" },
           { to: "/docs/project/workload/values", from: "/docs/project/values" },
+          { to: "/docs/project/workload/manifests", from: "/docs/project/chart/extra_templates" },
         ],
       },
     ],
