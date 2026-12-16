@@ -55,6 +55,9 @@ Usa **Cancel Deploy**, en la lista de Deployments o en el detalle del deployment
 - **Encolado**: el deployment se elimina antes de llegar al clúster.
 - **En curso**: una confirmación te pide confirmar con **Cancel deployment**. Cancelar no garantiza que los hooks no se hayan ejecutado ni que la versión no esté ya aplicada en el clúster, por lo que SleakOps revisa el clúster antes de decidir el estado final:
   - Si el deploy ya terminó correctamente, queda en **Created**.
-  - Si no, queda en **Error**, con un mensaje que empieza con "Cancelled by user" e indica qué pasó: el deploy ya había fallado, no se pudo confirmar su resultado, o se detuvo mientras corría y el release volvió a su versión anterior. En un primer deployment, que no tiene versión anterior, se elimina el release instalado a medias para que puedas volver a desplegar.
+  - Si el deploy ya había fallado en el clúster, queda en **Error**, con un mensaje que empieza con "Cancelled by user" seguido de los logs de la falla.
+  - Si no, queda en **Cancelled**, con un mensaje que empieza con "Cancelled by user" e indica qué pasó, por ejemplo: no se pudo confirmar su resultado, se detuvo antes de cambiar el release, o se detuvo mientras corría y el release volvió a su versión anterior. En un primer deployment, que no tiene versión anterior, se elimina el release instalado a medias para que puedas volver a desplegar.
+
+Un deployment cancelado muestra el estado **Cancelled**; pasa el mouse sobre él para leer el motivo, y elige **Cancelled** en el filtro State para listarlos. Un deployment de un build cancelado también queda en **Cancelled**.
 
 En todos los casos, los deployments encolados detrás del cancelado continúan.
