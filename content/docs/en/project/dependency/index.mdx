@@ -143,13 +143,13 @@ PostgreSQL, MySQL, MariaDB, Oracle, Aurora PostgreSQL, Aurora MySQL, Redis, Valk
 | **VPN** | Users connected to the account's VPN. Requires VPN V2 on the account ([VPN](/docs/user/vpn)). |
 
 - Options add up: selecting **Private subnets** and **VPN** lets both in.
-- With no option selected, nothing can connect through the SleakOps security group; only your own security groups (below) let traffic in.
-- Removing an option deletes network rules, so the change waits for your approval like other changes that delete resources.
+- With no option selected, nothing can connect through the SleakOps security group; only your own security groups (below) let traffic in. Aurora public read replicas keep their public access separately.
+- Removing an option deletes network rules, so the change waits for your approval like other changes that delete resources, except on OpenSearch, where the change is applied directly.
 - **VPN** covers only this account's VPN. In multi-account setups, the management account's VPN reaches PostgreSQL, MySQL, MariaDB and Oracle through **Entire VPC**.
 
 **Additional security groups** (advanced) attaches up to 4 of your own security groups (`sg-...`) to the dependency, next to the one SleakOps manages. On MSK and OpenSearch you can set them only when you create the dependency.
 
-S3, SQS, public RabbitMQ and imported dependencies don't have these fields.
+S3, SQS and public RabbitMQ don't have these fields, and they can't be changed on imported dependencies.
 
 ### Access Patterns
 

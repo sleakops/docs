@@ -129,7 +129,7 @@ Cuando creas una dependencia, SleakOps automáticamente:
 
 #### Network access from
 
-Las dependencias PostgreSQL, MySQL, MariaDB, Oracle, Aurora PostgreSQL, Aurora MySQL, Redis, Valkey, Memcached, DocumentDB, OpenSearch, MSK (Kafka) y RabbitMQ privado tienen el campo **Network access from**. Define desde dónde se puede conectar a la dependencia a través del security group que SleakOps administra para ella. Elegí una o más opciones:
+Las dependencias PostgreSQL, MySQL, MariaDB, Oracle, Aurora PostgreSQL, Aurora MySQL, Redis, Valkey, Memcached, DocumentDB, OpenSearch, MSK (Kafka) y RabbitMQ privado tienen el campo **Network access from**. Define desde dónde se puede conectar a la dependencia a través del security group que SleakOps administra para ella. Elige una o más opciones:
 
 | **Opción** | **Quién puede conectarse** |
 | --- | --- |
@@ -139,13 +139,13 @@ Las dependencias PostgreSQL, MySQL, MariaDB, Oracle, Aurora PostgreSQL, Aurora M
 | **VPN** | Los usuarios conectados a la VPN de la cuenta. Requiere la VPN V2 en la cuenta ([VPN](/docs/user/vpn)). |
 
 - Las opciones se suman: con **Private subnets** y **VPN** entran las dos.
-- Sin ninguna opción, nada puede conectarse a través del security group de SleakOps; solo entra el tráfico que permitan tus propios security groups (ver abajo).
-- Quitar una opción borra reglas de red, así que el cambio espera tu aprobación como los demás cambios que borran recursos.
+- Sin ninguna opción, nada puede conectarse a través del security group de SleakOps; solo entra el tráfico que permitan tus propios security groups (ver abajo). Las réplicas de lectura públicas de Aurora conservan su acceso público aparte.
+- Quitar una opción borra reglas de red, así que el cambio espera tu aprobación como los demás cambios que borran recursos, excepto en OpenSearch, donde el cambio se aplica directamente.
 - **VPN** cubre solo la VPN de esta cuenta. En configuraciones multi-cuenta, la VPN de la cuenta de management llega a PostgreSQL, MySQL, MariaDB y Oracle por **Entire VPC**.
 
 **Additional security groups** (avanzado) agrega hasta 4 security groups propios (`sg-...`) a la dependencia, junto al que administra SleakOps. En MSK y OpenSearch solo se pueden definir al crear la dependencia.
 
-S3, SQS, RabbitMQ público y las dependencias importadas no tienen estos campos.
+S3, SQS y RabbitMQ público no tienen estos campos, y en las dependencias importadas no se pueden cambiar.
 
 ### Patrones de Acceso
 
