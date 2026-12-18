@@ -7,7 +7,7 @@ import { FiExternalLink } from "react-icons/fi";
 
 # Values
 
-Cada deployment renderiza el chart de Helm de tu Project con un **árbol de values**: replicas, resources, tags de imagen, hosts, probes y todo lo demás que parametriza los [manifiestos](/docs/project/workload/manifests). SleakOps genera esos values por ti, y te deja sobreescribirlos en tres niveles.
+Cada deployment renderiza el chart de Helm de tu Project con un **árbol de values**: replicas, resources, tags de imagen, hosts, probes y todo lo demás que parametriza los [manifiestos](/docs/project/workload/manifests). SleakOps genera esos values por ti, y te deja sobreescribirlos en tres niveles persistentes — más un cuarto nivel, efímero, en el momento del deploy.
 
 ## Los niveles de override
 
@@ -18,8 +18,9 @@ Los values se mergean nivel por nivel (deep merge) al momento del deploy. Cada n
 | **1**     | Generados por SleakOps            | En ningún lado — derivan de tus formularios de Workload, Dependencies y Var Groups (solo lectura). |
 | **2**     | Global del Project                | **Project → Settings → Chart Configuration**, el editor de **Values**.                   |
 | **3**     | Override del Workload             | El tab **Advanced → Values** del Workload (editor **Workload override**).                 |
+| **4**     | Values por deploy (efímeros)      | El [CLI](/docs/cli#inyectar-values-en-el-deploy): `sleakops deploy -f values.yaml` o `--set clave.ruta=valor`. |
 
-Los niveles 2 y 3 son persistentes: aplican a todos los deployments siguientes hasta que los cambies.
+Los niveles 2 y 3 son persistentes: aplican a todos los deployments siguientes hasta que los cambies. El nivel 4 aplica a **un solo deployment**.
 
 :::info Merge de listas
 A diferencia de Helm puro, el merge entre niveles **combina las listas** en lugar de reemplazarlas — un override que redefine una lista suma entradas a las generadas en vez de descartarlas.
@@ -74,6 +75,12 @@ backoffice:
 
 Usa los globales del Project para valores que quieres que todos los Workloads hereden de forma consistente; usa los overrides de Workload para las excepciones.
 
+## Values por deploy (CLI)
+
+Para valores que pertenecen a un único deployment — subir réplicas para un canary, un feature flag puntual — inyéctalos desde tu pipeline con `sleakops deploy -f values.yaml`, `--set clave=valor` o `--set-string clave=valor`. Ganan sobre todos los niveles persistentes, aplican solo a ese deployment, y el próximo deploy sin esos flags vuelve a los valores de la plataforma.
+
+Ver [Inyectar values en el deploy](/docs/cli#inyectar-values-en-el-deploy) para la sintaxis completa y sus consideraciones.
+
 ## Configuraciones por defecto de la plataforma
 
 Algunos values tienen valores por defecto de SleakOps:
@@ -90,7 +97,7 @@ Desactivar el autoscaling quita el HorizontalPodAutoscaler en el próximo deploy
 <summary>
 ### ¿Qué valor gana si la misma clave está definida en varios niveles?
 </summary>
-El más específico: el override del Workload gana al global del Project, que gana al valor generado. La tabla de Effective values muestra el ganador por clave con su badge de origen.
+El más específico: los values por deploy ganan al override del Workload, que gana al global del Project, que gana al valor generado. La tabla de Effective values muestra el ganador por clave con su badge de origen.
 </details>
 
 <details>
@@ -111,5 +118,5 @@ La tabla <b>Effective values</b> del tab Values del Workload muestra el resultad
 <summary>
 ### ¿Debería poner secretos en los values?
 </summary>
-No. Los secretos van en los <a href="/docs/project/vargroup">Var Groups</a>, que se guardan encriptados y se inyectan como Secrets de Kubernetes. Los values son configuración del chart, no un almacén de secretos.
+No. Los secretos van en los <a href="/docs/project/vargroup">Var Groups</a>, que se guardan encriptados y se inyectan como Secrets de Kubernetes. Los values son configuración del chart, no un almacén de secretos — y los flags <code>--set</code>/<code>--set-string</code> del deploy además quedan en el historial de tu shell.
 </details>
