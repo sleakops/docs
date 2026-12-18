@@ -51,26 +51,28 @@ Este comando inicia el proceso de compilación, y SleakOps se encarga de compila
 Hay dos argumentos obligatorios: **project** y **branch**, que se utilizan para saber qué compilar.
 Además, puedes añadir un **commit** para compilar un commit anterior, una **tag** para la imagen y el _proveedor_ si necesitas especificarlo. Sin `--tag`, cada build recibe su propio tag único (`<commit>-<id>`). Un tag custom debe ser único dentro del entorno del proyecto: reutilizar el tag de otro build del mismo proyecto y entorno devuelve un error (el tag de un build fallido se puede reutilizar), así que un pipeline que pasa el mismo `--tag` en cada ejecución (por ejemplo, `--tag staging`) debe quitarlo o pasar un valor que cambie en cada ejecución.
 
-Como se mencionó anteriormente, la clave puede ser un entrada aquí o una variable de entorno.
+También puedes indicar si el comando **espera** a que el build termine.
 
-También puedes indicar si quieres que el proceso **espere** a que la compilación termine o no.
+Puedes definir un **timeout** (en minutos) para un build. Este es el tiempo de vida máximo del build en el backend: si el build tarda más, SleakOps lo detiene y lo marca como fallido, de modo que un build colgado no se queda corriendo para siempre. El valor por defecto es **180 minutos**, y todo build queda acotado aunque no lo pases. Cuando además usas **wait**, `--timeout` también limita cuánto observa la CLI al build. El valor por defecto de la CLI se puede configurar mediante la variable de entorno `BUILD_TIMEOUT_MINUTES`.
 
-:::tip DockerArgs desde CLI
-También puedes definir DockerArgs cuando uses la CLI de SleakOps para builds. Usa el parámetro `--docker-args` para pasar argumentos de construcción directamente desde la línea de comandos:
+| **Opción**              | **Descripción**                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| **-p, --project**       | Nombre del proyecto. Obligatorio.                                                                   |
+| **-b, --branch**        | Rama del repositorio a compilar. Obligatorio.                                                       |
+| **-e, --environment**   | Nombre del entorno, para elegir el proyecto correcto cuando varios comparten nombre y rama.        |
+| **-c, --commit**        | Commit a compilar. Por defecto, el último commit de la rama.                                       |
+| **-t, --tag**           | Tag de la imagen. Debe ser único dentro del entorno del proyecto.                                  |
+| **-prov, --provider**   | Nombre del proveedor, cuando necesitas especificarlo.                                               |
+| **--docker-args**       | Argumentos de build de Docker, con el formato `CLAVE1=valor1,CLAVE2=valor2`.                        |
+| **-w, --wait**          | Espera a que el build termine antes de retornar.                                                    |
+| **--timeout**           | Tiempo de vida máximo del build en minutos; también limita cuánto observa la CLI con `--wait`. Por defecto `180`. `0` mantiene el valor por defecto de la plataforma y deja que `--wait` observe indefinidamente. |
+| **-k, --key**           | API key. Por defecto se toma de la variable de entorno `SLEAKOPS_KEY`.                              |
+
+Por ejemplo, para pasar argumentos de build desde tu pipeline:
 
 ```bash
 sleakops build -p myproject -b main --docker-args "ARG1=value1,ARG2=value2"
 ```
-
-Esto es particularmente útil para pipelines de CI/CD donde quieres pasar diferentes argumentos basados en el entorno o contexto de construcción.
-:::
-
-Puedes definir un **timeout** (en minutos) para un build. Este es el tiempo de vida máximo del build en el backend: si el build tarda más, SleakOps lo detiene y lo marca como fallido, de modo que un build colgado no se queda corriendo para siempre. El valor por defecto es **180 minutos**, y todo build queda acotado aunque no lo pases. Cuando además usas **wait**, `--timeout` también limita cuánto observa la CLI al build. El valor por defecto de la CLI se puede configurar mediante la variable de entorno `BUILD_TIMEOUT_MINUTES`.
-
-| **Opción**    | **Descripción**                                                                       |
-| ------------- | ------------------------------------------------------------------------------------- |
-| **--wait**    | Espera a que la compilación termine antes de retornar.                                |
-| **--timeout** | Tiempo de vida máximo del build en minutos; también limita cuánto observa la CLI con `--wait`. Por defecto `180`. `0` mantiene el valor por defecto de la plataforma y deja que `--wait` observe indefinidamente. |
 
 :::tip
 `--timeout` funciona en dos niveles: el backend detiene el build cuando supera el límite (esto ocurre para todo build, incluso sin `--wait`), y — cuando pasás `--wait` — la CLI también deja de observar pasado ese tiempo y sale con código `1`, de modo que un build colgado hace fallar tu pipeline de CI en vez de quedarse colgado.
@@ -86,32 +88,17 @@ sleakops deploy [options]
 
 SleakOps gestiona de manera transparente el proceso de despliegue, asegurando que tu aplicación esté en funcionamiento en poco tiempo. Puedes especificar opciones de despliegue para ajustar el proceso según tus requisitos.
 
-Aquí, **project** y **environment** son los argumentos obligatorios. El usuario puede añadir una **build** o **tag** de imagen para especificar una imagen. `--tag` acepta el tag de un build o un hash de commit; con un hash de commit, SleakOps despliega el build exitoso más reciente de ese commit. Aquí también están presentes las opciones de **wait** y **key**, su uso es el mismo que en el comando de compilación.
+Aquí, **project** y **environment** son los argumentos obligatorios. Puedes añadir un **build** o un **tag** para elegir qué imagen desplegar. `--tag` acepta el tag de un build o un hash de commit; con un hash de commit, SleakOps despliega el build exitoso más reciente de ese commit.
 
-### Inyectar values en el deploy
-
-Puedes inyectar values de Helm en un deployment puntual, por encima de todo lo configurado en la plataforma (ver [Values](/docs/project/workload/values) para los niveles de override):
-
-```plain
-sleakops deploy -p myapp -e prod -f values.prod.yaml
-sleakops deploy -p myapp -e prod --set api_web.replicas=3
-cat values.yaml | sleakops deploy -p myapp -e prod -f -
-```
-
-| **Opción**       | **Descripción**                                                                                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| **-f, --values** | Archivo YAML con values para este deploy (repetible; `-` lee stdin; el último archivo gana).                      |
-| **--set**        | Define un valor puntual, `clave.ruta=valor` (repetible; gana sobre `-f`). Aplica coerción YAML: `5` → int, `true` → bool. |
-| **--set-string** | Como `--set` pero el valor se mantiene siempre como string (sin coerción).                                        |
-
-:::warning Efímeros por diseño
-Los values por deploy aplican a **ese deployment solamente** — ganan sobre todos los values configurados en la plataforma, y el próximo deploy sin `-f`/`--set`/`--set-string` vuelve a los valores de la plataforma. Son la herramienta para ajustes puntuales, no para configuración durable: los cambios durables van a nivel Project o Workload.
-:::
-
-Dos consideraciones:
-
-- **Para secretos prefiere `-f`** (o stdin): los argumentos de `--set` y `--set-string` quedan en el historial de tu shell y en los logs del CI.
-- **Dos semánticas de listas distintas**: entre tus propios inputs (archivos `-f` y flags `--set`) una lista reemplaza a la anterior, exactamente como Helm. Pero cuando tus values del deploy se mergean contra los niveles de la plataforma, las listas se **combinan** en lugar de reemplazarse — una entrada que pasás se suma a las generadas, no las descarta.
+| **Opción**            | **Descripción**                                                         |
+| --------------------- | ----------------------------------------------------------------------- |
+| **-p, --project**     | Nombre del proyecto. Obligatorio.                                       |
+| **-e, --env**         | Nombre del entorno. Obligatorio.                                        |
+| **-b, --build**       | ID del build a desplegar.                                               |
+| **--tag**             | Tag del build o hash de commit a desplegar.                             |
+| **-prov, --provider** | Nombre del proveedor, cuando necesitas especificarlo.                   |
+| **-w, --wait**        | Espera a que el despliegue termine antes de retornar.                   |
+| **-k, --key**         | API key. Por defecto se toma de la variable de entorno `SLEAKOPS_KEY`.  |
 
 ## Ejemplos de CI/CD
 
@@ -119,101 +106,90 @@ Con la CLI de SleakOps, puedes integrar tus tuberías de CI/CD, automatizar el p
 Disfruta de una experiencia de desarrollo fluida con SleakOps y crea flujos de trabajo de CI/CD personalizados.
 
 <Tabs>
-<TabItem value="GitHub" >
-<code>
+<TabItem value="GitHub">
 
-```plain
+```yaml
 name: Deploy
 
 on:
   push:
-      branches:
-            - main
+    branches:
+      - main
+
 jobs:
   build:
-      runs-on: ubuntu-latest
-      steps:
-            - name: Checkout repository
-        uses: actions/checkout@v2
-              - name: Install SleakOps CLI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Install SleakOps CLI
         run: pip install sleakops
-              - name: Run SleakOps build
+      - name: Run SleakOps build
         env:
           SLEAKOPS_KEY: ${{ secrets.SLEAKOPS_KEY }}
         run: sleakops build -p core -b main -w
   deploy:
-      needs: [build]
-      runs-on: ubuntu-latest
-      steps:
-            - name: Checkout repository
-        uses: actions/checkout@v2
-              - name: Install SleakOps CLI
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Install SleakOps CLI
         run: pip install sleakops
-              - name: Run SleakOps deploy
+      - name: Run SleakOps deploy
         env:
           SLEAKOPS_KEY: ${{ secrets.SLEAKOPS_KEY }}
         run: sleakops deploy -p core -e main -w
 ```
 
-</code>
 </TabItem>
 <TabItem value="GitLab">
-<code>
 
-```plain
-image: python:3.9
+```yaml
+image: python:3.13
 
 stages:
-    - build
-    - deploy
+  - build
+  - deploy
 
 build:
   stage: build
   script:
-        - apt-get update -qy
-        - apt-get install -y python3-pip
-        - pip3 install sleakops
-        - sleakops build -p core -b main -w
+    - pip install sleakops
+    - sleakops build -p core -b main -w
   rules:
-        - if: '$CI_COMMIT_BRANCH == main'
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 deploy:
   stage: deploy
   needs:
-        - build
+    - build
   script:
-        - apt-get update -qy
-        - apt-get install -y python3-pip
-        - pip3 install sleakops
-        - sleakops deploy -p core -e prod -w
+    - pip install sleakops
+    - sleakops deploy -p core -e main -w
   rules:
-        - if: '$CI_COMMIT_BRANCH == main'
+    - if: '$CI_COMMIT_BRANCH == "main"'
 ```
 
-</code>
 </TabItem>
 <TabItem value="BitBucket">
-<code>
 
-```plain
-image: python:3.9
+```yaml
+image: python:3.13
 
 pipelines:
   branches:
     main:
-            - step:
+      - step:
           name: Deploy
           script:
-                        - apt-get update -qy
-                        - apt-get install -y python3-pip
-                        - pip3 install sleakops
-                        - sleakops build -p core -b main -w
-                        - sleakops deploy -p core -e main -w
+            - pip install sleakops
+            - sleakops build -p core -b main -w
+            - sleakops deploy -p core -e main -w
 ```
 
-</code>
 </TabItem>
-</Tabs >
+</Tabs>
 
 ## FAQs
 
@@ -234,7 +210,7 @@ No. SleakOps no utiliza webhooks para activar pipelines de CI/CD. En su lugar, e
 
 </summary>
 
-Este mensaje aparece cuando tenés varios proyectos con el mismo nombre en distintos entornos. Para resolverlo, especificá el entorno usando el parámetro `-e` o `--environment` en tus comandos de build o deploy. Si necesitás más información sobre las opciones de este comando, ejecutá `sleakops sub-command --help`.
+Este mensaje aparece cuando tenés varios proyectos con el mismo nombre en distintos entornos. Para resolverlo, especificá el entorno con `-e` en tus comandos de build o deploy (`--environment` en build, `--env` en deploy). Si necesitás más información sobre las opciones de este comando, ejecutá `sleakops sub-command --help`.
 
 El nombre del entorno debe coincidir exactamente con el entorno configurado en SleakOps. Podés encontrar el valor correcto del entorno en los ejemplos de pipelines ubicados en Proyecto → Configuración → Git Pipelines.
 </details>
