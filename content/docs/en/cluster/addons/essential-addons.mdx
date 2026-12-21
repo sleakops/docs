@@ -27,8 +27,29 @@ They show in the Addons list like any other addon card, with no special badge or
 | ExternalDNS | Synchronizes exposed Kubernetes Services and Ingresses with DNS providers (Route53), keeping cluster DNS records up to date automatically. |
 | Karpenter | A Kubernetes node autoscaler that provisions right-sized compute capacity in response to unschedulable pods, improving efficiency and reducing cost. |
 | AWS Auth | Wires SleakOps IAM roles into the cluster's `aws-auth` ConfigMap and the SleakOps RBAC ClusterRoles, enabling SleakOps integration and role-based access. |
-| Load Balancer | The AWS Load Balancer Controller manages Application Load Balancers for Kubernetes Ingresses, plus the public and private IngressClasses used to route external traffic. You can also turn on [load balancer access logs](/docs/network/load-balancer-access-logs). On new clusters, the load balancers accept only TLS 1.2 and 1.3; existing clusters get the same setting through the **Load Balancer TLS 1.2+ Security Policy** [upgrade](/docs/upgrades). Clients that only support TLS 1.0 or 1.1 can't connect, so check the [access logs](/docs/network/load-balancer-access-logs) before running it. To accept only TLS 1.3, run the **Load Balancer TLS 1.3 Only Security Policy** upgrade: first confirm in the access logs that no client still connects with TLS 1.2, since those clients can't connect afterwards. You can dismiss this upgrade if you still need TLS 1.2. |
+| Load Balancer | The AWS Load Balancer Controller manages Application Load Balancers for Kubernetes Ingresses, plus the public and private IngressClasses used to route external traffic. You can also turn on [load balancer access logs](/docs/network/load-balancer-access-logs). On new clusters, the load balancers accept only TLS 1.2 and 1.3; existing clusters get the same setting through the **Load Balancer TLS 1.2+ Security Policy** [upgrade](/docs/upgrades). Clients that only support TLS 1.0 or 1.1 can't connect, so check the [access logs](/docs/network/load-balancer-access-logs) before running it. To accept only TLS 1.3, run the **Load Balancer TLS 1.3 Only Security Policy** upgrade: first confirm in the access logs that no client still connects with TLS 1.2, since those clients can't connect afterwards. You can dismiss this upgrade if you still need TLS 1.2. An admin can also choose the policy directly, and go back to an earlier one, from the addon's [TLS policy](#load-balancer-tls-policy) card. |
 | CoreDNS | The cluster DNS server that resolves internal Service names for every workload. SleakOps takes over the CoreDNS that AWS installs with the cluster and keeps its configuration (the Corefile, including stub domains and forwarders) and its version; its number of replicas and how they spread across nodes follow the cluster's [System Resilience](/docs/cluster) setting. You can override its configuration with Custom Values (see [Restrictions](#restrictions)). |
+
+## Load Balancer TLS policy {#load-balancer-tls-policy}
+
+The **TLS policy** card in the Load Balancer addon detail shows which TLS versions the cluster's Application Load Balancers accept on HTTPS. Admins can change it; other roles see it read-only. The options are:
+
+| Option | Accepted TLS versions |
+|---|---|
+| TLS 1.0 to 1.2 | 1.0, 1.1 and 1.2 |
+| TLS 1.2 and 1.3 (without post-quantum) | 1.2 and 1.3, for clients that fail to connect with the option below |
+| TLS 1.2 and 1.3 | 1.2 and 1.3 (default on new clusters) |
+| TLS 1.3 only | 1.3 |
+
+Choose an option and click **Save**. The change applies to all the load balancers of the cluster, without recreating them, and takes a few minutes. If it can't be applied, the card says so and shows the policy stored before the change; choose the option again to retry. On a cluster where the policy was never set, the card shows **Not set** and its load balancers use their default, TLS 1.0 to 1.2.
+
+:::warning
+Lowering the policy lets clients connect again with older TLS versions, which are less secure. Raising it blocks clients that don't support the newer version. Check the [access logs](/docs/network/load-balancer-access-logs) to see which TLS versions your clients use before you change it.
+:::
+
+The policy can't be changed while the cluster or its load balancer is being updated, or while a load balancer TLS [upgrade](/docs/upgrades) is running on the cluster. If you lower the policy, a load balancer TLS upgrade that is pending or failed for the cluster raises it again when it runs, and later TLS upgrades can include the cluster again. You can dismiss the optional ones.
+
+If the cluster uses a policy outside this list, the card shows it as **Custom** and keeps it until you choose an option.
 
 ## Behavior on imported clusters
 
