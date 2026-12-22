@@ -67,3 +67,23 @@ kubectl get storageclass --all-namespaces
 </summary>
 You should use EFS when you need a volume that will be mounted to more than one pod, for example an application running in the Cluster with two replicas or more.
 </details>
+
+<details>
+<summary>
+### Can I customize the EFS CSI Driver configuration?
+</summary>
+Yes. Edit the EFS CSI Driver addon, turn on **Enable Custom Values** and write the YAML to merge over the SleakOps configuration. For example, to add a toleration to the controller:
+
+```yaml
+controller:
+  tolerations:
+    - key: dedicated
+      operator: Exists
+```
+
+Refer to the [official Helm values](https://github.com/kubernetes-sigs/aws-efs-csi-driver/blob/master/charts/aws-efs-csi-driver/values.yaml) for the available keys. File systems are configured in the addon form, not here.
+
+:::warning Use with caution
+Custom Values override the defaults that SleakOps validates. Overriding keys such as `controller.serviceAccount` can leave the driver without permissions. A key without a value keeps the SleakOps default.
+:::
+</details>
