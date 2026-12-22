@@ -47,6 +47,16 @@ Cópialo e impórtalo en el cliente Pritunl, y podrás conectarte:
 Si tu cuenta usa la nueva VPN (V2) y el cliente Pritunl no puede importar el perfil (se agota el tiempo de espera), puede que un administrador haya restringido el puerto 443 a algunas redes y la tuya no esté entre ellas. Un administrador puede agregarla, o abrir el puerto a todos, en **Allowed IPs for port 443** (ver más abajo).
 :::
 
+## Código de un solo uso (MFA)
+
+Si la VPN pide un código de un solo uso, junto a tu perfil aparece un enlace a la página de configuración de MFA. Antes de conectarte:
+
+1. Abre el enlace. La página está en la dirección propia del servidor VPN, así que tu navegador te advierte sobre su certificado.
+2. Escanea el código QR con tu aplicación de autenticación.
+3. Importa el perfil e ingresa el código de la aplicación cuando el cliente Pritunl lo pida.
+
+El cliente puede no volver a pedir el código en el mismo dispositivo durante un máximo de 30 días. El enlace es personal y funciona durante 24 horas, igual que el perfil: no lo compartas. La página usa el puerto 443, así que solo abre desde las redes permitidas en **Allowed IPs for port 443**.
+
 ## Configura tu VPN
 
 Los administradores pueden cambiar cómo funciona la VPN de cada cuenta desde su página **VPN settings**. Puedes abrirla desde cualquiera de estos lugares:
@@ -61,7 +71,7 @@ Estos ajustes están disponibles con la nueva VPN (V2), y el botón **VPN settin
 
 ### Ajustes del servidor
 
-El formulario muestra los ajustes que la mayoría de las cuentas cambia: **DNS servers** (entre 1 y 4, en orden de preferencia), **Search domain**, **Traffic between users**, **Max connected users**, **Several devices per user**, **Max devices per user**, **Session timeout (seconds)**, **Inactive timeout (seconds)** y **Message before connecting**. Cada campo muestra debajo su rango permitido.
+El formulario muestra los ajustes que la mayoría de las cuentas cambia: **DNS servers** (entre 1 y 4, en orden de preferencia), **Search domain**, **Require a one-time code (MFA)**, **Traffic between users**, **Max connected users**, **Several devices per user**, **Max devices per user**, **Session timeout (seconds)**, **Inactive timeout (seconds)** y **Message before connecting**. Cada campo muestra debajo su rango permitido.
 
 ### Advanced (JSON)
 
@@ -74,8 +84,10 @@ SleakOps no puede saber si uno de esos otros ajustes de Pritunl cambia los perfi
 Los valores que aparecen bajo **Managed by SleakOps** se muestran como referencia y no se pueden cambiar: **Client network**, **Port**, **Protocol**, **Network mode**, **VXLAN**, **Groups**, **DH parameter size (bits)**, **WireGuard** y **Replicas**.
 
 :::warning Cada usuario vuelve a importar su perfil
-**Encryption cipher**, **Hash algorithm**, **IPv6**, **IPv6 firewall** y **Allowed devices** forman parte del perfil VPN de cada usuario. Al cambiar alguno, SleakOps te pide confirmar que cada usuario debe volver a importar su perfil: hasta que lo haga, su perfil actual puede no conectar.
+**Encryption cipher**, **Hash algorithm**, **IPv6**, **IPv6 firewall**, **Allowed devices** y **Require a one-time code (MFA)** forman parte del perfil VPN de cada usuario. Al cambiar alguno, SleakOps te pide confirmar que cada usuario debe volver a importar su perfil: hasta que lo haga, su perfil actual puede no conectar.
 :::
+
+Al activar **Require a one-time code (MFA)** se desconectan todos los usuarios, también en los dispositivos que ya se habían conectado. Para volver a conectarse, cada uno [configura el código](#código-de-un-solo-uso-mfa) e importa su perfil. Si el puerto 443 está limitado, asegúrate antes de que puedan llegar a él.
 
 Las credenciales de administrador de Pritunl nunca se muestran en SleakOps.
 
@@ -86,7 +98,7 @@ Las rutas son las redes a las que llegan los usuarios de la VPN. Puedes agregar 
 Las rutas marcadas como **Managed** no se pueden cambiar ni quitar: cubren la red propia de la cuenta, la red de los clientes de la VPN y los servidores DNS. Para cambiar las rutas de DNS, cambia los **DNS servers**. Una VPN nueva solo llega a la red propia de la cuenta. Agrega las redes de otras cuentas o las tuyas si los usuarios las necesitan. Esto también vale para la **Cuenta de Management**: su red está conectada con tus otras cuentas, pero su VPN solo llega a ellas después de que agregues sus redes aquí.
 
 :::warning
-**Save server and routes** reinicia el servidor VPN una vez. Los usuarios conectados se desconectan alrededor de un minuto y su cliente Pritunl se reconecta solo. El corte dura más o menos lo que el **Ping timeout** (60 segundos por defecto): un valor más bajo lo acorta.
+**Save server and routes** reinicia el servidor VPN una vez. Los usuarios conectados se desconectan alrededor de un minuto y su cliente Pritunl se reconecta solo, salvo que el cambio exija volver a importar el perfil. El corte dura más o menos lo que el **Ping timeout** (60 segundos por defecto): un valor más bajo lo acorta.
 :::
 
 ### IPs permitidas para el puerto 443
