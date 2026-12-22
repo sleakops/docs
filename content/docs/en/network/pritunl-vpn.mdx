@@ -15,14 +15,14 @@ This page covers the server: what SleakOps manages, how to move to the new VPN (
 
 | **Item** | **How it works** |
 |---|---|
-| **Users** | SleakOps creates and removes VPN users according to the **VPN Account Access** of each member. Manage them from SleakOps, not from Pritunl. |
+| **Users** | SleakOps creates and removes VPN users from the accounts selected in **VPN User Accounts** on each member. Admins have access to the VPN of every account. Manage them from SleakOps, not from Pritunl. |
 | **Settings and routes** | Admins change them in [VPN settings](/docs/user/vpn#configure-your-vpn). |
 | **Public address** | The server has a fixed public IP, which stays the same if the instance is replaced. |
 | **Data** | Users and settings live on a separate disk, with a daily snapshot kept for 7 days. |
 | **Security updates** | The operating system installs security updates automatically. |
 | **Firewall rules** | SleakOps manages the server's security group. Limit access to port 443 from **VPN settings** instead of editing the rules in AWS. |
 
-This table describes the new VPN (V2). If admins don't see the **VPN settings** button on the account, it still runs the previous VPN and you can move it with the upgrade below.
+This table describes the new VPN (V2). If the account has a Cluster but admins don't see its **VPN settings** button, it still runs the previous VPN and you can move it with the upgrade below.
 
 ## Move to the new VPN (V2)
 
@@ -38,9 +38,11 @@ Each account moves separately. You can start with a non-production account and l
 | **Moves** | **Doesn't move** |
 |---|---|
 | VPN users managed by SleakOps | Users created directly in Pritunl |
-| Server settings, such as DNS servers and search domain | Pritunl administrators, their two-factor authentication and their API keys |
+| Server settings that have their own field in **VPN settings**, such as DNS servers and search domain | Pritunl administrators, their two-factor authentication and their API keys |
 | Routes you added to your own networks | Routes to the networks of your other accounts |
 | | Users' two-factor authentication, groups and single sign-on |
+| | A default route (`0.0.0.0/0`) added by hand: the new VPN doesn't allow it |
+| | Other Pritunl server settings, such as `route_dns` or `geo_sort` |
 | | Encryption cipher and hash algorithm: the new server uses its own |
 | | Changes made by hand on the instance or its AWS firewall rules |
 
@@ -59,9 +61,9 @@ The new server takes a few minutes to create. The previous server and its profil
 
 1. Open **VPN settings** and review the settings and routes. A notification tells you if the previous settings couldn't be copied, or which routes to your other accounts were left out. Add the ones your users need in [Routes](/docs/user/vpn#routes).
 2. Decide who can reach [port 443](#limit-access-to-port-443), which starts open to everyone.
-3. Set up again anything from your list of manual changes that you still need.
+3. Go through your list of manual changes. Set the server settings and routes you still need in **VPN settings**, and contact support for the rest, such as Pritunl administrators, API keys or two-factor authentication.
 4. Ask every user to get their new profile from SleakOps and [import it](/docs/user/vpn). Its server name ends in `-v2`.
-5. If a corporate firewall allows the previous server's IP, add the new one.
+5. If a corporate firewall limits outgoing traffic, allow the new server's IP and its UDP port, shown as **Port** in **VPN settings**.
 6. Update any automation or CI job that connects through the VPN.
 
 ### Retire the previous server

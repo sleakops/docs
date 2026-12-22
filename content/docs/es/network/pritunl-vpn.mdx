@@ -15,14 +15,14 @@ Esta página trata sobre el servidor: qué gestiona SleakOps, cómo pasar a la n
 
 | **Elemento** | **Cómo funciona** |
 |---|---|
-| **Usuarios** | SleakOps crea y elimina los usuarios de la VPN según el **VPN Account Access** de cada miembro. Gestiónalos desde SleakOps, no desde Pritunl. |
+| **Usuarios** | SleakOps crea y elimina los usuarios de la VPN según las cuentas elegidas en **VPN User Accounts** en cada miembro. Los administradores tienen acceso a la VPN de todas las cuentas. Gestiónalos desde SleakOps, no desde Pritunl. |
 | **Ajustes y rutas** | Los administradores los cambian en [VPN settings](/docs/user/vpn#configura-tu-vpn). |
 | **Dirección pública** | El servidor tiene una IP pública fija, que se mantiene si se reemplaza la instancia. |
 | **Datos** | Los usuarios y los ajustes están en un disco aparte, con un snapshot diario que se conserva 7 días. |
 | **Actualizaciones de seguridad** | El sistema operativo instala las actualizaciones de seguridad automáticamente. |
 | **Reglas de firewall** | SleakOps gestiona el security group del servidor. Limita el acceso al puerto 443 desde **VPN settings** en lugar de editar las reglas en AWS. |
 
-Esta tabla describe la nueva VPN (V2). Si los administradores no ven el botón **VPN settings** en la cuenta, todavía usa la VPN anterior y puedes pasarla con el upgrade de abajo.
+Esta tabla describe la nueva VPN (V2). Si la cuenta tiene un Clúster pero los administradores no ven su botón **VPN settings**, todavía usa la VPN anterior y puedes pasarla con el upgrade de abajo.
 
 ## Pasar a la nueva VPN (V2)
 
@@ -38,9 +38,11 @@ Cada cuenta se cambia por separado. Puedes empezar por una cuenta que no sea de 
 | **Pasa** | **No pasa** |
 |---|---|
 | Los usuarios de la VPN que gestiona SleakOps | Los usuarios creados directamente en Pritunl |
-| Los ajustes del servidor, como los servidores DNS y el dominio de búsqueda | Los administradores de Pritunl, su doble factor de autenticación y sus API keys |
+| Los ajustes del servidor que tienen su propio campo en **VPN settings**, como los servidores DNS y el dominio de búsqueda | Los administradores de Pritunl, su doble factor de autenticación y sus API keys |
 | Las rutas que agregaste a tus propias redes | Las rutas a las redes de tus otras cuentas |
 | | El doble factor de autenticación de los usuarios, los grupos y el single sign-on |
+| | Una ruta por defecto (`0.0.0.0/0`) agregada a mano: la nueva VPN no la permite |
+| | Otros ajustes del servidor de Pritunl, como `route_dns` o `geo_sort` |
 | | El cifrado y el algoritmo de hash: el servidor nuevo usa los suyos |
 | | Los cambios hechos a mano en la instancia o en sus reglas de firewall de AWS |
 
@@ -59,9 +61,9 @@ El servidor nuevo tarda unos minutos en crearse. El servidor anterior y sus perf
 
 1. Abre **VPN settings** y revisa los ajustes y las rutas. Una notificación te avisa si no se pudieron copiar los ajustes anteriores o qué rutas a tus otras cuentas quedaron afuera. Agrega las que tus usuarios necesiten en [Rutas](/docs/user/vpn#rutas).
 2. Decide quién puede llegar al [puerto 443](#limitar-el-acceso-al-puerto-443), que arranca abierto a todos.
-3. Vuelve a configurar lo que todavía necesites de tu lista de cambios manuales.
+3. Repasa tu lista de cambios manuales. Configura en **VPN settings** los ajustes del servidor y las rutas que todavía necesites, y contacta a soporte para el resto, como administradores de Pritunl, API keys o doble factor de autenticación.
 4. Pide a cada usuario que obtenga su perfil nuevo en SleakOps y [lo importe](/docs/user/vpn). El nombre de su servidor termina en `-v2`.
-5. Si un firewall corporativo permite la IP del servidor anterior, agrega la nueva.
+5. Si un firewall corporativo limita el tráfico saliente, permite la IP del servidor nuevo y su puerto UDP, que figura como **Port** en **VPN settings**.
 6. Actualiza las automatizaciones o jobs de CI que se conectan por la VPN.
 
 ### Retirar el servidor anterior
@@ -99,7 +101,7 @@ No. El primer upgrade no toca el servidor actual. El acceso por ese servidor ter
 <summary>
 ### ¿Podemos elegir cuándo se ejecuta cada upgrade?
 </summary>
-Sí. Ejecútalo cuando quieras o cambia su fecha, hasta la fecha límite del upgrade. Si no haces nada, se ejecuta en su fecha programada. Consulta [Upgrades](/docs/upgrades).
+Sí. Ejecútalo cuando quieras o cambia su fecha, hasta la fecha límite del upgrade. Si no haces nada, se ejecuta en su fecha programada. Consulta [Reprogramar un upgrade](/docs/upgrades#reprogramar-un-upgrade).
 </details>
 
 <details>
