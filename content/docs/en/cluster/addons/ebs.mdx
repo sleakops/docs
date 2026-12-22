@@ -59,3 +59,35 @@ kubectl get storageclass --all-namespaces
 </summary>
 You should use EBS when I need a volume that will be mounted to only one pod, for example a database running in the Cluster without replicas.
 </details>
+
+<details>
+<summary>
+  ### Can I customize the EBS CSI Driver configuration?
+</summary>
+Yes. Edit the EBS CSI Driver addon, turn on **Enable Custom Values** and write the YAML to merge over the SleakOps configuration. For example, to keep the driver's node pods off one nodepool:
+
+```yaml
+node:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: eks.amazonaws.com/compute-type
+                operator: NotIn
+                values: [fargate, auto, hybrid]
+              - key: karpenter.sh/nodepool
+                operator: NotIn
+                values: [my-nodepool]
+```
+
+AWS validates the keys against the configuration schema of the installed addon version and rejects unknown ones. To list the keys your version accepts:
+
+```
+aws eks describe-addon-configuration --addon-name aws-ebs-csi-driver --addon-version <version>
+```
+
+:::warning
+Change this addon from SleakOps, not from the AWS console or CLI. The next time SleakOps applies the addon it overwrites outside changes, and an update that omits the IAM role removes it, which leaves new driver pods without permissions.
+:::
+</details>
