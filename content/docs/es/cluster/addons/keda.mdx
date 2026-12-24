@@ -202,9 +202,15 @@ extraObjects:
 
 Estos recursos quedan asociados al release del addon de KEDA, lo que hace de este el camino correcto para **recursos cluster-scoped** (`ClusterTriggerAuthentication`) y para cualquier `ScaledObject` cuyo namespace destino definas explícitamente en el manifiesto. Editar el YAML y hacer clic en **Update** vuelve a aplicar el conjunto in-place.
 
-**Opción 2 — Chart Configuration del Proyecto (scope namespace, por Proyecto)**
+**Opción 2 — Manifests del Proyecto (scope namespace, por Proyecto)**
 
-Cuando el `ScaledObject` tiene que vivir en el mismo namespace que el Workload que escala, entregalo a través de `Project > Settings > Chart Configuration`. El campo **Templates** acepta YAML de templates de Helm que se renderiza como parte del release del Proyecto, así que `{{ .Values.global.namespace }}` resuelve al Environment correcto automáticamente:
+Cuando el `ScaledObject` tiene que vivir en el mismo namespace que el Workload que escala, agrégalo como un [Manifest](/docs/project/workload/manifests) de tu Proyecto (Manifests se habilita por empresa):
+
+1. Ve a **Project → Settings → Chart Configuration** y, en la sección **Manifests**, haz clic en **Add manifest**.
+2. Define **Scope** como **Project bucket**, **Kind** como **Custom…**, ponle un **Name** y pega el YAML en **Template**.
+3. Haz clic en **Create manifest**. Agrega un manifest por cada uno de los dos recursos de abajo.
+
+Cada manifest debe definir `metadata.namespace`. `{{ .Values.global.namespace }}` resuelve al Environment correcto automáticamente:
 
 ```yaml
 apiVersion: keda.sh/v1alpha1
@@ -239,14 +245,7 @@ spec:
     provider: aws
 ```
 
-<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
-  <img
-    src={require("./keda/keda-chartconfig-scaledobject.png").default}
-    alt="keda-chartconfig-scaledobject"
-  />
-</Zoom>
-
-Con **Deploy?** activado, hacer clic en **Apply changes** dispara un nuevo deployment que aplica el manifiesto en el namespace del Proyecto — el camino correcto para reglas de escalado específicas de la aplicación que tienen que seguir al Proyecto entre Environments.
+Los manifests agregados desde Chart Configuration se guardan como [cambios pendientes](/docs/project/deployment/pending_changes): publícalos para desplegarlos. Es el camino correcto para reglas de escalado específicas de la aplicación que pertenecen al Proyecto.
 
 Para un walk-through completo, mirá el [tutorial de Instalar KEDA](/tutorial/install-keda).
 </details>

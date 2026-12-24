@@ -40,11 +40,11 @@ Yes, Amazon MSK supports Kafka version upgrades. Choose from the versions suppor
 </summary>
 To connect to your MSK cluster:
 1. **Get the Bootstrap Servers**: Use the bootstrap server endpoints provided by SleakOps in the vargroup.
-2. **Configure Authentication**: MSK supports various authentication methods including SASL/SCRAM, IAM, and TLS.
+2. **Configure Authentication**: **Provisioned** clusters offer these **Client Authentication** options: `unauthorized` (default; TLS encryption without client authentication), `iam` (SASL/IAM) and `scram` (SASL/SCRAM with username and password). **Serverless** clusters use IAM authentication only.
 3. **Use Kafka Clients**: Connect using standard Kafka clients and libraries.
 4. **VPN Connection**: Ensure you are connected to the VPN of the AWS account where the MSK cluster is located.
 
-**Note**: Both Provisioned and Serverless modes use the same connection methods, but Serverless mode may have different performance characteristics and scaling behavior.
+**Note**: Serverless mode may have different performance characteristics and scaling behavior.
 </details>
 
 <details>
@@ -54,12 +54,13 @@ To connect to your MSK cluster:
 To create topics in your MSK cluster:
 1. **Using Kafka Tools**: 
 ```
-kafka-topics.sh --create --topic my-topic --bootstrap-server MSK_BOOTSTRAP_SERVERS --partitions 3 --replication-factor 3
+echo "security.protocol=SSL" > client.properties
+kafka-topics.sh --create --topic my-topic --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS_TLS" --command-config client.properties --partitions 3 --replication-factor 2
 ```
 2. **Using Kafka Admin Client**: Use the Kafka Admin Client in your application code.
-3. **Replace Variables**: Replace `MSK_BOOTSTRAP_SERVERS` with the actual bootstrap server endpoints from your vargroup.
+3. **Bootstrap Servers**: `KAFKA_BOOTSTRAP_SERVERS_TLS` is the default variable name in your vargroup; if you renamed it, use yours. These commands work with **Provisioned** clusters that keep the default **Client Authentication** (`unauthorized`, TLS).
 
-**Note**: For Provisioned mode, set the replication factor to match your number of broker nodes (minimum 3 for production). For Serverless mode, AWS manages the replication automatically.
+**Note**: For Provisioned mode, the replication factor can't be higher than your number of broker nodes (2 by default; use 3 or more for production). For Serverless mode, AWS manages the replication automatically.
 </details>
 
 <details>
@@ -69,11 +70,13 @@ kafka-topics.sh --create --topic my-topic --bootstrap-server MSK_BOOTSTRAP_SERVE
 To produce and consume messages:
 1. **Producer Example**:
 ```
-kafka-console-producer.sh --topic my-topic --bootstrap-server MSK_BOOTSTRAP_SERVERS
+echo "security.protocol=SSL" > client.properties
+kafka-console-producer.sh --topic my-topic --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS_TLS" --producer.config client.properties
 ```
 2. **Consumer Example**:
 ```
-kafka-console-consumer.sh --topic my-topic --bootstrap-server MSK_BOOTSTRAP_SERVERS --from-beginning
+echo "security.protocol=SSL" > client.properties
+kafka-console-consumer.sh --topic my-topic --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS_TLS" --consumer.config client.properties --from-beginning
 ```
 3. **Application Integration**: Use Kafka clients in your application code for production use.
 </details>
@@ -87,7 +90,7 @@ Check the following:
 - Verify that your security groups and firewall rules allow access.
 - Ensure the cluster is running and has enough resources.
 - Check if the cluster is in an available state.
-- Verify your authentication configuration (SASL/SCRAM, IAM, or TLS).
+- Verify your client uses the authentication of the cluster (TLS, SASL/IAM or SASL/SCRAM).
 Otherwise, contact us.
 </details>
 
