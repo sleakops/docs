@@ -8,11 +8,12 @@ import Zoom from "react-medium-image-zoom";
 Here you will find: 
 
 - How to update the settings of a node pool
+- How to change the AMI of your nodes
 - How to delete a node pool.
 
 :::info
 
-Remember that build node pools can’t be edited or deleted. 
+Remember that build node pools can't be deleted, and that the AMI is the only setting you can change on them.
 
 :::
 
@@ -42,6 +43,42 @@ Update the parameters into the modal and click on *Save*.
     alt="cluster-nodepool-modifying"
   />
 </Zoom>
+
+## Changing the AMI of your nodes
+
+The AMI is the operating system image your nodes run. Change it when you need a security patch before the next Cluster Upgrade.
+
+### Node pools
+
+Open the node pool settings, expand *Advanced Settings* and set the **AMI** field. Write the version in the format of the operating system the pool already runs:
+
+| **Operating system** | **Format** | **Example** |
+|---|---|---|
+| Amazon Linux 2023 | `al2023@vYYYYMMDD` | `al2023@v20261026` |
+| Bottlerocket | `bottlerocket@X.Y.Z` | `bottlerocket@1.68.1` |
+
+When you save, SleakOps checks that AWS publishes that version for your cluster's Kubernetes version and architecture. Then the nodes of the pool are replaced with new ones. In the build node pools, the nodes that are running finish their builds first.
+
+You can't change the operating system of a pool. In production accounts, set a specific version instead of `al2023@latest`.
+
+### System nodes
+
+The system nodes belong to the cluster's node group, not to a node pool. Change their AMI in the **Node Group AMI** field, in the cluster's *Settings*, under *General Configuration*. They run Bottlerocket.
+
+Saving replaces the system nodes one at a time. You can't go back to an older version, and you can't change this field while the cluster has a pending upgrade.
+
+Node pools can't be edited until this change finishes, which can take around 20 minutes. If you want to change both, change your node pools first and the system nodes last.
+
+:::warning
+Cluster Upgrades replace the AMI you set:
+
+- **Node pools:** they move to the SleakOps version, unless yours is newer and AWS publishes it for the new Kubernetes version. Pools set to `al2023@latest` stay on it.
+- **System nodes:** they move to the latest version for the new Kubernetes version.
+
+An AMI set in the YAML manifest of a node pool isn't changed by Cluster Upgrades. Check that it supports the new Kubernetes version before you upgrade.
+:::
+
+These fields aren't available on imported clusters or imported node pools.
 
 ## Deleting a node pool
 

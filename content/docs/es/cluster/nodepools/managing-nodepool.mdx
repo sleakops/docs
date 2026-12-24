@@ -8,10 +8,11 @@ import Zoom from "react-medium-image-zoom";
 Aquí encontrarás:
 
 - Cómo actualizar la configuración de un Node Pool.
+- Cómo cambiar la AMI de tus nodos.
 - Cómo eliminar un Node Pool.
 
 :::info
-Recuerda que los Node Pools de build no pueden ser editados ni eliminados.
+Recuerda que los Node Pools de build no se pueden eliminar, y que la AMI es lo único que puedes cambiar en ellos.
 :::
 
 ### 1. Accede a la configuración de tu clúster para ingresar a la sección de Node Pools
@@ -40,6 +41,42 @@ Actualiza los parámetros en el modal y haz clic en *Guardar*.
     alt="cluster-nodepool-modifying"
   />
 </Zoom>
+
+## Cambiar la AMI de tus nodos
+
+La AMI es la imagen del sistema operativo que corren tus nodos. Cámbiala cuando necesites un parche de seguridad antes del próximo Cluster Upgrade.
+
+### Node Pools
+
+Abre la configuración del Node Pool, despliega *Advanced Settings* y completa el campo **AMI**. Escribe la versión con el formato del sistema operativo que el pool ya usa:
+
+| **Sistema operativo** | **Formato** | **Ejemplo** |
+|---|---|---|
+| Amazon Linux 2023 | `al2023@vYYYYMMDD` | `al2023@v20261026` |
+| Bottlerocket | `bottlerocket@X.Y.Z` | `bottlerocket@1.68.1` |
+
+Al guardar, SleakOps verifica que AWS publique esa versión para la versión de Kubernetes y la arquitectura de tu clúster. Después, los nodos del pool se reemplazan por nodos nuevos. En los Node Pools de build, los nodos que están corriendo terminan antes sus builds.
+
+No puedes cambiar el sistema operativo de un pool. En cuentas de producción, indica una versión específica en lugar de `al2023@latest`.
+
+### Nodos de sistema
+
+Los nodos de sistema pertenecen al node group del clúster, no a un Node Pool. Cambia su AMI en el campo **Node Group AMI**, en *Settings* del clúster, dentro de *General Configuration*. Usan Bottlerocket.
+
+Al guardar, los nodos de sistema se reemplazan de a uno. No puedes volver a una versión más vieja ni cambiar este campo mientras el clúster tenga un upgrade pendiente.
+
+Los Node Pools no se pueden editar hasta que este cambio termine, lo que puede tardar unos 20 minutos. Si quieres cambiar ambos, cambia primero los Node Pools y deja los nodos de sistema para el final.
+
+:::warning
+Los Cluster Upgrades reemplazan la AMI que hayas puesto:
+
+- **Node Pools:** pasan a la versión de SleakOps, salvo que la tuya sea más nueva y AWS la publique para la versión nueva de Kubernetes. Los pools en `al2023@latest` siguen así.
+- **Nodos de sistema:** pasan a la última versión para la versión nueva de Kubernetes.
+
+Los Cluster Upgrades no cambian una AMI puesta en el manifiesto YAML de un Node Pool. Verifica que soporte la versión nueva de Kubernetes antes de hacer el upgrade.
+:::
+
+Estos campos no están disponibles en clústeres ni Node Pools importados.
 
 ## Eliminar un Node Pool
 
