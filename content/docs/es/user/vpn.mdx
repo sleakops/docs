@@ -47,6 +47,17 @@ Cópialo e impórtalo en el cliente Pritunl, y podrás conectarte:
 Si tu cuenta usa la nueva VPN (V2) y el cliente Pritunl no puede importar el perfil (se agota el tiempo de espera), puede que un administrador haya restringido el puerto 443 a algunas redes y la tuya no esté entre ellas. Un administrador puede agregarla, o abrir el puerto a todos, en **Allowed IPs for port 443** (ver más abajo).
 :::
 
+## Código de un solo uso (MFA)
+
+Si la VPN pide un código de un solo uso, debajo de tu perfil aparece un código QR. Antes de conectarte:
+
+1. Escanea el código QR con tu aplicación de autenticación.
+2. Importa el perfil e ingresa el código de la aplicación cuando el cliente Pritunl lo pida.
+
+El cliente puede no volver a pedir el código en el mismo dispositivo durante un máximo de 30 días. El código QR es personal: no lo compartas.
+
+Si no tienes acceso a SleakOps, un administrador te envía un enlace a una página con tu código QR. Funciona durante 24 horas, igual que el enlace del perfil. La página está en la dirección propia del servidor VPN, así que tu navegador te advierte sobre su certificado, y solo abre desde las redes permitidas en **Allowed IPs for port 443**.
+
 ## Configura tu VPN
 
 Los administradores pueden cambiar cómo funciona la VPN de cada cuenta desde su página **VPN settings**. Puedes abrirla desde cualquiera de estos lugares:
@@ -57,11 +68,11 @@ Los administradores pueden cambiar cómo funciona la VPN de cada cuenta desde su
 
 Solo los administradores pueden abrir esta página.
 
-Estos ajustes están disponibles con la nueva VPN (V2), y el botón **VPN settings** solo aparece en las cuentas que la tienen. Las cuentas nuevas la tienen desde el inicio. Si una cuenta todavía usa la VPN anterior, ejecuta la migración **VPN V2: Improved Reliability, Security and Management** desde **Upgrades**. Crea la nueva VPN junto a la actual, así nadie pierde el acceso mientras cambias. Cuando termina, cada usuario de la VPN descarga e importa el perfil nuevo. En el cliente de Pritunl, el nombre del servidor del perfil nuevo termina en `-v2`, así lo distingues del anterior mientras conviven; cuando se retira el servidor anterior, elimina el perfil viejo del cliente. La migración también copia a la nueva VPN los ajustes y las rutas que cambiaste en la anterior. Si la copia falla, te avisa y la nueva VPN queda con sus ajustes por defecto: revísalos en **VPN settings**. Las rutas a las redes de tus otras cuentas no se copian: la migración te avisa cuáles quedaron afuera, y puedes agregarlas en **VPN settings** si los usuarios las necesitan. Una actualización posterior, **VPN V2: Retire the Previous VPN Server**, retira el servidor anterior: los perfiles creados antes dejan de funcionar.
+Estos ajustes están disponibles con la nueva VPN (V2), y el botón **VPN settings** solo aparece en las cuentas que la tienen. Las cuentas nuevas la tienen desde el inicio. Si una cuenta todavía usa la VPN anterior, cámbiala desde **Upgrades**: [Servidor VPN (Pritunl)](/docs/network/pritunl-vpn#pasar-a-la-nueva-vpn-v2) explica qué pasa al servidor nuevo, qué preparar y qué hacer después.
 
 ### Ajustes del servidor
 
-El formulario muestra los ajustes que la mayoría de las cuentas cambia: **DNS servers** (entre 1 y 4, en orden de preferencia), **Search domain**, **Traffic between users**, **Max connected users**, **Several devices per user**, **Max devices per user**, **Session timeout (seconds)**, **Inactive timeout (seconds)** y **Message before connecting**. Cada campo muestra debajo su rango permitido.
+El formulario muestra los ajustes que la mayoría de las cuentas cambia: **DNS servers** (entre 1 y 4, en orden de preferencia), **Search domain**, **Require a one-time code (MFA)**, **Traffic between users**, **Max connected users**, **Several devices per user**, **Max devices per user**, **Session timeout (seconds)**, **Inactive timeout (seconds)** y **Message before connecting**. Cada campo muestra debajo su rango permitido.
 
 ### Advanced (JSON)
 
@@ -74,8 +85,10 @@ SleakOps no puede saber si uno de esos otros ajustes de Pritunl cambia los perfi
 Los valores que aparecen bajo **Managed by SleakOps** se muestran como referencia y no se pueden cambiar: **Client network**, **Port**, **Protocol**, **Network mode**, **VXLAN**, **Groups**, **DH parameter size (bits)**, **WireGuard** y **Replicas**.
 
 :::warning Cada usuario vuelve a importar su perfil
-**Encryption cipher**, **Hash algorithm**, **IPv6**, **IPv6 firewall** y **Allowed devices** forman parte del perfil VPN de cada usuario. Al cambiar alguno, SleakOps te pide confirmar que cada usuario debe volver a importar su perfil: hasta que lo haga, su perfil actual puede no conectar.
+**Encryption cipher**, **Hash algorithm**, **IPv6**, **IPv6 firewall**, **Allowed devices** y **Require a one-time code (MFA)** forman parte del perfil VPN de cada usuario. Al cambiar alguno, SleakOps te pide confirmar que cada usuario debe volver a importar su perfil: hasta que lo haga, su perfil actual puede no conectar.
 :::
+
+Al activar **Require a one-time code (MFA)** se desconectan todos los usuarios, también en los dispositivos que ya se habían conectado. Para volver a conectarse, cada uno [configura el código](#código-de-un-solo-uso-mfa) e importa su perfil. Para los miembros sin acceso a SleakOps, un administrador obtiene los dos enlaces desde **Get Pritunl Credentials** en **Members** y se los envía. Si el puerto 443 está limitado, asegúrate antes de que puedan llegar a él.
 
 Las credenciales de administrador de Pritunl nunca se muestran en SleakOps.
 
@@ -86,7 +99,7 @@ Las rutas son las redes a las que llegan los usuarios de la VPN. Puedes agregar 
 Las rutas marcadas como **Managed** no se pueden cambiar ni quitar: cubren la red propia de la cuenta, la red de los clientes de la VPN y los servidores DNS. Para cambiar las rutas de DNS, cambia los **DNS servers**. Una VPN nueva solo llega a la red propia de la cuenta. Agrega las redes de otras cuentas o las tuyas si los usuarios las necesitan. Esto también vale para la **Cuenta de Management**: su red está conectada con tus otras cuentas, pero su VPN solo llega a ellas después de que agregues sus redes aquí.
 
 :::warning
-**Save server and routes** reinicia el servidor VPN una vez. Los usuarios conectados se desconectan alrededor de un minuto y su cliente Pritunl se reconecta solo. El corte dura más o menos lo que el **Ping timeout** (60 segundos por defecto): un valor más bajo lo acorta.
+**Save server and routes** reinicia el servidor VPN una vez. Los usuarios conectados se desconectan alrededor de un minuto y su cliente Pritunl se reconecta solo, salvo que el cambio exija volver a importar el perfil. El corte dura más o menos lo que el **Ping timeout** (60 segundos por defecto): un valor más bajo lo acorta.
 :::
 
 ### IPs permitidas para el puerto 443

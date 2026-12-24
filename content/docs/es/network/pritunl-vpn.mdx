@@ -1,0 +1,128 @@
+---
+id: pritunl-vpn
+title: Servidor VPN (Pritunl)
+sidebar_label: Servidor VPN (Pritunl)
+sidebar_position: 11
+---
+
+# Servidor VPN (Pritunl)
+
+Cada cuenta tiene su propio servidor VPN, que da a tu equipo acceso a los servicios privados de esa cuenta. Usa [Pritunl](https://pritunl.com/) en una instancia EC2 de tu cuenta de AWS, y SleakOps lo crea con el primer Clúster de la cuenta.
+
+Esta página trata sobre el servidor: qué gestiona SleakOps, cómo pasar a la nueva VPN (V2) y cómo limitar quién llega a él. Para instalar el cliente y conectarte, o para ver todos los ajustes que puedes cambiar, ve a [Conéctate a la VPN](/docs/user/vpn).
+
+## Qué gestiona SleakOps
+
+| **Elemento** | **Cómo funciona** |
+|---|---|
+| **Usuarios** | SleakOps crea y elimina los usuarios de la VPN según las cuentas elegidas en **VPN User Accounts** en cada miembro. Los administradores tienen acceso a la VPN de todas las cuentas. Gestiónalos desde SleakOps, no desde Pritunl. |
+| **Ajustes y rutas** | Los administradores los cambian en [VPN settings](/docs/user/vpn#configura-tu-vpn). |
+| **Dirección pública** | El servidor tiene una IP pública fija, que se mantiene si se reemplaza la instancia. |
+| **Datos** | Los usuarios y los ajustes están en un disco aparte, con un snapshot diario que se conserva 7 días. |
+| **Actualizaciones de seguridad** | El sistema operativo instala las actualizaciones de seguridad automáticamente. |
+| **Reglas de firewall** | SleakOps gestiona el security group del servidor. Limita el acceso al puerto 443 desde **VPN settings** en lugar de editar las reglas en AWS. |
+
+Esta tabla describe la nueva VPN (V2). Si la cuenta tiene un Clúster pero los administradores no ven su botón **VPN settings**, todavía usa la VPN anterior y puedes pasarla con el upgrade de abajo.
+
+## Pasar a la nueva VPN (V2)
+
+El cambio se hace con dos [upgrades](/docs/upgrades) por cuenta, así los dos servidores funcionan en paralelo mientras tu equipo cambia:
+
+1. **VPN V2: Improved Reliability, Security and Management** crea el servidor nuevo junto al actual.
+2. **VPN V2: Retire the Previous VPN Server** elimina el servidor anterior, cuando todos usan el nuevo.
+
+Cada cuenta se cambia por separado. Puedes empezar por una cuenta que no sea de producción y dejar producción para después, dentro de la fecha límite de cada upgrade.
+
+### Qué pasa al servidor nuevo
+
+| **Pasa** | **No pasa** |
+|---|---|
+| Los usuarios de la VPN que gestiona SleakOps | Los usuarios creados directamente en Pritunl |
+| Los ajustes del servidor que tienen su propio campo en **VPN settings**, como los servidores DNS y el dominio de búsqueda | Los administradores de Pritunl, su doble factor de autenticación y sus API keys |
+| Las rutas que agregaste a tus propias redes | Las rutas a las redes de tus otras cuentas |
+| Si los usuarios necesitan un código de un solo uso para conectarse (doble factor). Cada usuario escanea un QR nuevo | Los grupos de los usuarios y el single sign-on |
+| | Una ruta por defecto (`0.0.0.0/0`) agregada a mano: la nueva VPN no la permite |
+| | Otros ajustes del servidor de Pritunl, como `route_dns` o `geo_sort` |
+| | El cifrado y el algoritmo de hash: el servidor nuevo usa los suyos |
+| | Los cambios hechos a mano en la instancia o en sus reglas de firewall de AWS |
+
+Los usuarios que deshabilitaste a mano en Pritunl quedan habilitados en el servidor nuevo. Para quitarle el acceso a alguien, quítaselo en SleakOps.
+
+Si el servidor anterior les pedía a los usuarios un código de un solo uso (doble factor), el nuevo también lo pide, pero los códigos anteriores no sirven: cada usuario [vuelve a configurar el código](/docs/user/vpn#código-de-un-solo-uso-mfa) cuando obtiene su perfil nuevo.
+
+### Antes de ejecutar el primer upgrade
+
+- **Anota tus cambios manuales.** Si alguien configuró Pritunl directamente, haz una lista de lo que figura en la columna "No pasa" para volver a configurarlo.
+- **Comprueba que SleakOps llegue al servidor actual.** Si limitaste el puerto 443 del servidor actual en AWS, permite también a SleakOps. De lo contrario, el upgrade no puede leer sus ajustes y el servidor nuevo arranca con los ajustes por defecto. Pide a soporte la dirección que debes permitir.
+- **Revisa tu cuota de Elastic IP.** El servidor nuevo necesita una Elastic IP más. Si la cuenta no tiene ninguna disponible, el upgrade le pide un aumento a AWS, se detiene antes de crear nada y te avisa. Vuelve a ejecutarlo cuando AWS apruebe el aumento.
+- **Avisa a tu equipo** que va a tener que importar un perfil nuevo.
+
+### Cuando el servidor nuevo está listo
+
+El servidor nuevo tarda unos minutos en crearse. El servidor anterior y sus perfiles siguen funcionando.
+
+1. Abre **VPN settings** y revisa los ajustes y las rutas. Una notificación te avisa si no se pudieron copiar los ajustes anteriores o qué rutas a tus otras cuentas quedaron afuera. Agrega las que tus usuarios necesiten en [Rutas](/docs/user/vpn#rutas).
+2. Decide quién puede llegar al [puerto 443](#limitar-el-acceso-al-puerto-443), que arranca abierto a todos.
+3. Repasa tu lista de cambios manuales. Configura en **VPN settings** los ajustes del servidor y las rutas que todavía necesites, y contacta a soporte para el resto, como los administradores de Pritunl y sus API keys.
+4. Pide a cada usuario que obtenga su perfil nuevo en SleakOps y [lo importe](/docs/user/vpn). El nombre de su servidor termina en `-v2`.
+5. Si un firewall corporativo limita el tráfico saliente, permite la IP del servidor nuevo y su puerto UDP, que figura como **Port** en **VPN settings**.
+6. Actualiza las automatizaciones o jobs de CI que se conectan por la VPN.
+
+### Retirar el servidor anterior
+
+Ejecuta el segundo upgrade cuando todos los usuarios y automatizaciones se conecten con el perfil nuevo. Si la cuenta no tiene un servidor nuevo en funcionamiento, el upgrade se detiene sin eliminar nada.
+
+:::warning
+Los perfiles del servidor anterior dejan de funcionar cuando se ejecuta este upgrade, y no se puede deshacer desde SleakOps.
+:::
+
+Después, los usuarios pueden eliminar el perfil viejo de su cliente Pritunl.
+
+## Limitar el acceso al puerto 443
+
+El puerto 443 tiene dos usos: los usuarios descargan por ahí su perfil cuando importan el enlace, y SleakOps gestiona el servidor por ahí. Las conexiones de la VPN usan otro puerto, así que limitar el 443 no desconecta a nadie.
+
+Arranca abierto a todos, así el enlace funciona desde cualquier red. Para limitarlo, usa [IPs permitidas para el puerto 443](/docs/user/vpn#ips-permitidas-para-el-puerto-443) en **VPN settings**. Ahí SleakOps siempre conserva su propio acceso.
+
+:::warning No quites el acceso de SleakOps en AWS
+Sin ese acceso, SleakOps no puede crear ni eliminar usuarios de la VPN, así que una persona que quites de SleakOps podría conservar su acceso a la VPN. También dejan de funcionar **VPN settings** y el upgrade que retira el servidor anterior.
+:::
+
+El enlace del perfil apunta directamente a la IP del servidor. Si solo permites los rangos de un proxy o una CDN, los usuarios que estén fuera de esos rangos no pueden importar su perfil desde el enlace.
+
+## Preguntas frecuentes
+
+<details>
+<summary>
+### ¿Perdemos el acceso a la VPN durante el upgrade?
+</summary>
+No. El primer upgrade no toca el servidor actual. El acceso por ese servidor termina recién cuando ejecutas el upgrade que lo retira.
+</details>
+
+<details>
+<summary>
+### ¿Podemos elegir cuándo se ejecuta cada upgrade?
+</summary>
+Sí. Ejecútalo cuando quieras o cambia su fecha, hasta la fecha límite del upgrade. Si no haces nada, se ejecuta en su fecha programada. Consulta [Reprogramar un upgrade](/docs/upgrades#reprogramar-un-upgrade).
+</details>
+
+<details>
+<summary>
+### ¿Por qué no puedo ejecutar el upgrade que retira el servidor anterior?
+</summary>
+Necesita que el primer upgrade esté completado en la misma cuenta. Si está pendiente o falló, ejecútalo primero.
+</details>
+
+<details>
+<summary>
+### ¿Podemos seguir abriendo la interfaz web de Pritunl?
+</summary>
+Sí. Una vez conectado a la VPN, está disponible en la dirección privada de la VPN. Desde fuera de la VPN, solo se llega desde las redes permitidas en el puerto 443. Para los cambios del día a día, usa **VPN settings**.
+</details>
+
+<details>
+<summary>
+### Un usuario no puede importar el perfil nuevo. ¿Qué revisamos?
+</summary>
+Obtén un enlace nuevo, porque cada uno vale 24 horas. Si el cliente agota el tiempo de espera, es probable que el puerto 443 esté limitado a redes que no incluyen la del usuario: agrega la suya en **VPN settings**.
+</details>

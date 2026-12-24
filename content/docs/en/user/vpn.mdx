@@ -47,6 +47,17 @@ Copy it and import it into the Pritunl client, and you'll be able to connect to 
 If your account uses the new VPN (V2) and the Pritunl client can't import the profile (it times out), an admin may have restricted port 443 to some networks, and the one you are on is not among them. An admin can add it, or open the port to everyone, in **Allowed IPs for port 443** (see below).
 :::
 
+## One-time code (MFA)
+
+If the VPN asks for a one-time code, a QR code appears below your profile. Before you connect:
+
+1. Scan the QR code with your authenticator app.
+2. Import the profile and enter the code from the app when the Pritunl client asks for it.
+
+The client may not ask for the code again on the same device for up to 30 days. The QR code is personal: don't share it.
+
+If you don't have access to SleakOps, an admin sends you a link to a page with your QR code. It works for 24 hours, like the profile link. The page is on the VPN server's own address, so your browser warns about its certificate, and it only opens from the networks allowed in **Allowed IPs for port 443**.
+
 ## Configure your VPN
 
 Admins can change how the VPN of each account works from the account's **VPN settings** page. Open it from any of these places:
@@ -57,11 +68,11 @@ Admins can change how the VPN of each account works from the account's **VPN set
 
 Only admins can open this page.
 
-These settings are available with the new VPN (V2), and the **VPN settings** button only appears on accounts that have it. New accounts get it from the start. If an account still runs the previous VPN, run the migration **VPN V2: Improved Reliability, Security and Management** from **Upgrades**. It creates the new VPN alongside the current one, so nobody loses access while you switch. After it runs, every VPN user downloads and imports the new profile. In the Pritunl client, the new profile's server name ends in `-v2`, so you can tell it apart from the previous one while both exist; once the previous server is retired, remove the old profile from the client. The migration also copies the settings and the routes you changed in the previous VPN to the new one. If the copy fails, it tells you and the new VPN keeps its default settings, so review them in **VPN settings**. Routes to the networks of your other accounts are not copied: the migration tells you which ones it left out, and you can add them in **VPN settings** if users need them. A later upgrade, **VPN V2: Retire the Previous VPN Server**, removes the previous server: profiles created before it stop working.
+These settings are available with the new VPN (V2), and the **VPN settings** button only appears on accounts that have it. New accounts get it from the start. If an account still runs the previous VPN, move it from **Upgrades**: [VPN Server (Pritunl)](/docs/network/pritunl-vpn#move-to-the-new-vpn-v2) explains what moves to the new server, what to prepare and what to do afterwards.
 
 ### Server settings
 
-The form shows the settings most accounts change: **DNS servers** (between 1 and 4, in order of preference), **Search domain**, **Traffic between users**, **Max connected users**, **Several devices per user**, **Max devices per user**, **Session timeout (seconds)**, **Inactive timeout (seconds)** and **Message before connecting**. Each field shows its allowed range below it.
+The form shows the settings most accounts change: **DNS servers** (between 1 and 4, in order of preference), **Search domain**, **Require a one-time code (MFA)**, **Traffic between users**, **Max connected users**, **Several devices per user**, **Max devices per user**, **Session timeout (seconds)**, **Inactive timeout (seconds)** and **Message before connecting**. Each field shows its allowed range below it.
 
 ### Advanced (JSON)
 
@@ -74,8 +85,10 @@ SleakOps can't tell whether one of those other Pritunl settings changes the VPN 
 Values listed under **Managed by SleakOps** are shown for reference and can't be changed: **Client network**, **Port**, **Protocol**, **Network mode**, **VXLAN**, **Groups**, **DH parameter size (bits)**, **WireGuard** and **Replicas**.
 
 :::warning Every user imports their profile again
-**Encryption cipher**, **Hash algorithm**, **IPv6**, **IPv6 firewall** and **Allowed devices** are part of each user's VPN profile. When you change one of them, SleakOps asks you to confirm that every user must import their profile again: until they do, their current profile may not connect.
+**Encryption cipher**, **Hash algorithm**, **IPv6**, **IPv6 firewall**, **Allowed devices** and **Require a one-time code (MFA)** are part of each user's VPN profile. When you change one of them, SleakOps asks you to confirm that every user must import their profile again: until they do, their current profile may not connect.
 :::
+
+When you turn on **Require a one-time code (MFA)**, every user is disconnected, also on devices that were already connected. To connect again, each one [sets up the code](#one-time-code-mfa) and imports their profile. For members without access to SleakOps, an admin gets both links from **Get Pritunl Credentials** in **Members** and sends them. If port 443 is limited, make sure they can reach it first.
 
 The Pritunl administrator credentials are never shown in SleakOps.
 
@@ -86,7 +99,7 @@ Routes are the networks VPN users can reach. You can add a network (IPv4 in CIDR
 Routes marked **Managed** can't be changed or removed: they cover the account's own network, the VPN client network and the DNS servers. To change the DNS routes, change the **DNS servers**. A new VPN only reaches the account's own network. Add the networks of other accounts or your own networks if users need them. This also applies to the **Management Account**: its network is connected to your other accounts, but its VPN only reaches them after you add their networks here.
 
 :::warning
-**Save server and routes** restarts the VPN server once. Connected users are disconnected for about a minute and their Pritunl client reconnects on its own. The outage lasts about as long as the **Ping timeout** (60 seconds by default): a lower value shortens it.
+**Save server and routes** restarts the VPN server once. Connected users are disconnected for about a minute and their Pritunl client reconnects on its own, unless the change requires importing the profile again. The outage lasts about as long as the **Ping timeout** (60 seconds by default): a lower value shortens it.
 :::
 
 ### Allowed IPs for port 443

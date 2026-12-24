@@ -1,0 +1,128 @@
+---
+id: pritunl-vpn
+title: VPN Server (Pritunl)
+sidebar_label: VPN Server (Pritunl)
+sidebar_position: 11
+---
+
+# VPN Server (Pritunl)
+
+Each account has its own VPN server, which gives your team access to the private services of that account. It runs [Pritunl](https://pritunl.com/) on an EC2 instance in your AWS account, and SleakOps creates it with the first Cluster of the account.
+
+This page covers the server: what SleakOps manages, how to move to the new VPN (V2) and how to limit who reaches it. To install the client and connect, or to see every setting you can change, go to [Connect into the VPN](/docs/user/vpn).
+
+## What SleakOps manages
+
+| **Item** | **How it works** |
+|---|---|
+| **Users** | SleakOps creates and removes VPN users from the accounts selected in **VPN User Accounts** on each member. Admins have access to the VPN of every account. Manage them from SleakOps, not from Pritunl. |
+| **Settings and routes** | Admins change them in [VPN settings](/docs/user/vpn#configure-your-vpn). |
+| **Public address** | The server has a fixed public IP, which stays the same if the instance is replaced. |
+| **Data** | Users and settings live on a separate disk, with a daily snapshot kept for 7 days. |
+| **Security updates** | The operating system installs security updates automatically. |
+| **Firewall rules** | SleakOps manages the server's security group. Limit access to port 443 from **VPN settings** instead of editing the rules in AWS. |
+
+This table describes the new VPN (V2). If the account has a Cluster but admins don't see its **VPN settings** button, it still runs the previous VPN and you can move it with the upgrade below.
+
+## Move to the new VPN (V2)
+
+The move takes two [upgrades](/docs/upgrades) per account, so both servers work side by side while your team switches:
+
+1. **VPN V2: Improved Reliability, Security and Management** creates the new server next to the current one.
+2. **VPN V2: Retire the Previous VPN Server** removes the previous server, once everyone uses the new one.
+
+Each account moves separately. You can start with a non-production account and leave production for later, within the deadline of each upgrade.
+
+### What moves to the new server
+
+| **Moves** | **Doesn't move** |
+|---|---|
+| VPN users managed by SleakOps | Users created directly in Pritunl |
+| Server settings that have their own field in **VPN settings**, such as DNS servers and search domain | Pritunl administrators, their two-factor authentication and their API keys |
+| Routes you added to your own networks | Routes to the networks of your other accounts |
+| Whether users need a one-time code to connect (two-factor authentication). Each user scans a new QR code | Users' groups and single sign-on |
+| | A default route (`0.0.0.0/0`) added by hand: the new VPN doesn't allow it |
+| | Other Pritunl server settings, such as `route_dns` or `geo_sort` |
+| | Encryption cipher and hash algorithm: the new server uses its own |
+| | Changes made by hand on the instance or its AWS firewall rules |
+
+Users you disabled by hand in Pritunl are enabled on the new server. To remove someone's access, remove it in SleakOps.
+
+If the previous server asked users for a one-time code (two-factor authentication), the new one asks for it too, but the previous codes don't work on it: each user [sets up the code again](/docs/user/vpn#one-time-code-mfa) when they get their new profile.
+
+### Before you run the first upgrade
+
+- **Write down your manual changes.** If someone configured Pritunl directly, list what is in the "Doesn't move" column so you can set it up again.
+- **Check that SleakOps can reach the current server.** If you limited port 443 of the current server in AWS, allow SleakOps too. Otherwise the upgrade can't read its settings and the new server starts with the default ones. Contact support for the address to allow.
+- **Check your Elastic IP quota.** The new server needs one more Elastic IP. If the account has none left, the upgrade asks AWS for an increase, stops before creating anything and notifies you. Run it again once AWS approves the increase.
+- **Tell your team** that they will need to import a new profile.
+
+### After the new server is ready
+
+The new server takes a few minutes to create. The previous server and its profiles keep working.
+
+1. Open **VPN settings** and review the settings and routes. A notification tells you if the previous settings couldn't be copied, or which routes to your other accounts were left out. Add the ones your users need in [Routes](/docs/user/vpn#routes).
+2. Decide who can reach [port 443](#limit-access-to-port-443), which starts open to everyone.
+3. Go through your list of manual changes. Set the server settings and routes you still need in **VPN settings**, and contact support for the rest, such as Pritunl administrators and their API keys.
+4. Ask every user to get their new profile from SleakOps and [import it](/docs/user/vpn). Its server name ends in `-v2`.
+5. If a corporate firewall limits outgoing traffic, allow the new server's IP and its UDP port, shown as **Port** in **VPN settings**.
+6. Update any automation or CI job that connects through the VPN.
+
+### Retire the previous server
+
+Run the second upgrade when every user and automation connects with the new profile. The upgrade stops without removing anything if the account has no working new server.
+
+:::warning
+Profiles of the previous server stop working when this upgrade runs, and it can't be undone from SleakOps.
+:::
+
+Afterwards, users can delete the old profile from their Pritunl client.
+
+## Limit access to port 443
+
+Port 443 has two uses: users download their profile through it when they import the link, and SleakOps manages the server through it. VPN connections use a different port, so limiting 443 doesn't disconnect anyone.
+
+It starts open to everyone, so the link works from any network. To limit it, use [Allowed IPs for port 443](/docs/user/vpn#allowed-ips-for-port-443) in **VPN settings**. SleakOps always keeps its own access there.
+
+:::warning Don't remove SleakOps' access in AWS
+Without it, SleakOps can't create or remove VPN users, so a person you remove from SleakOps could keep their VPN access. **VPN settings** and the upgrade that retires the previous server stop working too.
+:::
+
+The profile link points directly to the server's IP. If you only allow the ranges of a proxy or CDN, users outside those ranges can't import their profile from the link.
+
+## FAQs
+
+<details>
+<summary>
+### Do we lose VPN access during the upgrade?
+</summary>
+No. The first upgrade leaves the current server untouched. Access through it ends only when you run the upgrade that retires it.
+</details>
+
+<details>
+<summary>
+### Can we choose when each upgrade runs?
+</summary>
+Yes. Run it whenever you want, or change its date up to the upgrade's deadline. If you do nothing, it runs on its scheduled date. See [Rescheduling an upgrade](/docs/upgrades#rescheduling-an-upgrade).
+</details>
+
+<details>
+<summary>
+### Why can't I run the upgrade that retires the previous server?
+</summary>
+It requires the first upgrade to be completed on the same account. If that one is pending or failed, run it first.
+</details>
+
+<details>
+<summary>
+### Can we still open the Pritunl web interface?
+</summary>
+Yes. Once connected to the VPN, it is available at the VPN's private address. From outside the VPN, it is reachable only from the networks allowed on port 443. For day-to-day changes, use **VPN settings**.
+</details>
+
+<details>
+<summary>
+### A user can't import the new profile. What do we check?
+</summary>
+Get a new link, since each one is valid for 24 hours. If the client times out, port 443 is probably limited to networks that don't include the user's: add theirs in **VPN settings**.
+</details>
