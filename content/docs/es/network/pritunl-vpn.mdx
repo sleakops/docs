@@ -22,7 +22,7 @@ Esta página trata sobre el servidor: qué gestiona SleakOps, cómo pasar a la n
 | **Actualizaciones de seguridad** | El sistema operativo instala las actualizaciones de seguridad automáticamente. |
 | **Reglas de firewall** | SleakOps gestiona el security group del servidor. Limita el acceso al puerto 443 desde **VPN settings** en lugar de editar las reglas en AWS. |
 
-Esta tabla describe la nueva VPN (V2). Si la cuenta tiene un Clúster pero los administradores no ven su botón **VPN settings**, todavía usa la VPN anterior y puedes pasarla con el upgrade de abajo.
+Esta tabla describe la nueva VPN (V2). Si tu equipo prefiere gestionar Pritunl, puedes [quitar el acceso de SleakOps](#quitar-el-acceso-de-sleakops-a-pritunl). Si la cuenta tiene un Clúster pero los administradores no ven su botón **VPN settings**, todavía usa la VPN anterior y puedes pasarla con el upgrade de abajo.
 
 ## Pasar a la nueva VPN (V2)
 
@@ -82,13 +82,39 @@ Después, los usuarios pueden eliminar el perfil viejo de su cliente Pritunl.
 
 El puerto 443 tiene dos usos: los usuarios descargan por ahí su perfil cuando importan el enlace, y SleakOps gestiona el servidor por ahí. Las conexiones de la VPN usan otro puerto, así que limitar el 443 no desconecta a nadie.
 
-Arranca abierto a todos, así el enlace funciona desde cualquier red. Para limitarlo, usa [IPs permitidas para el puerto 443](/docs/user/vpn#ips-permitidas-para-el-puerto-443) en **VPN settings**. Ahí SleakOps siempre conserva su propio acceso.
+Arranca abierto a todos, así el enlace funciona desde cualquier red. Para limitarlo, usa [IPs permitidas para el puerto 443](/docs/user/vpn#ips-permitidas-para-el-puerto-443) en **VPN settings**. Ahí SleakOps conserva su propio acceso, salvo que lo quites desde esa misma página.
 
 :::warning No quites el acceso de SleakOps en AWS
-Sin ese acceso, SleakOps no puede crear ni eliminar usuarios de la VPN, así que una persona que quites de SleakOps podría conservar su acceso a la VPN. También dejan de funcionar **VPN settings** y el upgrade que retira el servidor anterior.
+Sin ese acceso, SleakOps no puede crear ni eliminar usuarios de la VPN, así que una persona que quites de SleakOps podría conservar su acceso a la VPN. También dejan de funcionar **VPN settings** y el upgrade que retira el servidor anterior. Para quitarlo, usa la opción de abajo. Si en cambio borras las direcciones de SleakOps de la regla del puerto 443 en AWS, SleakOps da su acceso por quitado la próxima vez que no pueda conectarse y avisa a tus administradores.
 :::
 
 El enlace del perfil apunta directamente a la IP del servidor. Si solo permites los rangos de un proxy o una CDN, los usuarios que estén fuera de esos rangos no pueden importar su perfil desde el enlace.
+
+## Quitar el acceso de SleakOps a Pritunl
+
+Con la nueva VPN (V2), tu equipo puede gestionar Pritunl sin SleakOps. Un administrador abre **VPN settings**, va a **SleakOps access to Pritunl** y hace clic en **Remove access**. Nadie se desconecta.
+
+Antes de hacerlo, asegúrate de que alguien de tu equipo pueda entrar a Pritunl como administrador.
+
+| **Elemento** | **Sin el acceso de SleakOps** |
+|---|---|
+| **Usuarios nuevos** | Créalos en Pritunl y envíales su perfil. Los miembros no pueden obtenerlo desde SleakOps. |
+| **Usuarios que quitas** | Elimínalos en Pritunl. SleakOps avisa a tus administradores cada vez que alguien pierde su acceso a la VPN. |
+| **Ajustes y rutas** | Cámbialos en Pritunl. |
+| **Puerto 443** | Lo sigues limitando desde **VPN settings**. Si está limitado a ciertos rangos, las direcciones de SleakOps dejan de estar entre ellos. |
+| **Recursos de AWS** | SleakOps sigue gestionando la instancia, su disco y sus reglas de firewall. |
+
+:::warning
+Una persona que quites de SleakOps conserva su acceso a la VPN hasta que elimines su usuario en Pritunl.
+:::
+
+SleakOps deja de entrar a Pritunl, pero su cuenta de administrador, llamada `pritunl`, queda en el servidor. Cambiarle la contraseña o eliminarla depende de ti.
+
+### Devolver el acceso
+
+Haz clic en **Give access** en la misma sección. SleakOps crea los usuarios que faltan en Pritunl y elimina los que quitaste en SleakOps mientras tanto.
+
+SleakOps entra con el administrador `pritunl`, así que comprueba antes que exista, que su contraseña sea la guardada en AWS Secrets Manager en esa cuenta y que no tenga doble factor de autenticación. Si SleakOps no puede entrar, la VPN aparece con error en SleakOps, pero tu equipo se puede seguir conectando. Corrige el administrador y vuelve a guardar el acceso al puerto 443, o quita de nuevo el acceso de SleakOps.
 
 ## Preguntas frecuentes
 
