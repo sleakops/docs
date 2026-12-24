@@ -30,14 +30,14 @@ Multi-AZ (Availability Zone) deployment ensures high availability and failover s
 <summary>
 ### Can I change the MySQL version after the database is deployed?
 </summary>
-No, the database engine version cannot be changed after deployment. You would need to create a new MySQL instance with the desired version and migrate your data. Or change it manually into the AWS Console.
+Yes. Edit the dependency and pick a newer version in **Database Engine Version**. The upgrade can involve downtime, and you can't go back to an older version, so make a backup and try it in a non-production environment first.
 </details>
 
 <details>
 <summary>
 ### What happens if I need more storage for my MySQL database?
 </summary>
-You can adjust the storage size when configuring your database. If you need more storage after deployment, you can scale modifying the settings in AWS as at the moment SleakOps does not support it. 
+You can adjust the storage size when configuring your database. If you need more storage after deployment, edit the dependency and increase **Database Storage** (up to 6144 GB). Storage can't be reduced. Make the change in SleakOps, not in the AWS Console. You can also turn on **Storage Autoscaling Enabled** so AWS adds storage when needed.
 </details>
 
 <details>
@@ -47,9 +47,9 @@ You can adjust the storage size when configuring your database. If you need more
 To create a dump of your MySQL database, use the following command:  
 ```
 sh
-mysqldump -h MYSQL_ADDRESS -u MYSQL_USERNAME -p MYSQL_PASSWORD > dump.sql
+mysqldump -h MYSQL_ADDRESS -u MYSQL_USERNAME -p MYSQL_NAME > dump.sql
 ```
-Replace `MYSQL_ADDRESS`, `MYSQL_USERNAME`, and `MYSQL_PASSWORD` with the appropriate values.
+Replace `MYSQL_ADDRESS`, `MYSQL_USERNAME`, and `MYSQL_NAME` (the database name) with the appropriate values. Enter the password when prompted.
 For additional information on creating a MySQL dump, refer to the [official MySQL documentation](https://dev.mysql.com/doc/refman/8.0/en/mysqldump.html).
 Another option is creating it directly from the AWS Console and then import it. See [Restoring to a DB instance](https://docs.aws.amazon.com/es_es/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html).
 </details>
@@ -76,9 +76,9 @@ To import a database dump into your MySQL RDS instance:
     - Import the dump file:
     ```
     sh
-    mysql -h MYSQL_ADDRESS -u MYSQL_USERNAME -p < /tmp/data/dump.sql
+    mysql -h MYSQL_ADDRESS -u MYSQL_USERNAME -p MYSQL_NAME < /tmp/data/dump.sql
     ```
-    Replace `MYSQL_ADDRESS`, `MYSQL_USERNAME`, and `MYSQL_PASSWORD` with your RDS instance details.
+    Replace `MYSQL_ADDRESS`, `MYSQL_USERNAME`, and `MYSQL_NAME` (the database name) with your RDS instance details. Enter the password when prompted.
 </details>
 
 <details>
@@ -87,7 +87,7 @@ To import a database dump into your MySQL RDS instance:
 </summary>
 Alternatively, you can use a MySQL client installed on your local machine to import the dump.
 ```
-mysql -h MYSQL_ADDRESS -u MYSQL_USERNAME -p MYSQL_PASSWORD < /tmp/data/dump.sql
+mysql -h MYSQL_ADDRESS -u MYSQL_USERNAME -p MYSQL_NAME < /tmp/data/dump.sql
 ```  
 </details>
 
@@ -130,7 +130,7 @@ In SleakOps, when creating a read replica for your RDS database, you will need t
 <summary>
 ### Can I delete a replica? 
 </summary>
-At the moment, the only way is to delete the dependency. 
+Yes. Edit the dependency, remove the replica from the **Read Replicas** list and save. This deletes that replica's database instance; your main database is kept. Remove any use of the replica's endpoint from your application first.
 </details>
 
 :::info
@@ -169,7 +169,7 @@ Here the parameters that SleakOps allows you to customize during the creation:
 | **Backup Window** | Period of time while the backup will be done.  |
 
 :::warning
-SleakOps allow the creation of replicas only during the creation of the dependency.
+Replicas require Automated Backup. You can add or remove them when you create the dependency or later, by editing it. Turning **Enable Automated Backup** off deletes all the replicas.
 :::
 
 After that basic data, you need to decide if a replica will be created. To do that: 

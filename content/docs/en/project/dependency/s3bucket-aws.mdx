@@ -78,8 +78,8 @@ Yes, SleakOps allows you to set a custom alias (subdomain) for your CloudFront d
 <summary>
 ### What is a Custom Header in CloudFront?
 </summary>
-Custom Headers allow you to include additional information in every request that CloudFront makes to your S3 bucket. This feature provides more control over how your S3 content is accessed and delivered by attaching specific metadata to the requests.  
-SleakOps allows you to define custom headers for CloudFront, which will be included in all requests sent to your S3 bucket. This is useful for adding security measures, managing permissions, or tracking requests.  
+Custom Headers are added to the responses CloudFront sends to your visitors (browsers or other clients). They are not sent to your S3 bucket.  
+You can use them for things like security or caching headers. Anyone who requests your content can read them, so never put secrets in them.  
 ```
 custom_headers:  
   - key: "X-Custom-Header"  
@@ -103,8 +103,8 @@ When adding an S3 bucket as a dependency in SleakOps, you will be required to co
 | **Enable CloudFront** | Allows you to enable Amazon CloudFront, a CDN for delivering S3 bucket content globally. |
 | **Alias** | The alias for the S3 bucket or CloudFront distribution (e.g., `cdn.mydomain.com`). |
 | **Price Class** | Defines the set of global CloudFront edge locations used to serve content. Options: `Use all edge locations (best performance)`, `Use North America`, `Europe`, `Asia`, `Middle East`, and `Africa`, `Use only North America and Europe`.  Check [AWS Price Class <FiExternalLink/>](https://aws.amazon.com/cloudfront/pricing/). |
-| **Custom Headers** | Custom headers that CloudFront includes in all requests sent to the S3 bucket. - Key: The header key, such as `X-Custom-Header`. - Value: The value you wish to assign to the header, like `MyCustomValue`. |
-| **Override** | Specify whether CloudFront should override existing headers in requests from the origin. |
+| **Custom Headers** | Headers that CloudFront adds to the responses it sends to visitors. Anyone can read them. - Key: The header key, such as `X-Custom-Header`. - Value: The value you wish to assign to the header, like `MyCustomValue`. |
+| **Override** | Specify whether the header replaces one with the same name in the response from the S3 bucket. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img

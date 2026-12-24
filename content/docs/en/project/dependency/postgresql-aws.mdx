@@ -29,7 +29,7 @@ Multi-AZ (Availability Zone) deployment ensures high availability and failover s
 <summary>
 ### Can I change the PostgreSQL version after the database is deployed?
 </summary>
-No, the database engine version cannot be changed after deployment. You would need to create a new PostgreSQL instance with the desired version and migrate your data. Or change it manually into the AWS Console.
+Yes. Edit the dependency and pick a newer version in **Database Engine Version**. The upgrade can involve downtime, and you can't go back to an older version, so make a backup and try it in a non-production environment first.
 </details>
 
 <details>
@@ -47,9 +47,9 @@ To create a dump of your PostgreSQL database:
   1. **Run the `pg_dump` Command**:  
 ```
 sh
-pg_dump -h POSTGRESQL_ADDRESS -U POSTGRESQL_USERNAME -W > dump.sql
+pg_dump -h POSTGRESQL_ADDRESS -U POSTGRESQL_USERNAME -d POSTGRESQL_NAME -W > dump.sql
 ```
-Replace `POSTGRESQL_ADDRESS`, `POSTGRESQL_USERNAME`, and `dump.sql` with the appropriate values.
+Replace `POSTGRESQL_ADDRESS`, `POSTGRESQL_USERNAME`, `POSTGRESQL_NAME` (the database name), and `dump.sql` with the appropriate values.
   2. Consult Documentation: For more information on how to create a dump, refer to the official [PostgreSQL documentation.](https://www.postgresql.org/docs/current/app-pgdump.html).
 </details>
 
@@ -73,9 +73,9 @@ To import a database dump into your PostgreSQL RDS instance:
     ```
     - Import the dump file:
     ```
-    pg_dump -h POSTGRESQL_ADDRESS -U POSTGRESQL_USERNAME -W  < /tmp/data/dump.sql
+    psql -h POSTGRESQL_ADDRESS -U POSTGRESQL_USERNAME -d POSTGRESQL_NAME -W -f /tmp/data/dump.sql
     ```
-    Replace `POSTGRESQL_ADDRESS`, `POSTGRESQL_USERNAME`, and `dump.sql` with your specific details.
+    Replace `POSTGRESQL_ADDRESS`, `POSTGRESQL_USERNAME`, `POSTGRESQL_NAME` (the database name), and `dump.sql` with your specific details.
 </details>
 
 <details>
@@ -85,7 +85,7 @@ To import a database dump into your PostgreSQL RDS instance:
 Alternatively, you can use a PostgreSQL client installed on your local machine to import the dump.
 ```
 sh
-psql -h POSTGRESQL_ADDRESS -U POSTGRESQL_USERNAME -W -f /tmp/data/dump.sql
+psql -h POSTGRESQL_ADDRESS -U POSTGRESQL_USERNAME -d POSTGRESQL_NAME -W -f /tmp/data/dump.sql
 ```  
 </details>
 
@@ -129,7 +129,7 @@ In SleakOps, when creating a read replica for your RDS database, you will need t
 <summary>
 ### Can I delete a replica?
 </summary>
-At the moment, the only way is to delete the dependency. 
+Yes. Edit the dependency, remove the replica from the **Definition of RDS Read Replicas** list and save. This deletes that replica's database instance; your main database is kept. Remove any use of the replica's endpoint from your application first.
 </details>
 
 :::info
@@ -168,7 +168,7 @@ Here the parameters that SleakOps allows you to customize during the creation:
 | **Backup Window** | Period of time while the backup will be done.  |
 
 :::warning
-SleakOps allow the creation of replicas only during the creation of the dependency.
+Replicas require Automated Backup. You can add or remove them when you create the dependency or later, by editing it. Turning **Automated Backup** off deletes all the replicas.
 :::
 
 After that basic data, you need to decide if a replica will be created. To do that: 
