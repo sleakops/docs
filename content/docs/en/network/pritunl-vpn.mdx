@@ -22,7 +22,7 @@ This page covers the server: what SleakOps manages, how to move to the new VPN (
 | **Security updates** | The operating system installs security updates automatically. |
 | **Firewall rules** | SleakOps manages the server's security group. Limit access to port 443 from **VPN settings** instead of editing the rules in AWS. |
 
-This table describes the new VPN (V2). If the account has a Cluster but admins don't see its **VPN settings** button, it still runs the previous VPN and you can move it with the upgrade below.
+This table describes the new VPN (V2). If your team prefers to manage Pritunl, you can [remove SleakOps' access](#remove-sleakops-access-to-pritunl). If the account has a Cluster but admins don't see its **VPN settings** button, it still runs the previous VPN and you can move it with the upgrade below.
 
 ## Move to the new VPN (V2)
 
@@ -82,13 +82,39 @@ Afterwards, users can delete the old profile from their Pritunl client.
 
 Port 443 has two uses: users download their profile through it when they import the link, and SleakOps manages the server through it. VPN connections use a different port, so limiting 443 doesn't disconnect anyone.
 
-It starts open to everyone, so the link works from any network. To limit it, use [Allowed IPs for port 443](/docs/user/vpn#allowed-ips-for-port-443) in **VPN settings**. SleakOps always keeps its own access there.
+It starts open to everyone, so the link works from any network. To limit it, use [Allowed IPs for port 443](/docs/user/vpn#allowed-ips-for-port-443) in **VPN settings**. SleakOps keeps its own access there, unless you remove it from that same page.
 
 :::warning Don't remove SleakOps' access in AWS
-Without it, SleakOps can't create or remove VPN users, so a person you remove from SleakOps could keep their VPN access. **VPN settings** and the upgrade that retires the previous server stop working too.
+Without it, SleakOps can't create or remove VPN users, so a person you remove from SleakOps could keep their VPN access. **VPN settings** and the upgrade that retires the previous server stop working too. To remove it, use the option below, which prepares SleakOps for it.
 :::
 
 The profile link points directly to the server's IP. If you only allow the ranges of a proxy or CDN, users outside those ranges can't import their profile from the link.
+
+## Remove SleakOps' access to Pritunl
+
+With the new VPN (V2), your team can manage Pritunl without SleakOps. An admin opens **VPN settings**, goes to **SleakOps access to Pritunl** and clicks **Remove access**. Nobody is disconnected.
+
+Before you do it, make sure someone on your team can log in to Pritunl as an administrator.
+
+| **Item** | **Without SleakOps' access** |
+|---|---|
+| **New users** | Create them in Pritunl and send them their profile. Members can't get it from SleakOps. |
+| **Removed users** | Delete them in Pritunl. SleakOps notifies your admins each time someone loses their VPN access. |
+| **Settings and routes** | Change them in Pritunl. |
+| **Port 443** | You still limit it from **VPN settings**. If it is limited to specific ranges, SleakOps' addresses are no longer among them. |
+| **AWS resources** | SleakOps still manages the instance, its disk and its firewall rules. |
+
+:::warning
+A person you remove from SleakOps keeps their VPN access until you delete their user in Pritunl.
+:::
+
+SleakOps stops logging in to Pritunl, but its administrator account, named `pritunl`, stays on the server. Changing its password or deleting it is up to you.
+
+### Give the access back
+
+Click **Give access** in the same section. SleakOps creates the users that are missing in Pritunl and deletes the ones you removed in SleakOps in the meantime.
+
+SleakOps logs in with the `pritunl` administrator, so check first that it exists, that its password is the one saved in AWS Secrets Manager in that account and that it has no two-step authentication. If SleakOps can't log in, the VPN shows an error in SleakOps, but your team can still connect. Correct the administrator and save the port 443 access again, or remove SleakOps' access again.
 
 ## FAQs
 
