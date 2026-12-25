@@ -61,7 +61,7 @@ Configure the resources allocated during the deployment process:
 Before adjusting resources, always check your build and deployment logs to confirm that resource constraints are the actual cause of the failure. Look for specific error messages like `OOMKilled` or resource limit indicators.
 :::
 
-Each build or deployment process gets a limit of 130% of the configured request. If it needs more memory than that limit, the Pod executing it is terminated by Kubernetes (`OOMKilled`); CPU above the limit is throttled, which makes the process slower but does not terminate it. A terminated Pod results in:
+Each build or deployment process gets a limit of 130% of the configured request (200% for builds that use Buildpacks). If it needs more memory than that limit, the Pod executing it is terminated by Kubernetes (`OOMKilled`); CPU above the limit is throttled, which makes the process slower but does not terminate it. A terminated Pod results in:
 
 - **Failed builds**: The build process stops mid-execution and fails to produce a Docker image
 - **Failed deployments**: The deployment process is interrupted and doesn't complete successfully
