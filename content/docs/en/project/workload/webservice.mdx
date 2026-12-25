@@ -48,7 +48,7 @@ If the health check fails consecutively and reaches the Failure Threshold (defau
 <summary>
 ### How can I configure memory and CPU settings for my Web Service?
 </summary>
-You can configure resource allocation for your Web Service in **Step 5: Finish the set up** when creating or updating the service:
+You can configure resource allocation for your Web Service in the **Resource Set** section when creating or updating the service:
 
 - **CPU Request**: The minimum CPU resources guaranteed for each instance
 - **CPU Limit**: The maximum CPU resources each instance can use
@@ -100,7 +100,7 @@ The **terminationGracePeriod** is a Kubernetes setting that defines how long (in
 
 **How to configure it in SleakOps:**
 
-When creating or updating a Web Service, you can set the terminationGracePeriod in **Step 4: Workload Settings**. This field allows you to specify the number of seconds Kubernetes should wait before forcefully stopping your service.
+When creating or updating a Web Service, you can set this value in the **Grace Period** field, under **Advanced** in the **Service Settings** section. This field allows you to specify the number of seconds Kubernetes should wait before forcefully stopping your service.
 
 **Via project global values:**
 
@@ -118,9 +118,9 @@ This gives your application enough time to handle graceful shutdown procedures, 
 <summary>
 ### How can I deploy my static web service?
 </summary>
-SleakOps supports static sites natively: create a Project with the **Static site** build method and the platform builds your frontend and serves it from S3 through CloudFront on your own domain — see [Static Site](/docs/project/workload/static). It requires the `static` feature in your subscription.
+SleakOps supports static sites natively: create a Project with the **Static site** build method and the platform builds your frontend and serves it from S3 through CloudFront on your own domain — see [Static Site](/docs/project/workload/static). Static sites are enabled per company.
 
-Without that feature, you can still deploy a static site as a regular Web Service by containerizing it with a web server like Nginx. Below is a simple example of a Dockerfile and the corresponding nginx.conf to serve your static content.
+If they aren't enabled for your company, you can still deploy a static site as a regular Web Service by containerizing it with a web server like Nginx. Below is a simple example of a Dockerfile and the corresponding nginx.conf to serve your static content.
 
 ```
 FROM node:20.11.0-alpine AS base
@@ -243,7 +243,7 @@ You’ll see the following for to specify the conditions.
 | **Period Seconds** | Interval (in seconds) between each health check probe. Default: `5`.  |
 | **Success Threshold** | Minimum number of consecutive successes required for the probe to be considered successful after it has failed. Default: `1`.  |
 | **Failure Threshold** | Number of consecutive failures before the probe is considered to have failed. Default: `60`.  |
-| **terminationGracePeriod** | Time in seconds that Kubernetes waits for graceful shutdown before forcefully terminating the service. Default in the form: `120`.  |
+| **Grace Period** | Time in seconds that Kubernetes waits for graceful shutdown before forcefully terminating the service. It is under **Advanced**. Default in the form: `120`.  |
 
 Once those attributes are completed, continue with the next section.
 

@@ -108,7 +108,7 @@ Then we continue down the same page to the health check settings:
     alt="create-web-service-reference"
   />
 </Zoom>
-Edit the path field and put the endpoint of healthcheck, which in our case is “/healthcheck/”. Then click **Create Webservice** at the bottom of the form:
+Turn on **Activate Healthcheck Configuration**, then edit the **Path** field and put the endpoint of healthcheck, which in our case is “/healthcheck/”. Then click **Create Webservice** at the bottom of the form:
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
     src="/img/quickstart/django_celery/create-web-service-2.png"
@@ -142,7 +142,9 @@ In the workers creation screen we will have to complete the following fields:
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Project** | Select the previously created project. In our case “example-django-celery”.                                                                                                                                                                     |
 | Name        | We define the name that we are going to give to the worker. In our case “celery”.                                                                                                                                                               |
-| **Command** | Here we set the command to run celery, in our case it is: `celery -A core.celery_app worker -l INFO --concurrency 1 --max-tasks-per-child 1 --prefetch-multiplier 1 -n celery@%h --queues default,build,deployment,cluster,canvas,billing` |
+| **Command** | Here we set the command to run celery, in our case it is: `celery -A core.celery_app worker -l INFO --concurrency 1 --max-tasks-per-child 1 --prefetch-multiplier 1 -n celery@%h --queues default` |
+
+`--queues` must name the queues your project sends tasks to: change `default` if yours differ.
 
 With these fields filled in, click **Create Worker** at the bottom of the form, as we do not need to edit anything else:
 
