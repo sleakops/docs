@@ -13,8 +13,8 @@
 
 <link rel="alternate" type="application/rss+xml" href="/preview-docs/changelog/rss.xml" title="SleakOps Documentation RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/preview-docs/changelog/atom.xml" title="SleakOps Documentation Atom Feed"><link rel="stylesheet" href="/preview-docs/assets/css/styles.d6e8485f.css">
-<script src="/preview-docs/assets/js/runtime~main.04b86562.js" defer="defer"></script>
-<script src="/preview-docs/assets/js/main.e8c12be5.js" defer="defer"></script>
+<script src="/preview-docs/assets/js/runtime~main.607377fc.js" defer="defer"></script>
+<script src="/preview-docs/assets/js/main.76752cbe.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -33,10 +33,11 @@
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="steps">Steps<a href="#steps" class="hash-link" aria-label="Direct link to Steps" title="Direct link to Steps" translate="no">​</a></h3>
 <ol>
 <li class="">
-<p><strong>Create the Provider domain in Sleakops</strong></p>
+<p><strong>Create the hosted zone of your Provider domain</strong></p>
 <ul>
-<li class="">Sleakops creates a hosted zone in AWS Route 53</li>
-<li class="">You&#x27;ll see a table with 4 nameserver (NS) records</li>
+<li class="">On the Dashboard, in the <strong>Domain</strong> widget, if your domain shows <strong>No Hosted Zone</strong>, click <strong>Create</strong> and confirm (you need the admin role)</li>
+<li class="">Sleakops creates the hosted zone in AWS Route 53</li>
+<li class="">Open the domain to see a table with 4 nameserver (NS) records</li>
 </ul>
 </li>
 <li class="">
@@ -57,7 +58,7 @@
 <li class="">
 <p><strong>Verify delegation</strong></p>
 <ul>
-<li class="">Click <strong>&quot;Check Delegate&quot;</strong> button in Sleakops</li>
+<li class="">Click <strong>&quot;Check Delegation&quot;</strong> button in Sleakops</li>
 <li class="">Wait for DNS propagation (can take up to 48 hours, usually faster)</li>
 <li class="">Green checkmark indicates successful delegation</li>
 </ul>
@@ -117,7 +118,7 @@
 <ol start="3">
 <li class=""><strong>Verify delegation</strong>
 <ul>
-<li class="">Click <strong>&quot;Check Delegate&quot;</strong> in Sleakops</li>
+<li class="">Click <strong>&quot;Check Delegation&quot;</strong> in Sleakops</li>
 <li class="">Wait for DNS propagation (usually 5-30 minutes)</li>
 </ul>
 </li>
@@ -136,58 +137,14 @@
 <p><strong>You don&#x27;t need to do anything!</strong></p>
 <hr>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="alias-domain-configuration">Alias Domain Configuration<a href="#alias-domain-configuration" class="hash-link" aria-label="Direct link to Alias Domain Configuration" title="Direct link to Alias Domain Configuration" translate="no">​</a></h2>
-<p>Alias domains require manual DNS configuration at your domain provider.</p>
+<p>An alias one level below one of your delegated SleakOps domains, in the same account, is configured automatically. Any other alias, including deeper ones such as <code>a.b.external.com</code>, requires manual DNS configuration at your DNS provider.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="scenario-a-alias-matches-existing-hosted-zone">Scenario A: Alias matches existing hosted zone<a href="#scenario-a-alias-matches-existing-hosted-zone" class="hash-link" aria-label="Direct link to Scenario A: Alias matches existing hosted zone" title="Direct link to Scenario A: Alias matches existing hosted zone" translate="no">​</a></h3>
-<p><strong>Example:</strong> Your alias is <code>api.external.com</code> and you already have <code>external.com</code> as a Provider or Environment in Sleakops.</p>
-<!-- -->
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="for-ssl-certificate-validation">For SSL Certificate Validation<a href="#for-ssl-certificate-validation" class="hash-link" aria-label="Direct link to For SSL Certificate Validation" title="Direct link to For SSL Certificate Validation" translate="no">​</a></h4>
-<ol>
-<li class=""><strong>Sleakops provides validation records</strong>
-<ul>
-<li class="">You&#x27;ll see CNAME records for certificate validation</li>
-<li class="">Example:</li>
-</ul>
-</li>
-</ol>
-<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#F8F8F2;background-color:#282A36"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#F8F8F2"><span class="token plain">_acme-challenge.api.external.com → _validation123.acme.aws.com</span><br></span></code></pre></div></div>
-<ol start="2">
-<li class=""><strong>Add validation records to your DNS</strong>
-<ul>
-<li class="">Go to the hosted zone for <code>external.com</code> (in Sleakops or wherever it&#x27;s managed)</li>
-<li class="">Add the CNAME records exactly as shown</li>
-<li class="">Wait for certificate validation (usually 5-15 minutes)</li>
-</ul>
-</li>
-</ol>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="for-traffic-routing">For Traffic Routing<a href="#for-traffic-routing" class="hash-link" aria-label="Direct link to For Traffic Routing" title="Direct link to For Traffic Routing" translate="no">​</a></h4>
-<ol start="3">
-<li class=""><strong>Sleakops provides ALB endpoint</strong>
-<ul>
-<li class="">You&#x27;ll see the ALB DNS name:</li>
-</ul>
-</li>
-</ol>
-<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#F8F8F2;background-color:#282A36"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#F8F8F2"><span class="token plain">ALB: my-alb-123456.us-east-1.elb.amazonaws.com</span><br></span></code></pre></div></div>
-<ol start="4">
-<li class=""><strong>Create CNAME record</strong>
-<ul>
-<li class="">Go to your DNS management for <code>external.com</code></li>
-<li class="">Create a CNAME record:</li>
-</ul>
-</li>
-</ol>
-<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#F8F8F2;background-color:#282A36"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#F8F8F2"><span class="token plain">Record Type: CNAME</span><br></span><span class="token-line" style="color:#F8F8F2"><span class="token plain">Name: api</span><br></span><span class="token-line" style="color:#F8F8F2"><span class="token plain">Value: my-alb-123456.us-east-1.elb.amazonaws.com</span><br></span><span class="token-line" style="color:#F8F8F2"><span class="token plain">TTL: 300</span><br></span></code></pre></div></div>
-<ol start="5">
-<li class=""><strong>Verify</strong>
-<ul>
-<li class="">Test the domain: <code>curl https://api.external.com</code></li>
-<li class="">Should return your service response</li>
-</ul>
-</li>
-</ol>
+<p><strong>Example:</strong> Your alias is <code>api.external.com</code> and you already have <code>external.com</code> as a Provider or Environment domain in Sleakops.</p>
+<p>If the alias is a direct subdomain (one level below) of a delegated Provider or Environment domain in the same account, <strong>you don&#x27;t add any DNS record</strong>: Sleakops uses that domain&#x27;s SSL certificate and creates the record that points to your service.</p>
+<p>Verify it with <code>curl https://api.external.com</code>.</p>
 <hr>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="scenario-b-alias-doesnt-match-any-hosted-zone">Scenario B: Alias doesn&#x27;t match any hosted zone<a href="#scenario-b-alias-doesnt-match-any-hosted-zone" class="hash-link" aria-label="Direct link to Scenario B: Alias doesn&#x27;t match any hosted zone" title="Direct link to Scenario B: Alias doesn&#x27;t match any hosted zone" translate="no">​</a></h3>
-<p><strong>Example:</strong> Your alias is <code>anything.com</code> and this domain is not managed in Sleakops.</p>
+<p><strong>Example:</strong> Your alias is <code>anything.com</code> and this domain is not managed in Sleakops. The same steps apply to an alias more than one level below a Sleakops domain, such as <code>a.b.external.com</code>.</p>
 <!-- -->
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="for-ssl-certificate">For SSL Certificate<a href="#for-ssl-certificate" class="hash-link" aria-label="Direct link to For SSL Certificate" title="Direct link to For SSL Certificate" translate="no">​</a></h4>
 <ol>
@@ -198,7 +155,8 @@
 </ul>
 </li>
 </ol>
-<p>_acme-challenge.anything.com → _validation456.acme.aws.com</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#F8F8F2;background-color:#282A36"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#F8F8F2"><span class="token plain">_&lt;random&gt;.anything.com → _&lt;random&gt;.acm-validations.aws</span><br></span></code></pre></div></div>
+<p>Copy the record name and value exactly as Sleakops shows them.</p>
 <ol start="2">
 <li class=""><strong>Add validation records</strong>
 <ul>
@@ -208,7 +166,7 @@
 </ul>
 </li>
 </ol>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="for-traffic-routing-1">For Traffic Routing<a href="#for-traffic-routing-1" class="hash-link" aria-label="Direct link to For Traffic Routing" title="Direct link to For Traffic Routing" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="for-traffic-routing">For Traffic Routing<a href="#for-traffic-routing" class="hash-link" aria-label="Direct link to For Traffic Routing" title="Direct link to For Traffic Routing" translate="no">​</a></h4>
 <ol start="3">
 <li class=""><strong>Sleakops provides ALB endpoint</strong></li>
 </ol>
@@ -243,7 +201,7 @@
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="providerenvironment-domain">Provider/Environment Domain<a href="#providerenvironment-domain" class="hash-link" aria-label="Direct link to Provider/Environment Domain" title="Direct link to Provider/Environment Domain" translate="no">​</a></h3>
 <ul class="contains-task-list containsTaskList_mC6p">
 <li class="task-list-item"><input type="checkbox" disabled=""> <!-- -->Nameservers updated at registrar</li>
-<li class="task-list-item"><input type="checkbox" disabled=""> <!-- -->&quot;Check Delegate&quot; button shows success</li>
+<li class="task-list-item"><input type="checkbox" disabled=""> <!-- -->&quot;Check Delegation&quot; button shows success</li>
 <li class="task-list-item"><input type="checkbox" disabled=""> <!-- -->DNS lookup returns correct nameservers: <code>dig NS yourdomain.com</code></li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="webservice-domain">Webservice Domain<a href="#webservice-domain" class="hash-link" aria-label="Direct link to Webservice Domain" title="Direct link to Webservice Domain" translate="no">​</a></h3>
@@ -253,7 +211,7 @@
 <li class="task-list-item"><input type="checkbox" disabled=""> <!-- -->SSL certificate is valid (no browser warnings)</li>
 <li class="task-list-item"><input type="checkbox" disabled=""> <!-- -->DNS lookup returns correct CNAME: <code>dig CNAME api.qa.sleakops.com</code></li>
 </ul>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="alias-domain">Alias Domain<a href="#alias-domain" class="hash-link" aria-label="Direct link to Alias Domain" title="Direct link to Alias Domain" translate="no">​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="alias-domain-manual-dns">Alias Domain (manual DNS)<a href="#alias-domain-manual-dns" class="hash-link" aria-label="Direct link to Alias Domain (manual DNS)" title="Direct link to Alias Domain (manual DNS)" translate="no">​</a></h3>
 <ul class="contains-task-list containsTaskList_mC6p">
 <li class="task-list-item"><input type="checkbox" disabled=""> <!-- -->Certificate validation records added</li>
 <li class="task-list-item"><input type="checkbox" disabled=""> <!-- -->Certificate shows as validated in Sleakops</li>
@@ -264,7 +222,7 @@
 </ul>
 <hr>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="troubleshooting">Troubleshooting<a href="#troubleshooting" class="hash-link" aria-label="Direct link to Troubleshooting" title="Direct link to Troubleshooting" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="check-delegate-fails">&quot;Check Delegate&quot; fails<a href="#check-delegate-fails" class="hash-link" aria-label="Direct link to &quot;Check Delegate&quot; fails" title="Direct link to &quot;Check Delegate&quot; fails" translate="no">​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="check-delegation-fails">&quot;Check Delegation&quot; fails<a href="#check-delegation-fails" class="hash-link" aria-label="Direct link to &quot;Check Delegation&quot; fails" title="Direct link to &quot;Check Delegation&quot; fails" translate="no">​</a></h3>
 <!-- -->
 <p><strong>Issue:</strong> Nameservers not properly delegated</p>
 <p><strong>Solutions:</strong></p>
@@ -284,7 +242,7 @@
 <li class="">Check TTL hasn&#x27;t expired</li>
 <li class="">Remove any conflicting DNS records</li>
 <li class="">Wait 15-30 minutes for DNS propagation</li>
-<li class="">Check DNS: <code>dig _acme-challenge.yourdomain.com</code></li>
+<li class="">Check DNS: <code>dig CNAME &lt;record name shown by Sleakops&gt;</code></li>
 </ol>
 <hr>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="domain-not-resolving">Domain not resolving<a href="#domain-not-resolving" class="hash-link" aria-label="Direct link to Domain not resolving" title="Direct link to Domain not resolving" translate="no">​</a></h3>
@@ -317,6 +275,6 @@
 <ul>
 <li class="">Check <a class="" href="/preview-docs/docs/domain">Domain Levels &amp; Strategies</a></li>
 <li class="">Contact Sleakops support with your domain configuration details</li>
-</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://docs.sleakops.com/preview-docs/admin/#/collections/docs-domain/entries/domain/delegation" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/preview-docs/docs/domain"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Domain</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/preview-docs/docs/domain/setup"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Setup your Domains</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#overview" class="table-of-contents__link toc-highlight">Overview</a></li><li><a href="#provider-domain-delegation" class="table-of-contents__link toc-highlight">Provider Domain Delegation</a><ul><li><a href="#what-youre-delegating" class="table-of-contents__link toc-highlight">What you&#39;re delegating</a></li><li><a href="#steps" class="table-of-contents__link toc-highlight">Steps</a></li><li><a href="#common-registrars" class="table-of-contents__link toc-highlight">Common Registrars</a></li></ul></li><li><a href="#environment-domain-delegation" class="table-of-contents__link toc-highlight">Environment Domain Delegation</a><ul><li><a href="#what-youre-delegating-1" class="table-of-contents__link toc-highlight">What you&#39;re delegating</a></li><li><a href="#two-scenarios" class="table-of-contents__link toc-highlight">Two Scenarios</a></li></ul></li><li><a href="#webservice-domain-configuration" class="table-of-contents__link toc-highlight">Webservice Domain Configuration</a><ul><li><a href="#what-happens" class="table-of-contents__link toc-highlight">What happens</a></li></ul></li><li><a href="#alias-domain-configuration" class="table-of-contents__link toc-highlight">Alias Domain Configuration</a><ul><li><a href="#scenario-a-alias-matches-existing-hosted-zone" class="table-of-contents__link toc-highlight">Scenario A: Alias matches existing hosted zone</a></li><li><a href="#scenario-b-alias-doesnt-match-any-hosted-zone" class="table-of-contents__link toc-highlight">Scenario B: Alias doesn&#39;t match any hosted zone</a></li></ul></li><li><a href="#verification-checklist" class="table-of-contents__link toc-highlight">Verification Checklist</a><ul><li><a href="#providerenvironment-domain" class="table-of-contents__link toc-highlight">Provider/Environment Domain</a></li><li><a href="#webservice-domain" class="table-of-contents__link toc-highlight">Webservice Domain</a></li><li><a href="#alias-domain" class="table-of-contents__link toc-highlight">Alias Domain</a></li></ul></li><li><a href="#troubleshooting" class="table-of-contents__link toc-highlight">Troubleshooting</a><ul><li><a href="#check-delegate-fails" class="table-of-contents__link toc-highlight">&quot;Check Delegate&quot; fails</a></li><li><a href="#certificate-validation-stuck" class="table-of-contents__link toc-highlight">Certificate validation stuck</a></li><li><a href="#domain-not-resolving" class="table-of-contents__link toc-highlight">Domain not resolving</a></li><li><a href="#ssl-certificate-errors-in-browser" class="table-of-contents__link toc-highlight">SSL certificate errors in browser</a></li></ul></li><li><a href="#dns-propagation-time" class="table-of-contents__link toc-highlight">DNS Propagation Time</a></li><li><a href="#need-help" class="table-of-contents__link toc-highlight">Need Help?</a></li></ul></div></div></div></div></main></div></div></div><footer class="footer"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/preview-docs/tutorials">Tutorial</a></li><li class="footer__item"><a href="https://sleakops.com/" target="_blank" rel="noopener noreferrer" class="footer__link-item">About us<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://sleakops.com/contact" target="_blank" rel="noopener noreferrer" class="footer__link-item">Contact us<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/preview-docs/legal/terms-and-conditions">Terms &amp; Conditions</a></li><li class="footer__item"><a class="footer__link-item" href="/preview-docs/legal/privacy-policy">Privacy Policy</a></li></ul></div></div><div class="footerBottom_eWW_"><div class="footerLeft_y1O1"><div class="footer__copyright">Copyright © 2026 SleakOps.</div></div><div class="socialLinks_LjiY"><a href="https://www.instagram.com/sleakops/" target="_blank" rel="noopener noreferrer" class="socialLink_r7sO" aria-label="Visit our Instagram page" title="Instagram"><svg stroke="currentColor" fill="currentColor" stroke-width="0" role="img" viewBox="0 0 24 24" class="socialIcon_la_w" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><title></title><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"></path></svg></a><a href="https://www.linkedin.com/company/sleakops/" target="_blank" rel="noopener noreferrer" class="socialLink_r7sO" aria-label="Visit our LinkedIn page" title="LinkedIn"><svg stroke="currentColor" fill="currentColor" stroke-width="0" role="img" viewBox="0 0 24 24" class="socialIcon_la_w" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><title></title><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg></a></div></div></div></footer></div>
+</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://docs.sleakops.com/preview-docs/admin/#/collections/docs-domain/entries/domain/delegation" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/preview-docs/docs/domain"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Domain</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/preview-docs/docs/domain/setup"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Setup your Domains</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#overview" class="table-of-contents__link toc-highlight">Overview</a></li><li><a href="#provider-domain-delegation" class="table-of-contents__link toc-highlight">Provider Domain Delegation</a><ul><li><a href="#what-youre-delegating" class="table-of-contents__link toc-highlight">What you&#39;re delegating</a></li><li><a href="#steps" class="table-of-contents__link toc-highlight">Steps</a></li><li><a href="#common-registrars" class="table-of-contents__link toc-highlight">Common Registrars</a></li></ul></li><li><a href="#environment-domain-delegation" class="table-of-contents__link toc-highlight">Environment Domain Delegation</a><ul><li><a href="#what-youre-delegating-1" class="table-of-contents__link toc-highlight">What you&#39;re delegating</a></li><li><a href="#two-scenarios" class="table-of-contents__link toc-highlight">Two Scenarios</a></li></ul></li><li><a href="#webservice-domain-configuration" class="table-of-contents__link toc-highlight">Webservice Domain Configuration</a><ul><li><a href="#what-happens" class="table-of-contents__link toc-highlight">What happens</a></li></ul></li><li><a href="#alias-domain-configuration" class="table-of-contents__link toc-highlight">Alias Domain Configuration</a><ul><li><a href="#scenario-a-alias-matches-existing-hosted-zone" class="table-of-contents__link toc-highlight">Scenario A: Alias matches existing hosted zone</a></li><li><a href="#scenario-b-alias-doesnt-match-any-hosted-zone" class="table-of-contents__link toc-highlight">Scenario B: Alias doesn&#39;t match any hosted zone</a></li></ul></li><li><a href="#verification-checklist" class="table-of-contents__link toc-highlight">Verification Checklist</a><ul><li><a href="#providerenvironment-domain" class="table-of-contents__link toc-highlight">Provider/Environment Domain</a></li><li><a href="#webservice-domain" class="table-of-contents__link toc-highlight">Webservice Domain</a></li><li><a href="#alias-domain-manual-dns" class="table-of-contents__link toc-highlight">Alias Domain (manual DNS)</a></li></ul></li><li><a href="#troubleshooting" class="table-of-contents__link toc-highlight">Troubleshooting</a><ul><li><a href="#check-delegation-fails" class="table-of-contents__link toc-highlight">&quot;Check Delegation&quot; fails</a></li><li><a href="#certificate-validation-stuck" class="table-of-contents__link toc-highlight">Certificate validation stuck</a></li><li><a href="#domain-not-resolving" class="table-of-contents__link toc-highlight">Domain not resolving</a></li><li><a href="#ssl-certificate-errors-in-browser" class="table-of-contents__link toc-highlight">SSL certificate errors in browser</a></li></ul></li><li><a href="#dns-propagation-time" class="table-of-contents__link toc-highlight">DNS Propagation Time</a></li><li><a href="#need-help" class="table-of-contents__link toc-highlight">Need Help?</a></li></ul></div></div></div></div></main></div></div></div><footer class="footer"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/preview-docs/tutorials">Tutorial</a></li><li class="footer__item"><a href="https://sleakops.com/" target="_blank" rel="noopener noreferrer" class="footer__link-item">About us<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://sleakops.com/contact" target="_blank" rel="noopener noreferrer" class="footer__link-item">Contact us<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/preview-docs/legal/terms-and-conditions">Terms &amp; Conditions</a></li><li class="footer__item"><a class="footer__link-item" href="/preview-docs/legal/privacy-policy">Privacy Policy</a></li></ul></div></div><div class="footerBottom_eWW_"><div class="footerLeft_y1O1"><div class="footer__copyright">Copyright © 2026 SleakOps.</div></div><div class="socialLinks_LjiY"><a href="https://www.instagram.com/sleakops/" target="_blank" rel="noopener noreferrer" class="socialLink_r7sO" aria-label="Visit our Instagram page" title="Instagram"><svg stroke="currentColor" fill="currentColor" stroke-width="0" role="img" viewBox="0 0 24 24" class="socialIcon_la_w" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><title></title><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"></path></svg></a><a href="https://www.linkedin.com/company/sleakops/" target="_blank" rel="noopener noreferrer" class="socialLink_r7sO" aria-label="Visit our LinkedIn page" title="LinkedIn"><svg stroke="currentColor" fill="currentColor" stroke-width="0" role="img" viewBox="0 0 24 24" class="socialIcon_la_w" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><title></title><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg></a></div></div></div></footer></div>
 </body>
 </html>
