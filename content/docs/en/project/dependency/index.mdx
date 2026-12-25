@@ -131,6 +131,26 @@ When you create a dependency, SleakOps automatically:
 - **Security Groups**: Automatically configured to allow the traffic needed between services
 - **Private Endpoints**: Dependencies use private endpoints when available to minimize exposure
 
+#### Network access from
+
+PostgreSQL, MySQL, MariaDB, Oracle, Aurora PostgreSQL, Aurora MySQL, Redis, Valkey, Memcached, DocumentDB, OpenSearch, MSK (Kafka) and private RabbitMQ dependencies have a **Network access from** field. It sets which sources can connect to the dependency through the security group SleakOps manages for it. Select one or more options:
+
+| **Option** | **Who can connect** |
+| --- | --- |
+| **Entire VPC** | Anything inside the account's VPC. This is the default. |
+| **Nodes of this environment's cluster** | The nodes of the cluster where the dependency's environment runs. Not available on imported clusters. |
+| **Private subnets** | Anything in the account's private subnets. |
+| **VPN** | Users connected to the account's VPN. Requires VPN V2 on the account ([VPN](/docs/user/vpn)). |
+
+- Options add up: selecting **Private subnets** and **VPN** lets both in.
+- With no option selected, nothing can connect through the SleakOps security group; only your own security groups (below) let traffic in. Aurora public read replicas keep their public access separately.
+- Removing an option deletes network rules, so the change waits for your approval like other changes that delete resources, except on OpenSearch, where the change is applied directly.
+- **VPN** covers only this account's VPN. In multi-account setups, the management account's VPN reaches PostgreSQL, MySQL, MariaDB and Oracle through **Entire VPC**.
+
+**Additional security groups** (advanced) attaches up to 4 of your own security groups (`sg-...`) to the dependency, next to the one SleakOps manages. On MSK and OpenSearch you can set them only when you create the dependency.
+
+S3, SQS and public RabbitMQ don't have these fields, and they can't be changed on imported dependencies.
+
 ### Access Patterns
 
 #### Database Access
