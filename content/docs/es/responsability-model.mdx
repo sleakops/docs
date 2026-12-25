@@ -11,10 +11,13 @@ Para proteger tus datos y asegurarte de que no se pierdan debido a posibles inte
 - **PostgreSQL, MySQL, MariaDB y Oracle**: activa **Automated Backup** y define el período de retención y la ventana de respaldo. Verifica que esté activado en tus bases de datos de producción.
 - **Aurora**: los respaldos automáticos están siempre activos; tú defines el período de retención y la ventana de respaldo.
 - **S3**: puedes activar **Enable Versioning** al crear el bucket. No se puede cambiar después.
-- **Redis, Valkey, Memcached y RabbitMQ**: SleakOps no ofrece respaldos. Si los necesitas, configúralos en tu cuenta de AWS.
+- **DocumentDB**: los respaldos automáticos se conservan 1 día, y no se toma un snapshot final al eliminarla. Si necesitas más, toma tus propios snapshots en AWS.
+- **Redis y Valkey**: SleakOps no ofrece respaldos. Si necesitas uno, toma un snapshot manual en AWS.
+- **Memcached**: no se puede respaldar. Guarda los datos originales en una base de datos.
+- **RabbitMQ**: SleakOps no ofrece respaldos.
 
 :::warning
-Configura los respaldos de RDS en SleakOps, no en la consola de AWS. Una actualización posterior de la dependencia puede deshacer los cambios hechos a mano, incluso desactivar tus respaldos.
+No cambies la configuración de respaldos automáticos de una dependencia en la consola de AWS. Una actualización posterior desde SleakOps puede deshacer los cambios hechos a mano, incluso desactivar tus respaldos.
 :::
 
 [Obtén más información sobre el Modelo de Responsabilidad Compartida de AWS]
