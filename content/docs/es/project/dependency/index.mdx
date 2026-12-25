@@ -143,20 +143,18 @@ Para dependencias de base de datos (MySQL, PostgreSQL, etc.):
 #### Acceso a Cache
 Para servicios de caché (Redis, Memcached):
 - **Configuración de Endpoint**: Configurada automáticamente en el entorno de tu aplicación
-- **Autenticación**: Acceso seguro a través de roles IAM y credenciales específicas del servicio
-- **Políticas de Red**: Acceso restringido solo a cargas de trabajo autorizadas
+- **Autenticación**: Redis y Memcached se crean sin contraseña, y las conexiones no se encriptan en tránsito
+- **Acceso de Red**: Todo lo que esté dentro de la VPC del entorno puede llegar al caché, no solo tus cargas de trabajo
 
 #### Acceso a Almacenamiento
 Para servicios de almacenamiento (S3, etc.):
-- **Políticas de Bucket**: Configuradas automáticamente con acceso de menor privilegio
-- **Permisos IAM**: Las service accounts reciben solo los permisos necesarios
+- **Permisos**: Se otorgan automáticamente a los workloads de tu proyecto
 - **Access Keys**: Gestionadas a través de roles IAM de AWS para mayor seguridad
 
 ### Mejores Prácticas de Seguridad
 
 #### Principio de Menor Privilegio
-- **Permisos Mínimos**: Las dependencias reciben solo los permisos mínimos requeridos
-- **Acceso Específico de Recursos**: El acceso se limita a recursos específicos cuando es posible
+- **Alcance de los permisos**: Los workloads reciben permisos por servicio de AWS, no por recurso. Usa cuentas de AWS separadas para los proyectos que deban estar aislados entre sí
 - **Auditorías Regulares**: SleakOps proporciona herramientas para revisar y auditar el acceso a dependencias
 
 #### Gestión de Credenciales

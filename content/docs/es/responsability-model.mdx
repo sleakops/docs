@@ -6,7 +6,19 @@ import { FiExternalLink } from "react-icons/fi";
 # Modelo de Responsabilidad Compartida
 Utilizamos de manera transparente todos los servicios de AWS, lo que implica que la responsabilidad se extiende a las pautas establecidas por AWS.
 
-Para proteger tus datos y asegurarte de que no se pierdan debido a posibles interrupciones en los servicios, es recomendable contar con políticas de respaldo. Actualmente, no ofrecemos soporte para respaldos de nuestras dependencias (RDS, S3, RabbitMQ, etc.). Para configurarlos, puedes acceder a través de tu cliente de AWS y definir tus políticas de respaldo.
+Para proteger tus datos y asegurarte de que no se pierdan debido a posibles interrupciones en los servicios, es recomendable contar con políticas de respaldo. Lo que ofrece SleakOps depende de la dependencia:
+
+- **PostgreSQL, MySQL, MariaDB y Oracle**: activa **Automated Backup** y define el período de retención y la ventana de respaldo. Verifica que esté activado en tus bases de datos de producción.
+- **Aurora**: los respaldos automáticos están siempre activos; tú defines el período de retención y la ventana de respaldo.
+- **S3**: puedes activar **Enable Versioning** al crear el bucket. No se puede cambiar después.
+- **DocumentDB**: los respaldos automáticos se conservan 1 día, y no se toma un snapshot final al eliminarla. Si necesitas más, toma tus propios snapshots en AWS.
+- **Redis y Valkey**: SleakOps no ofrece respaldos. Si necesitas uno, toma un snapshot manual en AWS.
+- **Memcached**: no se puede respaldar. Guarda los datos originales en una base de datos.
+- **RabbitMQ**: SleakOps no ofrece respaldos.
+
+:::warning
+No cambies la configuración de respaldos automáticos de una dependencia en la consola de AWS. Una actualización posterior desde SleakOps puede deshacer los cambios hechos a mano, incluso desactivar tus respaldos.
+:::
 
 [Obtén más información sobre el Modelo de Responsabilidad Compartida de AWS]
 (https://aws.amazon.com/compliance/shared-responsibility-model/)<FiExternalLink />

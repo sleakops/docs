@@ -147,20 +147,18 @@ For database dependencies (MySQL, PostgreSQL, etc.):
 #### Cache Access
 For caching services (Redis, Memcached):
 - **Endpoint Configuration**: Automatically configured in your application's environment
-- **Authentication**: Secure access through IAM roles and service-specific credentials
-- **Network Policies**: Access restricted to authorized workloads only
+- **Authentication**: Redis and Memcached are created without a password, and connections are not encrypted in transit
+- **Network Access**: Anything inside the environment's VPC can reach the cache, not only your own workloads
 
 #### Storage Access
 For storage services (S3, etc.):
-- **Bucket Policies**: Automatically configured with least-privilege access
-- **IAM Permissions**: Service accounts receive only the permissions they need
+- **Permissions**: Granted automatically to your project's workloads
 - **Access Keys**: Managed through AWS IAM roles for greater security
 
 ### Security Best Practices
 
 #### Principle of Least Privilege
-- **Minimal Permissions**: Dependencies receive only the minimum required permissions
-- **Resource-Specific Access**: Access is scoped to specific resources whenever possible
+- **Permissions Scope**: Workloads get permissions per AWS service, not per resource. Use separate AWS accounts for projects that must be isolated from each other
 - **Regular Audits**: SleakOps provides tools to review and audit dependency access
 
 #### Credential Management

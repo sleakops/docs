@@ -76,8 +76,8 @@ Sí, SleakOps te permite establecer un alias personalizado (subdominio) para tu 
 <summary>
 ### ¿Qué es un encabezado personalizado en CloudFront?
 </summary>
-Los Encabezados Personalizados te permiten incluir información adicional en cada solicitud que CloudFront realiza a tu cubo S3. Esta característica te brinda un mayor control sobre cómo se accede y entrega tu contenido de S3 al adjuntar metadatos específicos a las solicitudes.  
-SleakOps te permite definir encabezados personalizados para CloudFront, que serán incluidos en todas las solicitudes enviadas a tu cubo S3. Esto es útil para agregar medidas de seguridad, gestionar permisos o realizar un seguimiento de las solicitudes.  
+Los Encabezados Personalizados se agregan a las respuestas que CloudFront envía a tus visitantes (navegadores u otros clientes). No se envían a tu cubo S3.  
+Puedes usarlos, por ejemplo, para encabezados de seguridad o de caché. Cualquiera que pida tu contenido puede leerlos, así que nunca pongas secretos en ellos.  
 ```
 custom_headers:  
   - key: "X-Custom-Header"  
@@ -101,8 +101,8 @@ Al agregar un cubo S3 como dependencia en SleakOps, deberás configurar los sigu
 | **Habilitar CloudFront** | Permite habilitar Amazon CloudFront, una CDN para entregar el contenido del cubo S3 a nivel global. |
 | **Alias** | Etiqueta de subdominio para la distribución de CloudFront (por ejemplo, `static`), creada dentro del dominio de tu Environment. Solo letras, números, `_` y `-`. Requiere CloudFront habilitado y un proveedor en `us-east-1`. |
 | **Clase de Precio** | Define el conjunto de ubicaciones de borde globales de CloudFront utilizadas para servir contenido. Opciones: `Usar todas las ubicaciones de borde (mejor rendimiento)`, `Usar solo América del Norte`, `Europa`, `Asia`, `Medio Oriente` y `África`, `Usar solo América del Norte y Europa`. Revisa [Clase de Precios de AWS <FiExternalLink/>](https://aws.amazon.com/cloudfront/pricing/). |
-| **Encabezados Personalizados** | Encabezados personalizados que CloudFront incluirá en todas las solicitudes enviadas al cubo S3. - Clave: La clave del encabezado, como `X-Custom-Header`. - Valor: El valor que deseas asignar al encabezado, como `MyCustomValue`. |
-| **Sobrescribir** | Especifica si CloudFront debe sobrescribir los encabezados existentes en las solicitudes del origen. |
+| **Encabezados Personalizados** | Encabezados que CloudFront agrega a las respuestas que envía a los visitantes. Cualquiera puede leerlos. - Clave: La clave del encabezado, como `X-Custom-Header`. - Valor: El valor que deseas asignar al encabezado, como `MyCustomValue`. |
+| **Sobrescribir** | Especifica si el encabezado reemplaza a uno del mismo nombre en la respuesta del cubo S3. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img

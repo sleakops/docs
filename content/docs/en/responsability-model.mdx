@@ -6,7 +6,19 @@ import { FiExternalLink } from "react-icons/fi";
 # Shared Responsibility Model
 We transparently utilize all AWS services, which means the responsibility extends to the guidelines set by AWS.
 
-To safeguard your data and ensure it doesn't get lost due to potential service disruptions, it's advisable to have backup policies in place. Currently, we don't support backups for our dependencies (RDS, S3, RabbitMQ, etc.). To set this up, you can access via your AWS client and define your backup policies.
+To safeguard your data and ensure it doesn't get lost due to potential service disruptions, it's advisable to have backup policies in place. What SleakOps offers depends on the dependency:
+
+- **PostgreSQL, MySQL, MariaDB and Oracle**: turn on **Automated Backup** and set the retention period and backup window. Check that it is on for your production databases.
+- **Aurora**: automated backups are always on; you set the retention period and backup window.
+- **S3**: you can turn on **Enable Versioning** when you create the bucket. It can't be changed later.
+- **DocumentDB**: automated backups are kept for 1 day, and no final snapshot is taken when you delete it. Take your own snapshots in AWS if you need more.
+- **Redis and Valkey**: SleakOps does not offer backups. If you need one, take a manual snapshot in AWS.
+- **Memcached**: it can't be backed up. Keep the original data in a database.
+- **RabbitMQ**: SleakOps does not offer backups.
+
+:::warning
+Don't change the automated backup settings of a dependency in the AWS Console. A later update from SleakOps can undo changes made by hand, including turning your backups off.
+:::
 
 [Learn more about AWS's Shared Responsibility Model]
 (https://aws.amazon.com/compliance/shared-responsibility-model/)<FiExternalLink />
