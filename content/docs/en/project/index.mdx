@@ -39,7 +39,7 @@ When a Project is created, the following resources are set up:
 - **AWS Elastic Container Registry (ECR)** to store container images and Helm charts.
 - A **Kubernetes Namespace** to manage services in isolation.
 - A **Service Account** to handle permissions and secure connections with AWS resources.
-- A **Dockerfile analysis** to verify its correctness and build a container image using Kaniko
+- A **Dockerfile analysis** to verify its correctness and build a container image using BuildKit
 </details>
 
 <details>
@@ -53,7 +53,7 @@ If any build-time **Docker Args** (arguments) are required, SleakOps will prompt
 <summary>
 ### What is the purpose of the Dockerfile in my project?
 </summary>
-The **Dockerfile** defines how your application is built into a container image. During Project creation, SleakOps analyzes the Dockerfile to ensure it's correctly configured, and then builds the image using **Kaniko**.
+The **Dockerfile** defines how your application is built into a container image. During Project creation, SleakOps analyzes the Dockerfile to ensure it's correctly configured, and then builds the image using **BuildKit**.
 </details>    
 
 <details>
@@ -74,7 +74,7 @@ The **Service Account** manages permissions for resources inside the Kubernetes 
 <summary>
 ### Can I update the repository, branch, or Dockerfile path after creating a Project?
 </summary>
-Just the *Branch* and the *Dockerfile Path* can be updated. If you need to work with a different *Environment,* *Repository or Name*, you will need to create a new record.
+You can update the *Branch* and the *Nodepool* in the project's **General Configuration**, and the *Dockerfile Path* in its **Dockerfile Settings**. If you need to work with a different *Environment,* *Repository or Name*, you will need to create a new record.
 </details> 
     
 <details>
@@ -173,7 +173,7 @@ Custom policies allow you to create tailored IAM policies that grant specific pe
 
 1. **Navigate to AWS IAM Console** in your project's AWS account
 2. **Create a new policy** with the specific permissions your application requires
-3. **Reference the policy** in SleakOps using the policy ARN
+3. **Attach the policy** to your project in SleakOps
 
 :::tip Policy Best Practices
 - Follow the principle of least privilege - grant only the minimum permissions necessary
@@ -181,13 +181,9 @@ Custom policies allow you to create tailored IAM policies that grant specific pe
 - Regularly review and audit policy permissions
 :::
 
-#### Referencing Custom Policies in SleakOps
+#### Attaching Custom Policies in SleakOps
 
-When configuring ProjectAccess, you can reference your custom policies by providing the policy ARN:
-
-```
-arn:aws:iam::ACCOUNT_ID:policy/YourCustomPolicyName
-```
+In the project's **Access Configuration** (Project Settings), click **Attach more policies**, search for your policy by name in **Select Extra Policies**, select it, and then click **Apply changes**. See [Dependency Access Configuration](/docs/project/access_config).
 
 ### AWS Managed Policies
 

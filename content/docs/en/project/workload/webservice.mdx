@@ -41,7 +41,7 @@ The default success code is 200, indicating the service is healthy. You can chan
 <summary>
 ### What happens if my health check fails repeatedly?
 </summary>
-If the health check fails consecutively and reaches the Failure Threshold (default is 60), the service is marked as unhealthy, and Kubernetes might restart or terminate the service instance to attempt a recovery.
+If the health check fails consecutively and reaches the Failure Threshold (default is 60), that instance is marked as not ready and stops receiving traffic until the check passes again. The health check does not restart it.
 </details>
 
 <details>
@@ -57,13 +57,13 @@ You can configure resource allocation for your Web Service in **Step 5: Finish t
 
 **Important - SleakOps Default Behavior:**
 
-If you specify **Request** values but leave the **Limit** fields empty, SleakOps automatically sets the limits to **130% of the request values**.
+When you change a **Request** value in the Web Service form, SleakOps sets the matching **Limit** to **130% of the request**. The limits are required, so don't leave them empty.
 
 For example:
 - **CPU Request** = `1000m` → **CPU Limit** automatically becomes `1300m`
-- **Memory Request** = `512Mi` → **Memory Limit** automatically becomes `665Mi`
+- **Memory Request** = `512Mi` → **Memory Limit** automatically becomes `666Mi`
 
-To override this default and set custom limits, simply specify your own **CPU Limit** and **Memory Limit** values in the configuration form. Your custom values will be used instead of the automatic 130% calculation.
+To set custom limits, edit **CPU Limit** and **Memory Limit** after setting the requests: changing a request recalculates its limit.
 </details>
 
 <details>
@@ -91,7 +91,7 @@ The **terminationGracePeriod** is a Kubernetes setting that defines how long (in
 
 **How it works:** When Kubernetes needs to stop your container (during a deployment, scaling event, or shutdown), it first sends a **SIGTERM** signal to your process and then waits the number of seconds defined by `terminationGracePeriod` before forcefully killing the container. Most application frameworks handle SIGTERM automatically, but if you have custom processes, make sure your application listens for SIGTERM and gracefully closes all connections and ongoing work — otherwise Kubernetes may kill your container while it's still mid-operation.
 
-**Default value:** 30 seconds
+**Default value:** the form is pre-filled with 120 seconds
 
 **When to adjust it:**
 - Increase it if your service needs more time to complete long-running tasks during shutdown.
@@ -191,7 +191,7 @@ Into the _Left Pane_, access _Workloads_. Then select the _Web Services_ tab  an
 </Zoom>
 
 ### 2. Select a Project and a Name for the web service
-Start with the basic information, complete these attributes and click Next to continue.
+The create form is a single page with numbered sections, and you submit it once with **Create Webservice** at the bottom. Start with the basic information.
 
 | **Attribute** | **Description** |
 | --- | --- |
@@ -200,7 +200,7 @@ Start with the basic information, complete these attributes and click Next to co
 | **Command** | The command that runs the service. |
 | **Port** | The port number where the service runs. Default: `8000` |
 
-Once those attributes are completed, click the _Next_ button to move forward. 
+Once those attributes are completed, continue with the next section.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img
@@ -210,7 +210,7 @@ Once those attributes are completed, click the _Next_ button to move forward.
 </Zoom>
 
 ### 3. Define the connection
-Select how will be your connection and click on _Next_. 
+Select how will be your connection. 
 
 | **Attribute** | **Description** |
 | --- | --- |
@@ -239,13 +239,13 @@ You’ll see the following for to specify the conditions.
 | **Path** | The path where Kubernetes checks if the web service is operational. Default: `/` |
 | **Success Code** | The HTTP success code indicating the service's health. Default: `200`.  |
 | **Initial Delay Seconds** | Number of seconds after startup before health checks begin.  Default: `10`.  |
-| **Timeout Seconds** | Number of seconds after startup before health checks begin.  Default: `1`.  |
+| **Timeout Seconds** | Number of seconds each health check waits for a response before it counts as failed. Default: `1`.  |
 | **Period Seconds** | Interval (in seconds) between each health check probe. Default: `5`.  |
 | **Success Threshold** | Minimum number of consecutive successes required for the probe to be considered successful after it has failed. Default: `1`.  |
 | **Failure Threshold** | Number of consecutive failures before the probe is considered to have failed. Default: `60`.  |
-| **terminationGracePeriod** | Time in seconds that Kubernetes waits for graceful shutdown before forcefully terminating the service. Default: `30`.  |
+| **terminationGracePeriod** | Time in seconds that Kubernetes waits for graceful shutdown before forcefully terminating the service. Default in the form: `120`.  |
 
-Once those attributes are completed, click the Next button to move to the next step. 
+Once those attributes are completed, continue with the next section.
 
 ### 5. Finish the set up
 This step outlines the key attributes for configuring the resources of a Web Service in SleakOps, allowing for flexible management of CPU, memory, and scaling behaviors.

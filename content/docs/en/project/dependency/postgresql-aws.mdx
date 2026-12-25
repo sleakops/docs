@@ -64,7 +64,7 @@ To import a database dump into your PostgreSQL RDS instance:
     - Run a PostgreSQL Docker container with the following command:
     ```
     sh
-    docker run -it --name postgresql-container -v ./initial_data/:/tmp/data/ -e POSTGRESQL_ROOT_PASSWORD=POSTGRESQL_PASSWORD -d postgres bash
+    docker run -it --name postgresql-container -v ./initial_data/:/tmp/data/ -e POSTGRES_PASSWORD=POSTGRESQL_PASSWORD -d postgres bash
     ```
     - Attach to the container’s terminal:
     ```
@@ -160,7 +160,7 @@ Here the parameters that SleakOps allows you to customize during the creation:
 | **Database Engine Version** | Select the specific version of the MySQPostgreSQLL database engine you wish to use. This ensures compatibility with your application requirements. Example: `PostgreSQL 14.9`, `PostgreSQL 16.5` |
 | **Database Instance Class** | Define the instance class that specifies the hardware configuration for your PostgreSQL database. This controls CPU, memory, and network performance.  Example: `db.m6g.large`, `db.t3.medium`. See [AWS detail](https://aws.amazon.com/es/rds/instance-types/). |
 | **Database Storage** | Specify the amount of storage allocated for the database. Example: 100 GB, 500 GB. |
-| **Username** | Provide the master username for the PostgreSQL database. This is the main user with administrative privileges. Example: admin, root. |
+| **Username** | Provide the master username for the PostgreSQL database. This is the main user with administrative privileges. Example: `postgres`. `admin` is not allowed. |
 | **Password** | Password for the master user to access the database. |
 | **Multi-Availability Zone** | Enable or disable Multi-AZ deployment. This ensures high availability and failover support by replicating the database across multiple availability zones. Recommended for production environments. |
 | **Automated Backup** | Configure automated backups for the PostgreSQL database. This ensures data protection by enabling daily snapshots and transaction log backups.  Set up the _Backup Retention Period_ and the _Backup Window_. Recommended for production environments. |
@@ -172,13 +172,13 @@ Replicas require Automated Backup. You can add or remove them when you create th
 :::
 
 After that basic data, you need to decide if a replica will be created. To do that: 
-1. Into the form, look for the section **Definition of RDS Read Replicas** and click on + _Add Item_.
+1. Turn on **Automated Backup**: the replica section only appears with it on, and the "No Production" template leaves it off. Then look for the section **Definition of RDS Read Replicas** and click on + _Add Item_.
 2. Complete the following data: 
 
 | **Setting** | **Description** |
 | --- | --- |
 | **Name** | A name for the replica |
-| **Replica Instance Class** | Define the instance class that specifies the hardware configuration for your PostgreSQL database. This controls CPU, memory, and network performance.  Example: `db.m6g.large`, `db.t3.medium`. |
+| **Replica Instance Class** | Define the instance class that specifies the hardware configuration for the replica. This controls CPU, memory, and network performance. Choose `db.t3.micro`, `db.t3.small` or `db.t3.medium`. |
 | **Replica Publicly Accessible** | Decide if the replica should have a public IP or be accessible only within your private network. |
 
 ### 3. Customize your variable’s name for your PostgreSQL data base.

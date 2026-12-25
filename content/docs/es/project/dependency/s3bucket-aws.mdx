@@ -29,10 +29,13 @@ Deberías usar Amazon S3 cuando necesites:
 Para crear una copia de seguridad de los datos de tu cubo S3, sigue estos pasos:
   1. **Asegúrate de tener acceso de administrador**: Verifica que tienes acceso de administrador a la cuenta de AWS donde se encuentra el cubo S3.
   2. **Instala AWS CLI**: Asegúrate de que AWS CLI esté instalado en tu máquina local. Para instrucciones de instalación, consulta la [documentación oficial de AWS CLI <FiExternalLink/>](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
-  3. **Configura AWS CLI**: Asegúrate de que tus claves de acceso y secretas estén configuradas en el perfil predeterminado. Si están bajo un perfil diferente, utiliza la opción `--profile PROFILE_NAME` con los comandos.
-  4. **Ejecuta los comandos de copia de seguridad**: ```sh
-  aws sts assume-role --role-arn arn:aws:iam::ACCOUNT_ID:role/SleakopsAdminRole
-  aws s3 sync s3://BUCKET_NAME /path/to/local/directory```
+  3. **Configura AWS CLI**: Asegúrate de que tus claves de acceso y secretas estén configuradas en el perfil predeterminado. Si están bajo un perfil diferente, usa ese nombre de perfil en lugar de `default` en el paso 4.
+  4. **Ejecuta los comandos de copia de seguridad**:
+  ```sh
+  aws configure set profile.sleakops-admin.role_arn arn:aws:iam::ACCOUNT_ID:role/SleakopsAdminRole
+  aws configure set profile.sleakops-admin.source_profile default
+  aws s3 sync s3://BUCKET_NAME /path/to/local/directory --profile sleakops-admin
+  ```
   Sustituye ACCOUNT_ID, BUCKET_NAME y /path/to/local/directory con tus detalles específicos.
 </details>
 
@@ -40,7 +43,7 @@ Para crear una copia de seguridad de los datos de tu cubo S3, sigue estos pasos:
 <summary>
 ### ¿SleakOps crea Grupos de Variables para las dependencias de S3?
 </summary>
-Sí, cuando configuras un cubo S3 en SleakOps, automáticamente creará un Grupo de Variables. Esto almacena de forma segura las claves de acceso y otra información sensible necesaria para gestionar e interactuar con tu cubo S3.
+Sí, cuando configuras un cubo S3 en SleakOps, automáticamente creará un Grupo de Variables. Contiene el ARN, el nombre y el nombre de dominio del cubo (y el dominio de CloudFront cuando CloudFront está habilitado). No contiene claves de acceso: las cargas de trabajo de tu proyecto acceden al cubo mediante permisos de IAM.
 </details>
 
 <details>
