@@ -38,7 +38,7 @@ The list shows upgrades across every account your role can access — it ignores
 | **Upgrade** | Title and current state. When the upgrade targets a specific resource (Cluster, NodePool, Service), its icon and name appear under the title. |
 | **Account** | The account the upgrade will run against. |
 | **Execution Date** | Scheduled date while Pending, actual execution time otherwise. Hover for the exact timestamp. |
-| **Actions** | View details, Execute, and (when applicable) Review instructions. |
+| **Actions** | View details, Execute (cluster version upgrades show **Review upgrade plan** instead), and (when applicable) Review instructions. |
 
 Filter the list by **State** (Pending, In Progress, Completed, Error), **Account**, or **Model** from the toolbar. Deep links from other sections (e.g. from a specific Cluster) arrive with the filter pre-applied.
 
@@ -58,7 +58,7 @@ Transitions: `Pending → Running → Completed`. From `Running`, on failure the
 
 Two ways:
 
-1. **From the list** — click the green play icon in the row's Actions column.
+1. **From the list** — click the green play icon in the row's Actions column. Cluster version upgrades don't have it: click **Review upgrade plan** and execute from the drawer.
 2. **From the drawer** — open the upgrade and click **Execute** in the header. A popover lets you pick **Execute Now** or update the schedule.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -102,11 +102,15 @@ When one Pending upgrade requires another on the same account, it can't be sched
 
 ## The Upgrade drawer
 
-Click any row to open the drawer. It has two tabs:
+Click any row to open the drawer. It has two tabs, plus an **Upgrade** tab on cluster version upgrades:
 
 ### Details
 
-Basic information (entity name, type, account, description, state), schedule (Execution Date and Deadline, editable inline), metadata (creation date, parameters), and the activity log — every execution and every schedule change with user and timestamp.
+Basic information (entity name, type, account, description, state), schedule (Execution Date and Deadline, editable inline), metadata (creation date, parameters), and the activity log — the latest 10 actions taken from the panel (such as executions and schedule changes), with user and timestamp.
+
+### Upgrade
+
+Only on cluster version upgrades: the upgrade plan. Review it before executing.
 
 ### Instructions
 
@@ -151,14 +155,14 @@ Only optional upgrades can be [dismissed](#dismissing-an-upgrade); every other q
 <summary>
 ### My upgrade is locked — what does "scheduling locked" mean?
 </summary>
-When a company doesn't have an active SleakOps subscription, its upgrades are kept in the list for audit but cannot be executed or rescheduled. A warning banner is shown inside the drawer. Reactivate the subscription to unlock them.
+When a company doesn't have an active SleakOps subscription, its upgrades are kept in the list for audit but cannot be executed or rescheduled. A warning banner is shown inside the drawer. Reactivate the subscription to unlock them. Upgrades created while the subscription was inactive stay locked after you reactivate it: contact support.
 </details>
 
 <details>
 <summary>
 ### How do I see who executed or rescheduled an upgrade?
 </summary>
-Open the drawer's **Details** tab and scroll to **Activity Logs**. Every execution and every schedule change is recorded with the acting user and timestamp.
+Open the drawer's **Details** tab and scroll to **Activity Logs**. Executions and schedule changes made from the panel are recorded with the acting user and timestamp, and the drawer shows the latest 10 entries. An upgrade that runs on its schedule doesn't add an entry.
 </details>
 
 <details>

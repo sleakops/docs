@@ -33,7 +33,7 @@ sequenceDiagram
     S-->>U: Mostrar Servidores de Nombres
     U->>R: Actualizar Servidores de Nombres
     R->>AWS: Delegar Autoridad DNS
-    U->>S: Hacer clic en "Verificar Delegación"
+    U->>S: Hacer clic en "Check Delegation"
     S->>AWS: Verificar Delegación
     AWS-->>S: Confirmación
     S-->>U: ✅ Delegación Completa
@@ -41,9 +41,10 @@ sequenceDiagram
 
 ### Pasos
 
-1. **Crear el dominio del Proveedor en Sleakops**
-   - Sleakops crea una zona alojada en AWS Route 53
-   - Verás una tabla con 4 registros de servidor de nombres (NS)
+1. **Crear la zona alojada de tu dominio de Proveedor**
+   - En el Dashboard, en el widget **Domain**, si tu dominio muestra **No Hosted Zone**, haz clic en **Create** y confirma (necesitas el rol admin)
+   - Sleakops crea la zona alojada en AWS Route 53
+   - Abre el dominio para ver una tabla con 4 registros de servidor de nombres (NS)
 
 2. **Localizar los servidores de nombres**
 
@@ -62,7 +63,7 @@ ns-012.awsdns-01.co.uk
    - Guardar cambios
 
 4. **Verificar delegación**
-   - Hacer clic en el botón **"Verificar Delegación"** en Sleakops
+   - Hacer clic en el botón **"Check Delegation"** en Sleakops
    - Esperar la propagación DNS (puede tomar hasta 48 horas, usualmente más rápido)
    - La marca verde indica delegación exitosa
 
@@ -127,7 +128,7 @@ sequenceDiagram
     S-->>U: Mostrar Servidores de Nombres
     U->>R: Actualizar Servidores de Nombres
     R->>AWS: Delegar Autoridad DNS
-    U->>S: Hacer clic en "Verificar Delegación"
+    U->>S: Hacer clic en "Check Delegation"
     S->>AWS: Verificar Delegación
     AWS-->>S: Confirmación
     S-->>U: ✅ Delegación Completa
@@ -186,7 +187,7 @@ Valor: ns-456.awsdns-45.net
 ```
 
 3. **Verificar delegación**
-   - Hacer clic en **"Verificar Delegación"** en Sleakops
+   - Hacer clic en **"Check Delegation"** en Sleakops
    - Esperar la propagación DNS (usualmente 5-30 minutos)
 
 ---
@@ -220,73 +221,21 @@ graph LR
 
 ## Configuración de Dominio Alias
 
-Los dominios alias requieren configuración DNS manual en tu proveedor de dominio.
+Un alias que está un nivel por debajo de uno de tus dominios de SleakOps ya delegados, en la misma cuenta, se configura automáticamente. Cualquier otro alias, incluso los más profundos como `a.b.external.com`, requiere configuración DNS manual en tu proveedor de DNS.
 
 ### Escenario A: El alias coincide con una zona alojada existente
 
-**Ejemplo:** Tu alias es `api.external.com` y ya tienes `external.com` como Proveedor o Entorno en Sleakops.
+**Ejemplo:** Tu alias es `api.external.com` y ya tienes `external.com` como dominio de Proveedor o de Entorno en Sleakops.
 
-```mermaid
-sequenceDiagram
-    participant U as Tú
-    participant S as Sleakops
-    participant DNS as Tu DNS (external.com)
-    participant ALB as AWS ALB
-    
-    U->>S: Crear Alias: api.external.com
-    S-->>U: Proporcionar Registros de Validación de Certificado
-    U->>DNS: Agregar Registros CNAME de Validación
-    DNS-->>S: Certificado Validado ✅
-    S-->>U: Proporcionar Endpoint ALB
-    U->>DNS: Agregar CNAME al ALB
-    DNS->>ALB: Tráfico Enrutado
-    ALB-->>U: Servicio Accesible
-```
+Si el alias es un subdominio directo (un nivel por debajo) de un dominio de Proveedor o de Entorno ya delegado de la misma cuenta, **no tienes que agregar ningún registro DNS**: Sleakops usa el certificado SSL de ese dominio y crea el registro que apunta a tu servicio.
 
-#### Para Validación de Certificado SSL
-
-1. **Sleakops proporciona registros de validación**
-   - Verás registros CNAME para validación de certificado
-   - Ejemplo:
-
-```
-_acme-challenge.api.external.com → _validation123.acme.aws.com
-```
-
-2. **Agregar registros de validación a tu DNS**
-   - Ve a la zona alojada de `external.com` (en Sleakops o donde sea que se administre)
-   - Agrega los registros CNAME exactamente como se muestra
-   - Esperar validación del certificado (usualmente 5-15 minutos)
-
-#### Para Enrutamiento de Tráfico
-
-3. **Sleakops proporciona endpoint ALB**
-   - Verás el nombre DNS del ALB:
-
-```
-ALB: my-alb-123456.us-east-1.elb.amazonaws.com
-```
-
-4. **Crear registro CNAME**
-   - Ve a tu administración DNS para `external.com`
-   - Crear un registro CNAME:
-
-```
-Tipo de Registro: CNAME
-Nombre: api
-Valor: my-alb-123456.us-east-1.elb.amazonaws.com
-TTL: 300
-```
-
-5. **Verificar**
-   - Probar el dominio: `curl https://api.external.com`
-   - Debería devolver la respuesta de tu servicio
+Verifícalo con `curl https://api.external.com`.
 
 ---
 
 ### Escenario B: El alias no coincide con ninguna zona alojada
 
-**Ejemplo:** Tu alias es `anything.com` y este dominio no se administra en Sleakops.
+**Ejemplo:** Tu alias es `anything.com` y este dominio no se administra en Sleakops. Los mismos pasos aplican a un alias que está más de un nivel por debajo de un dominio de Sleakops, como `a.b.external.com`.
 
 ```mermaid
 sequenceDiagram
@@ -314,8 +263,10 @@ sequenceDiagram
    - Ejemplo:
 
 ```
-_acme-challenge.anything.com → _validation456.acme.aws.com
+_<random>.anything.com → _<random>.acm-validations.aws
 ```
+
+Copia el nombre y el valor del registro exactamente como los muestra Sleakops.
 
 2. **Agregar registros de validación**
    - Inicia sesión en tu proveedor de dominio para `anything.com`
@@ -363,7 +314,7 @@ Valor: my-alb-789012.us-east-1.elb.amazonaws.com
 
 ### Dominio Proveedor/Entorno
 - [ ] Servidores de nombres actualizados en el registrador
-- [ ] "Verificar Delegación" botón muestra éxito
+- [ ] "Check Delegation" botón muestra éxito
 - [ ] La búsqueda DNS devuelve servidores de nombres correctos: `dig NS tudominio.com`
 
 ### Dominio Webservice
@@ -372,7 +323,7 @@ Valor: my-alb-789012.us-east-1.elb.amazonaws.com
 - [ ] Certificado SSL válido (sin advertencias del navegador)
 - [ ] La búsqueda DNS devuelve CNAME correcto: `dig CNAME api.qa.sleakops.com`
 
-### Dominio Alias
+### Dominio Alias (DNS manual)
 - [ ] Registros de validación de certificado agregados
 - [ ] Certificado muestra como validado en Sleakops
 - [ ] Registro CNAME/A apunta al ALB
@@ -384,7 +335,7 @@ Valor: my-alb-789012.us-east-1.elb.amazonaws.com
 
 ## Resolución de Problemas
 
-### "Verificar Delegación" falla
+### "Check Delegation" falla
 
 ```mermaid
 graph TD
@@ -425,7 +376,7 @@ graph TD
 2. Revisar que el TTL no haya expirado
 3. Remover cualquier registro DNS en conflicto
 4. Esperar 15-30 minutos para propagación DNS
-5. Revisar DNS: `dig _acme-challenge.tudominio.com`
+5. Revisar DNS: `dig CNAME <nombre del registro que muestra Sleakops>`
 
 ---
 

@@ -38,7 +38,7 @@ La lista muestra los upgrades de todas las cuentas a las que tu rol tiene acceso
 | **Upgrade** | Título y estado actual. Cuando el upgrade apunta a un recurso específico (Cluster, NodePool, Service), su ícono y nombre aparecen debajo del título. |
 | **Account** | La cuenta sobre la que se va a ejecutar el upgrade. |
 | **Execution Date** | Fecha programada mientras esté Pending, momento real de ejecución en los demás estados. Pasá el cursor para ver el timestamp exacto. |
-| **Actions** | Ver detalle, Ejecutar y (cuando aplica) Revisar instrucciones. |
+| **Actions** | Ver detalle, Ejecutar (los upgrades de versión del cluster muestran **Review upgrade plan** en su lugar) y (cuando aplica) Revisar instrucciones. |
 
 Filtrá la tabla por **State** (Pending, In Progress, Completed, Error), **Account** o **Model** desde la barra superior. Los deep-links desde otras secciones (por ejemplo, desde un Cluster específico) llegan con el filtro aplicado.
 
@@ -58,7 +58,7 @@ Transiciones: `Pending → Running → Completed`. Desde `Running`, ante un fall
 
 Dos maneras:
 
-1. **Desde la lista** — clic en el ícono verde de play en la columna Actions.
+1. **Desde la lista** — clic en el ícono verde de play en la columna Actions. Los upgrades de versión del cluster no lo tienen: hacé clic en **Review upgrade plan** y ejecutá desde el drawer.
 2. **Desde el drawer** — abrí el upgrade y clic en **Execute** en el header. El popover deja elegir **Execute Now** o modificar la fecha programada.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -102,11 +102,15 @@ Cuando un upgrade Pending requiere otro sobre la misma cuenta, no se puede progr
 
 ## El drawer del Upgrade
 
-Hacé clic en cualquier fila para abrir el drawer. Tiene dos pestañas:
+Hacé clic en cualquier fila para abrir el drawer. Tiene dos pestañas, más una pestaña **Upgrade** en los upgrades de versión del cluster:
 
 ### Details
 
-Información básica (nombre de la entidad, tipo, cuenta, descripción, estado), schedule (Execution Date y Deadline, editables en línea), metadata (fecha de creación, parámetros) y el activity log — cada ejecución y cada cambio de schedule con usuario y timestamp.
+Información básica (nombre de la entidad, tipo, cuenta, descripción, estado), schedule (Execution Date y Deadline, editables en línea), metadata (fecha de creación, parámetros) y el activity log — las últimas 10 acciones hechas desde el panel (como ejecuciones y cambios de schedule), con usuario y timestamp.
+
+### Upgrade
+
+Sólo en los upgrades de versión del cluster: el plan del upgrade. Revisalo antes de ejecutar.
 
 ### Instructions
 
@@ -151,14 +155,14 @@ Sólo los upgrades opcionales se pueden [descartar](#descartar-un-upgrade); todo
 <summary>
 ### Mi upgrade está bloqueado — ¿qué significa "scheduling locked"?
 </summary>
-Cuando una empresa no tiene suscripción activa de SleakOps, sus upgrades se conservan en la lista para auditoría pero no se pueden ejecutar ni reprogramar. Un banner de advertencia se muestra dentro del drawer. Reactivá la suscripción para desbloquearlos.
+Cuando una empresa no tiene suscripción activa de SleakOps, sus upgrades se conservan en la lista para auditoría pero no se pueden ejecutar ni reprogramar. Un banner de advertencia se muestra dentro del drawer. Reactivá la suscripción para desbloquearlos. Los upgrades creados mientras la suscripción estaba inactiva siguen bloqueados después de reactivarla: contactá a soporte.
 </details>
 
 <details>
 <summary>
 ### ¿Cómo veo quién ejecutó o reprogramó un upgrade?
 </summary>
-Abrí la pestaña **Details** del drawer y bajá hasta **Activity Logs**. Cada ejecución y cada cambio de schedule queda registrado con el usuario que lo accionó y el timestamp.
+Abrí la pestaña **Details** del drawer y bajá hasta **Activity Logs**. Las ejecuciones y los cambios de schedule hechos desde el panel quedan registrados con el usuario y el timestamp, y el drawer muestra las últimas 10 entradas. Un upgrade que se ejecuta por su fecha programada no agrega una entrada.
 </details>
 
 <details>

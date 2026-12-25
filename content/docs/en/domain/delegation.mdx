@@ -33,7 +33,7 @@ sequenceDiagram
     S-->>U: Display Nameservers
     U->>R: Update Nameservers
     R->>AWS: Delegate DNS Authority
-    U->>S: Click "Check Delegate"
+    U->>S: Click "Check Delegation"
     S->>AWS: Verify Delegation
     AWS-->>S: Confirmation
     S-->>U: ✅ Delegation Complete
@@ -41,9 +41,10 @@ sequenceDiagram
 
 ### Steps
 
-1. **Create the Provider domain in Sleakops**
-   - Sleakops creates a hosted zone in AWS Route 53
-   - You'll see a table with 4 nameserver (NS) records
+1. **Create the hosted zone of your Provider domain**
+   - On the Dashboard, in the **Domain** widget, if your domain shows **No Hosted Zone**, click **Create** and confirm (you need the admin role)
+   - Sleakops creates the hosted zone in AWS Route 53
+   - Open the domain to see a table with 4 nameserver (NS) records
 
 2. **Locate the nameservers**
 
@@ -62,7 +63,7 @@ ns-012.awsdns-01.co.uk
    - Save changes
 
 4. **Verify delegation**
-   - Click **"Check Delegate"** button in Sleakops
+   - Click **"Check Delegation"** button in Sleakops
    - Wait for DNS propagation (can take up to 48 hours, usually faster)
    - Green checkmark indicates successful delegation
 
@@ -127,7 +128,7 @@ sequenceDiagram
     S-->>U: Display Nameservers
     U->>R: Update Nameservers
     R->>AWS: Delegate DNS Authority
-    U->>S: Click "Check Delegate"
+    U->>S: Click "Check Delegation"
     S->>AWS: Verify Delegation
     AWS-->>S: Confirmation
     S-->>U: ✅ Delegation Complete
@@ -186,7 +187,7 @@ Value: ns-456.awsdns-45.net
 ```
 
 3. **Verify delegation**
-   - Click **"Check Delegate"** in Sleakops
+   - Click **"Check Delegation"** in Sleakops
    - Wait for DNS propagation (usually 5-30 minutes)
 
 ---
@@ -220,73 +221,21 @@ graph LR
 
 ## Alias Domain Configuration
 
-Alias domains require manual DNS configuration at your domain provider.
+An alias one level below one of your delegated SleakOps domains, in the same account, is configured automatically. Any other alias, including deeper ones such as `a.b.external.com`, requires manual DNS configuration at your DNS provider.
 
 ### Scenario A: Alias matches existing hosted zone
 
-**Example:** Your alias is `api.external.com` and you already have `external.com` as a Provider or Environment in Sleakops.
+**Example:** Your alias is `api.external.com` and you already have `external.com` as a Provider or Environment domain in Sleakops.
 
-```mermaid
-sequenceDiagram
-    participant U as You
-    participant S as Sleakops
-    participant DNS as Your DNS (external.com)
-    participant ALB as AWS ALB
-    
-    U->>S: Create Alias: api.external.com
-    S-->>U: Provide Certificate Validation Records
-    U->>DNS: Add Validation CNAME Records
-    DNS-->>S: Certificate Validated ✅
-    S-->>U: Provide ALB Endpoint
-    U->>DNS: Add CNAME to ALB
-    DNS->>ALB: Traffic Routed
-    ALB-->>U: Service Accessible
-```
+If the alias is a direct subdomain (one level below) of a delegated Provider or Environment domain in the same account, **you don't add any DNS record**: Sleakops uses that domain's SSL certificate and creates the record that points to your service.
 
-#### For SSL Certificate Validation
-
-1. **Sleakops provides validation records**
-   - You'll see CNAME records for certificate validation
-   - Example:
-
-```
-_acme-challenge.api.external.com → _validation123.acme.aws.com
-```
-
-2. **Add validation records to your DNS**
-   - Go to the hosted zone for `external.com` (in Sleakops or wherever it's managed)
-   - Add the CNAME records exactly as shown
-   - Wait for certificate validation (usually 5-15 minutes)
-
-#### For Traffic Routing
-
-3. **Sleakops provides ALB endpoint**
-   - You'll see the ALB DNS name:
-
-```
-ALB: my-alb-123456.us-east-1.elb.amazonaws.com
-```
-
-4. **Create CNAME record**
-   - Go to your DNS management for `external.com`
-   - Create a CNAME record:
-
-```
-Record Type: CNAME
-Name: api
-Value: my-alb-123456.us-east-1.elb.amazonaws.com
-TTL: 300
-```
-
-5. **Verify**
-   - Test the domain: `curl https://api.external.com`
-   - Should return your service response
+Verify it with `curl https://api.external.com`.
 
 ---
 
 ### Scenario B: Alias doesn't match any hosted zone
 
-**Example:** Your alias is `anything.com` and this domain is not managed in Sleakops.
+**Example:** Your alias is `anything.com` and this domain is not managed in Sleakops. The same steps apply to an alias more than one level below a Sleakops domain, such as `a.b.external.com`.
 
 ```mermaid
 sequenceDiagram
@@ -314,7 +263,11 @@ sequenceDiagram
    - Example:
 
 
-_acme-challenge.anything.com → _validation456.acme.aws.com
+```
+_<random>.anything.com → _<random>.acm-validations.aws
+```
+
+Copy the record name and value exactly as Sleakops shows them.
 
 
 2. **Add validation records**
@@ -362,7 +315,7 @@ Value: my-alb-789012.us-east-1.elb.amazonaws.com
 
 ### Provider/Environment Domain
 - [ ] Nameservers updated at registrar
-- [ ] "Check Delegate" button shows success
+- [ ] "Check Delegation" button shows success
 - [ ] DNS lookup returns correct nameservers: `dig NS yourdomain.com`
 
 ### Webservice Domain
@@ -371,7 +324,7 @@ Value: my-alb-789012.us-east-1.elb.amazonaws.com
 - [ ] SSL certificate is valid (no browser warnings)
 - [ ] DNS lookup returns correct CNAME: `dig CNAME api.qa.sleakops.com`
 
-### Alias Domain
+### Alias Domain (manual DNS)
 - [ ] Certificate validation records added
 - [ ] Certificate shows as validated in Sleakops
 - [ ] CNAME/A record points to ALB
@@ -383,11 +336,11 @@ Value: my-alb-789012.us-east-1.elb.amazonaws.com
 
 ## Troubleshooting
 
-### "Check Delegate" fails
+### "Check Delegation" fails
 
 ```mermaid
 graph TD
-    A[Check Delegate Fails] --> B{All 4 Nameservers Added?}
+    A[Check Delegation Fails] --> B{All 4 Nameservers Added?}
     B -->|No| C[Add Missing Nameservers]
     B -->|Yes| D{Any Typos?}
     D -->|Yes| E[Fix Typos]
@@ -424,7 +377,7 @@ graph TD
 2. Check TTL hasn't expired
 3. Remove any conflicting DNS records
 4. Wait 15-30 minutes for DNS propagation
-5. Check DNS: `dig _acme-challenge.yourdomain.com`
+5. Check DNS: `dig CNAME <record name shown by Sleakops>`
 
 ---
 
