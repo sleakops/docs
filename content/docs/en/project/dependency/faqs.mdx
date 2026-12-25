@@ -49,3 +49,90 @@ It's simply a default configuration template. Selecting one or the other pre-fil
 Yes. Just edit the dependency after creation and adjust the settings (instance size, backups, Multi AZ, etc.) to match your production needs. No need to create a new one or migrate data manually.
 
 </details>
+
+<details>
+<summary>
+
+### **Why does my dependency show "Confirm changes"?**
+
+</summary>
+The change you saved would delete or replace AWS resources, or change the engine version, so SleakOps stopped before applying it. Click **Confirm changes** to see the affected resources, then choose:
+
+- **Apply Changes**: runs the change.
+- **Revert Changes**: goes back to the previous configuration. Nothing changes in AWS.
+
+:::warning
+When a resource is replaced, AWS deletes the current one before creating the new one, and **its data is lost**. Back up your database or bucket before you apply the change.
+:::
+
+</details>
+
+<details>
+<summary>
+
+### **Can I copy a dependency to another project?**
+
+</summary>
+Yes. In the dependency's **Actions** menu, click **Clone**, choose the destination **Project** (it can be in another account) and review the configuration. SleakOps creates a new resource with the same configuration, which AWS bills separately. **The data is not copied.**
+
+Clone is enabled per company. You need the admin or editor role, the dependency must be created, and imported dependencies can't be cloned.
+
+</details>
+
+<details>
+<summary>
+
+### **Can SleakOps restore a PostgreSQL dump for me?**
+
+</summary>
+Yes, on PostgreSQL and Aurora PostgreSQL, from a dump stored in S3. Text, binary and gzip dumps work. This action is enabled per company.
+
+1. Open the detail of the dependency and choose **Restore Database**.
+2. Complete **S3 Dump URL** (for example `s3://my-bucket/dump.sql`) and **Target Database**, which can be any PostgreSQL or Aurora PostgreSQL dependency of the same project.
+3. Click **Next** and follow the prerequisites: the cluster needs permission to read the dump.
+4. Tick **I have completed all the prerequisites** and click **Run job**. Follow its progress in *Jobs*.
+
+:::warning
+**Clean Before Restore** works only with binary dumps: it drops the objects of the target database before it creates them again. Back up the database first if it has data you need. Restore text and gzip dumps into an empty database.
+:::
+
+</details>
+
+<details>
+<summary>
+
+### **Can I create a database from a backup or a point in time?**
+
+</summary>
+Yes, on PostgreSQL, MySQL, MariaDB, Aurora and Oracle. You choose it when you create the dependency, and SleakOps creates a new database without changing the source:
+
+- **From a snapshot**: enable **Create a RDS from a snapshot** (**Create Aurora cluster from a snapshot** on Aurora PostgreSQL) and enter the **Snapshot Identifier**. Not available on Oracle.
+- **From a point in time**: enable **Restore From Point In Time**, choose the source database and restore it to the latest possible moment or to a date within its backup retention period.
+
+You can't use both at the same time.
+
+</details>
+
+<details>
+<summary>
+
+### **How do I prevent a database from being deleted by mistake?**
+
+</summary>
+Edit the dependency and enable **Deletion Protection**, available on PostgreSQL, MySQL, MariaDB, Aurora and Oracle. While it is on, nobody can delete the database from SleakOps or AWS. To delete it, disable the option first.
+
+</details>
+
+<details>
+<summary>
+
+### **Can I change the engine parameters of my database?**
+
+</summary>
+Yes, on PostgreSQL, MySQL, MariaDB, Aurora and Oracle, with **Parameter Group Mode**:
+
+- `default`: SleakOps doesn't set a parameter group. If you go back to this mode, the group the database already uses stays attached.
+- `managed`: you list the parameters and their values, and SleakOps creates the parameter group.
+- `existing`: you enter the name of a parameter group you manage in AWS.
+
+</details>

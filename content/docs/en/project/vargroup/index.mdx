@@ -46,7 +46,9 @@ SleakOps securely stores vargroups as Kubernetes secrets inside your EKS cluster
 ### Can I delete a Variable Group?
 
 </summary>
-Yes, they can be deleted or updated as needed. However, be cautious when deleting them, as it may disrupt your application.
+Yes, they can be deleted or updated as needed. However, be cautious when deleting them, as it may disrupt your application: SleakOps deploys the project right away without those variables, and also the projects the group was replicated to.
+
+A Variable Group created by a dependency can't be deleted on its own: it is removed when you delete the dependency.
 </details>
 
 <details>
@@ -103,6 +105,8 @@ If duplicate keys exist across different var groups:
 </summary>
 
 The **Replicate To** option allows you to select additional project environments where the Vargroup's Kubernetes Secret will also be created. This makes the variables available across multiple namespaces without having to recreate the Vargroup manually in each environment.
+
+You can only select projects that run in the same cluster, and only for a global Vargroup: a Vargroup limited to a workload can't be replicated.
 
 </details>
 
@@ -166,7 +170,7 @@ Select **ENV** to inject variables as environment variables into your workload c
 
 #### FILE — Mounted Configuration Files
 
-Select **FILE** to mount variables as files inside your workload containers. When using this type, you must also provide a **Mount Path** — the directory where the files will be mounted.
+Select **FILE** to mount variables as files inside your workload containers. When using this type, you must also provide a **Mount Path** — the directory where the files will be mounted. It must start with `/`, and each Vargroup of the project needs a different one.
 
 Each key-value pair creates one file following this structure:
 
