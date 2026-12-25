@@ -49,3 +49,90 @@ Es simplemente una plantilla de configuración por defecto. Elegir una u otra pr
 Sí. Solo editá la dependencia después de crearla y ajustá los parámetros (tamaño de instancia, backups, Multi AZ, etc.) según tus necesidades de producción. No es necesario crear una nueva ni migrar datos manualmente.
 
 </details>
+
+<details>
+<summary>
+
+### **¿Por qué mi dependencia muestra "Confirm changes"?**
+
+</summary>
+El cambio que guardaste eliminaría o reemplazaría recursos de AWS, o cambiaría la versión del motor, así que SleakOps se detuvo antes de aplicarlo. Haz clic en **Confirm changes** para ver los recursos afectados y elige:
+
+- **Apply Changes**: ejecuta el cambio.
+- **Revert Changes**: vuelve a la configuración anterior. Nada cambia en AWS.
+
+:::warning
+Cuando un recurso se reemplaza, AWS elimina el actual antes de crear el nuevo, y **sus datos se pierden**. Haz un backup de tu base de datos o bucket antes de aplicar el cambio.
+:::
+
+</details>
+
+<details>
+<summary>
+
+### **¿Puedo copiar una dependencia a otro proyecto?**
+
+</summary>
+Sí. En el menú **Actions** de la dependencia, haz clic en **Clone**, elige el **Project** de destino (puede estar en otra cuenta) y revisa la configuración. SleakOps crea un recurso nuevo con la misma configuración, que AWS cobra por separado. **Los datos no se copian.**
+
+Clone se habilita por empresa. Necesitas el rol admin o editor, la dependencia debe estar creada, y las dependencias importadas no se pueden clonar.
+
+</details>
+
+<details>
+<summary>
+
+### **¿SleakOps puede restaurar un dump de PostgreSQL por mí?**
+
+</summary>
+Sí, en PostgreSQL y Aurora PostgreSQL, desde un dump guardado en S3. Funcionan los dumps de texto, binarios y gzip. Esta acción se habilita por empresa.
+
+1. Abre el detalle de la dependencia y elige **Restore Database**.
+2. Completa **S3 Dump URL** (por ejemplo, `s3://my-bucket/dump.sql`) y **Target Database**, que puede ser cualquier dependencia PostgreSQL o Aurora PostgreSQL del mismo proyecto.
+3. Haz clic en **Next** y sigue los prerrequisitos: el clúster necesita permiso para leer el dump.
+4. Marca **I have completed all the prerequisites** y haz clic en **Run job**. Sigue su progreso en *Jobs*.
+
+:::warning
+**Clean Before Restore** elimina los objetos de la base de datos de destino antes de crearlos de nuevo. Haz un backup de la base primero si tiene datos que necesitas.
+:::
+
+</details>
+
+<details>
+<summary>
+
+### **¿Puedo crear una base de datos desde un backup o un punto en el tiempo?**
+
+</summary>
+Sí, en PostgreSQL, MySQL, MariaDB, Aurora y Oracle. Lo eliges al crear la dependencia, y SleakOps crea una base de datos nueva sin modificar la de origen:
+
+- **Desde un snapshot**: activa **Create a RDS from a snapshot** (**Create Aurora cluster from a snapshot** en Aurora PostgreSQL) e ingresa el **Snapshot Identifier**. No disponible en Oracle.
+- **Desde un punto en el tiempo**: activa **Restore From Point In Time**, elige la base de datos de origen y restáurala al último momento posible o a una fecha dentro de su período de retención de backups.
+
+No puedes usar ambas opciones a la vez.
+
+</details>
+
+<details>
+<summary>
+
+### **¿Cómo evito que una base de datos se elimine por error?**
+
+</summary>
+Edita la dependencia y activa **Deletion Protection**, disponible en PostgreSQL, MySQL, MariaDB, Aurora y Oracle. Mientras está activado, nadie puede eliminar la base de datos desde SleakOps ni desde AWS. Para eliminarla, desactiva primero la opción.
+
+</details>
+
+<details>
+<summary>
+
+### **¿Puedo cambiar los parámetros del motor de mi base de datos?**
+
+</summary>
+Sí, en PostgreSQL, MySQL, MariaDB, Aurora y Oracle, con **Parameter Group Mode**:
+
+- `default`: SleakOps no define un grupo de parámetros. Si vuelves a este modo, el grupo que la base de datos ya usa sigue asociado.
+- `managed`: listas los parámetros y sus valores, y SleakOps crea el grupo de parámetros.
+- `existing`: ingresas el nombre de un grupo de parámetros que gestionas en AWS.
+
+</details>

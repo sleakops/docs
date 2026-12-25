@@ -46,7 +46,9 @@ SleakOps almacena de forma segura los Vargroups como secretos de Kubernetes dent
 ### ¿Puedo eliminar un Variable Group?
 
 </summary>
-Sí, los Vargroups se pueden eliminar o actualizar según sea necesario. Sin embargo, ten cuidado al eliminarlos, ya que puede interrumpir tu aplicación.
+Sí, los Vargroups se pueden eliminar o actualizar según sea necesario. Sin embargo, ten cuidado al eliminarlos, ya que puede interrumpir tu aplicación: SleakOps despliega de inmediato el proyecto sin esas variables, y también los proyectos en los que el grupo estaba replicado.
+
+Un Variable Group creado por una dependencia no se puede eliminar por separado: se elimina cuando eliminas la dependencia.
 </details>
 
 <details>
@@ -100,6 +102,8 @@ Si existen claves duplicadas en diferentes Vargroups:
 </summary>
 
 La opción **Replicate To** te permite seleccionar entornos de proyecto adicionales donde también se creará el Secret de Kubernetes del Vargroup. Esto hace que las variables estén disponibles en múltiples namespaces sin necesidad de recrear el Vargroup manualmente en cada entorno.
+
+Solo puedes seleccionar proyectos que corren en el mismo clúster, y solo para un Vargroup global: un Vargroup limitado a un workload no se puede replicar.
 
 </details>
 
@@ -163,7 +167,7 @@ Selecciona **ENV** para inyectar las variables como variables de entorno en los 
 
 #### FILE — Archivos de Configuración Montados
 
-Selecciona **FILE** para montar las variables como archivos dentro de los contenedores de tu workload. Al usar este tipo, también debes proporcionar un **Mount Path** — el directorio donde se montarán los archivos.
+Selecciona **FILE** para montar las variables como archivos dentro de los contenedores de tu workload. Al usar este tipo, también debes proporcionar un **Mount Path** — el directorio donde se montarán los archivos. Debe empezar con `/`, y cada Vargroup del proyecto necesita uno distinto.
 
 Cada par clave-valor crea un archivo siguiendo esta estructura:
 

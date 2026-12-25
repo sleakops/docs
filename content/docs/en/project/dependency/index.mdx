@@ -21,9 +21,12 @@ A Dependency in the context of SleakOps refers to any external infrastructure or
 Here’s the updated list of dependencies included in SleakOps:
   1. **Databases**
     - **Amazon RDS**: Managed relational databases such as MySQL, PostgreSQL, and others.
+    - **Amazon Aurora**: Managed databases compatible with MySQL and PostgreSQL.
+    - **Amazon DocumentDB**: Managed document database compatible with MongoDB.
   2. **Caching Services**
     - **Amazon ElastiCache for Redis**: In-memory data store for caching frequently accessed data.
     - **Amazon ElastiCache for Memcached**: In-memory caching service for improved performance and reduced database load.
+    - **Amazon ElastiCache for Valkey**: In-memory data store compatible with Redis.
   3. **Object Storage**
     - **Amazon S3**: Scalable and secure object storage for storing and retrieving any amount of data.
   4. **Search and Analytics**
@@ -31,6 +34,7 @@ Here’s the updated list of dependencies included in SleakOps:
   5. **Message Queuing**
     - **Amazon SQS**: Fully managed message queuing service that enables you to decouple components and enhance application scalability and reliability.
     - **RabbitMQ**: A widely used open-source message broker that facilitates reliable messaging and integration between application components.
+    - **Amazon MSK**: Managed Apache Kafka for streaming data.
 
 These dependencies integrate seamlessly with SleakOps, providing a comprehensive suite of AWS and open-source services to enhance your application's functionality, performance, and scalability.
 
@@ -66,7 +70,9 @@ These dependencies integrate seamlessly with SleakOps, providing a comprehensive
   it and all what is related to it will stop working. To solve that SleakOps
   create a Deployment in PENDING_APPROVAL status, that must be run manually ASAP
   to stop the downtime. In case you delete a database, SleakOps will generate a
-  final snapshot before its deletion.
+  final snapshot before its deletion, except for DocumentDB: take your own
+  snapshot in AWS first. If the database has **Deletion Protection** enabled,
+  disable it before you delete the dependency.
 </details>
 
 ## Lets add a Dependency for your Project

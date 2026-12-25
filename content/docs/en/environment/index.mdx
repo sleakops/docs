@@ -29,7 +29,7 @@ Before creating an environment, read  [Designing your Infra: Single Schema Vs. M
 <summary>
 ### Can I edit an environment?
 </summary>
-No. You must delete it and create a new one. 
+You can't change its name or cluster: delete it and create a new one. To move it to another domain, see [Change the domain of an environment](#change-the-domain-of-an-environment).
 </details>
 
 <details>
@@ -76,6 +76,53 @@ With your [Account](/docs/provider/accounts) selected, you will access the follo
 | --- | --- |
 | **Name** | Define a name for your environment using down case letters and middle dashes. |
 | **Cluster** | Select one of the available clusters to host the new environment. |
-| **Domain** | Specify the domain for your environment.  |
+| **Domain** | Specify the domain for your environment. To use your provider's main domain itself (for example `yourdomain.com`), create the environment in the **production** account; only one environment per provider can use it. |
 
 Once you’ve completed the form, click on Create in order to trigger the environment creation into the selected cluster. 
+
+## Clone an environment
+
+Copy an environment with its projects, for example to set up a new stage without configuring everything again. This action is enabled per company. You need the admin or editor role, and the environment must be in *Created* or *Error* state.
+
+1. In the environment list, open the **Actions** menu and click **Clone**.
+2. Complete the form:
+
+| **Setting** | **Description** |
+| --- | --- |
+| **Name** | Name of the new environment, up to 30 characters. |
+| **Cluster** | Cluster that hosts the copy. It can be in another account of the same provider. |
+| **Domain** | Domain of the new environment. SleakOps suggests one based on the name. |
+| **Nodepool** | Optional. Node pool for all the cloned projects. If you leave it empty, SleakOps picks one from the selected cluster. |
+
+3. In **Select Projects to Clone**, choose at least one project. To copy only part of a project, untick **Clone All Resources** and pick its **Dependencies**, **Workloads** and **Variable Groups**.
+4. Confirm to start the clone.
+
+:::warning
+- **Data is not copied.** Dependencies are created as new, empty AWS resources with the same configuration, and AWS bills them separately.
+- **Variable group values are copied as they are.** If a group you created points to a database or service of the original environment, the copy uses that same one until you change the value.
+- **Workload aliases are not copied.** Create them again in the new environment if you need them.
+:::
+
+## Change the domain of an environment
+
+Move an environment to another domain without creating it again. This action is enabled per company. You need the admin or editor role, the environment must be in *Created* state and its cluster must be on.
+
+1. In the environment list, click the pencil icon (**Change Domain**) in the **Domain** column.
+2. Enter the new **Domain Name** and confirm.
+3. If SleakOps doesn't manage the DNS of the new domain, create the records it shows you. See [Delegate Domains](/docs/domain/setup).
+
+SleakOps updates the URLs of your workloads and deploys the projects again once the certificate of the new domain is issued. A notification lists what you have to update by hand, such as aliases, and the projects that were not deployed.
+
+## Download the validation checklist
+
+The checklist helps you verify an environment after a clone or a big change. For each project it lists the branch, workloads and their URLs, dependencies and variable groups, with links to the console.
+
+In the environment's **Actions** menu, click **View Validation Checklist**. Click **Download** to save it as a Markdown file. Its content is in Spanish.
+
+## Export an environment
+
+Save the structure of an environment to a file, to use it as a starting point for new projects. Open the detail of the environment and click **Export**. You need the admin or editor role, and the environment must be in *Created* or *Error* state.
+
+The `.sleakops.json` file includes the projects with their repository and branch, their workloads, the name and type of their dependencies, and the names of the variables. It does not include variable values, the configuration of the dependencies or variable groups of type FILE.
+
+To use the file, go to **Projects**, click the **Application Catalog** icon and use the **Import project** card. The catalog is enabled per company.
