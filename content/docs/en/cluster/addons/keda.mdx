@@ -202,9 +202,15 @@ extraObjects:
 
 These resources are owned by the KEDA addon release, which makes this the right path for **cluster-scoped resources** (`ClusterTriggerAuthentication`) and for any `ScaledObject` whose target namespace you set explicitly. Editing the YAML and clicking **Update** re-applies the set in place.
 
-**Option 2 — Project Chart Configuration (namespace-scoped, per-Project)**
+**Option 2 — Project Manifests (namespace-scoped, per-Project)**
 
-When the `ScaledObject` should live in the same namespace as the Workload it scales, deliver it through `Project > Settings > Chart Configuration`. The **Templates** field accepts raw Helm template YAML rendered as part of the Project's release, so `{{ .Values.global.namespace }}` resolves to the right Environment automatically:
+When the `ScaledObject` should live in the same namespace as the Workload it scales, add it as a [Manifest](/docs/project/workload/manifests) of your Project (Manifests is enabled per company):
+
+1. Go to **Project → Settings → Chart Configuration** and, in the **Manifests** section, click **Add manifest**.
+2. Set **Kind** to **Custom…**, enter the resource's kind in **Custom kind** (`TriggerAuthentication` or `ScaledObject`), give it a **Name** and paste the YAML in **Template**.
+3. Click **Create manifest**. Add one manifest for each of the two resources below.
+
+Every manifest must set `metadata.namespace`. `{{ .Values.global.namespace }}` resolves to the right Environment automatically:
 
 ```yaml
 apiVersion: keda.sh/v1alpha1
@@ -239,14 +245,7 @@ spec:
     provider: aws
 ```
 
-<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
-  <img
-    src={require("./keda/keda-chartconfig-scaledobject.png").default}
-    alt="keda-chartconfig-scaledobject"
-  />
-</Zoom>
-
-With **Deploy?** toggled on, clicking **Apply changes** rolls out a new deployment that applies the manifest to the Project's namespace — the right path for app-specific scaling rules that should follow the Project across Environments.
+Manifests added from Chart Configuration are saved as [pending changes](/docs/project/deployment/pending_changes): publish them to deploy. This is the right path for app-specific scaling rules that belong to the Project.
 
 For a worked walk-through, see the [Install KEDA tutorial](/tutorial/install-keda).
 </details>

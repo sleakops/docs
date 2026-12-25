@@ -91,7 +91,7 @@ If duplicate keys exist across different var groups:
 </summary>
 
 - **ENV**: Variables are injected as environment variables into your workload containers. Each key-value pair becomes an environment variable accessible at runtime.
-- **FILE**: Variables are mounted as files inside your workload containers. Each key-value pair creates one file at the configured mount path. The Vargroup name becomes a subdirectory, each key becomes a filename, and each value becomes the file content.
+- **FILE**: Variables are mounted as files inside your workload containers. Each key-value pair creates one file at the configured mount path. Each key becomes a filename and each value becomes the file content.
 
 </details>
 
@@ -171,12 +171,15 @@ Select **FILE** to mount variables as files inside your workload containers. Whe
 Each key-value pair creates one file following this structure:
 
 - The **Mount Path** is the base directory (e.g., `/nginx/`).
-- The **Vargroup name** becomes a subdirectory inside it (e.g., `my-config`).
 - Each **Key** becomes a filename (e.g., `nginx.conf`).
 - Each **Value** becomes the file content.
 
 :::info
-**Example:** with Mount Path `/nginx/`, Vargroup name `my-config`, and a key `nginx.conf`, the file will be mounted at `/nginx/my-config/nginx.conf` with the value as its content.
+**Example:** with Mount Path `/nginx/` and a key `nginx.conf`, the file will be mounted at `/nginx/nginx.conf` with the value as its content.
+:::
+
+:::warning
+The mounted directory replaces the one in your image: any files that already exist in the Mount Path are hidden. Use a directory dedicated to these files.
 :::
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">

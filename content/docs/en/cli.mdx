@@ -24,7 +24,7 @@ pip install sleakops
 ### 1. Authentication
 
 To authenticate with the SleakOps CLI, you need an API_KEY. You can obtain this key from the [console <FiExternalLink/>](https://console.sleakops.com/settings/apikey) by clicking on Generate API-Key.
-Each company is allowed to have only one active API_KEY at a time. If you request a new API_KEY, the old one will be automatically revoked. The page shows the company keys and who generated them.
+A company can have up to two active API keys; with two, the **Generate API-Key** button is disabled. Generating a new key does not revoke the old one. To rotate a key, for example if it leaked, generate the new one and then revoke the old one yourself with the remove icon on its row (**Confirm API Key Revocation**): until you do, the old key keeps working. The page shows the company keys and who generated them.
 
 Once you have your API_KEY, you can use it as an argument when running SleakOps commands or set it as an environment variable named SLEAKOPS_KEY.
 
@@ -116,29 +116,29 @@ name: Deploy
 
 on:
   push:
-      branches:
-            - main
+    branches:
+      - main
 jobs:
   build:
-      runs-on: ubuntu-latest
-      steps:
-            - name: Checkout repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
         uses: actions/checkout@v2
-              - name: Install SleakOps CLI
+      - name: Install SleakOps CLI
         run: pip install sleakops
-              - name: Run SleakOps build
+      - name: Run SleakOps build
         env:
           SLEAKOPS_KEY: ${{ secrets.SLEAKOPS_KEY }}
         run: sleakops build -p core -b main -w
   deploy:
-      needs: [build]
-      runs-on: ubuntu-latest
-      steps:
-            - name: Checkout repository
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
         uses: actions/checkout@v2
-              - name: Install SleakOps CLI
+      - name: Install SleakOps CLI
         run: pip install sleakops
-              - name: Run SleakOps deploy
+      - name: Run SleakOps deploy
         env:
           SLEAKOPS_KEY: ${{ secrets.SLEAKOPS_KEY }}
         run: sleakops deploy -p core -e main -w
@@ -151,30 +151,30 @@ jobs:
 image: python:3.9
 
 stages:
-    - build
-    - deploy
+  - build
+  - deploy
 
 build:
   stage: build
   script:
-        - apt-get update -qy
-        - apt-get install -y python3-pip
-        - pip3 install sleakops
-        - sleakops build -p core -b main -w
+    - apt-get update -qy
+    - apt-get install -y python3-pip
+    - pip3 install sleakops
+    - sleakops build -p core -b main -w
   rules:
-        - if: '$CI_COMMIT_BRANCH == main'
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 deploy:
   stage: deploy
   needs:
-        - build
+    - build
   script:
-        - apt-get update -qy
-        - apt-get install -y python3-pip
-        - pip3 install sleakops
-        - sleakops deploy -p core -e prod -w
+    - apt-get update -qy
+    - apt-get install -y python3-pip
+    - pip3 install sleakops
+    - sleakops deploy -p core -e prod -w
   rules:
-        - if: '$CI_COMMIT_BRANCH == main'
+    - if: '$CI_COMMIT_BRANCH == "main"'
 ```
 
 </TabItem>
@@ -186,14 +186,14 @@ image: python:3.9
 pipelines:
   branches:
     main:
-            - step:
+      - step:
           name: Deploy
           script:
-                        - apt-get update -qy
-                        - apt-get install -y python3-pip
-                        - pip3 install sleakops
-                        - sleakops build -p core -b main -w
-                        - sleakops deploy -p core -e main -w
+            - apt-get update -qy
+            - apt-get install -y python3-pip
+            - pip3 install sleakops
+            - sleakops build -p core -b main -w
+            - sleakops deploy -p core -e main -w
 ```
 
 </TabItem>

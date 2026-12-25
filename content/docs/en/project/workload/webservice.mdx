@@ -102,12 +102,13 @@ The **terminationGracePeriod** is a Kubernetes setting that defines how long (in
 
 When creating or updating a Web Service, you can set the terminationGracePeriod in **Step 4: Workload Settings**. This field allows you to specify the number of seconds Kubernetes should wait before forcefully stopping your service.
 
-**Via Chart Templates:**
+**Via project global values:**
 
-You can also configure this value through Chart Templates by adding it to your values:
+You can also set this value in **Project → Settings → Chart Configuration** (enabled per company), in the **Values** editor of the **Extends Values** section. Nest it under your Web Service's key: its name with hyphens replaced by underscores (see [Project global values](/docs/project/workload/values#project-global-values)).
 
 ```yaml
-terminationGracePeriodSeconds: 60  # Wait 60 seconds before force termination
+my_web_service:
+  terminationGracePeriodSeconds: 60  # Wait 60 seconds before force termination
 ```
 
 This gives your application enough time to handle graceful shutdown procedures, ensuring data integrity and a better user experience during updates or scaling operations.
