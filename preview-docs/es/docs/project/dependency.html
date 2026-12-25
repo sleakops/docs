@@ -13,8 +13,8 @@
 
 <link rel="alternate" type="application/rss+xml" href="/preview-docs/es/changelog/rss.xml" title="SleakOps Documentation RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/preview-docs/es/changelog/atom.xml" title="SleakOps Documentation Atom Feed"><link rel="stylesheet" href="/preview-docs/es/assets/css/styles.d6e8485f.css">
-<script src="/preview-docs/es/assets/js/runtime~main.0479613b.js" defer="defer"></script>
-<script src="/preview-docs/es/assets/js/main.ed2189d0.js" defer="defer"></script>
+<script src="/preview-docs/es/assets/js/runtime~main.2ba25341.js" defer="defer"></script>
+<script src="/preview-docs/es/assets/js/main.481bb64f.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -107,24 +107,22 @@
 <p>Para servicios de caché (Redis, Memcached):</p>
 <ul>
 <li class=""><strong>Configuración de Endpoint</strong>: Configurada automáticamente en el entorno de tu aplicación</li>
-<li class=""><strong>Autenticación</strong>: Acceso seguro a través de roles IAM y credenciales específicas del servicio</li>
-<li class=""><strong>Políticas de Red</strong>: Acceso restringido solo a cargas de trabajo autorizadas</li>
+<li class=""><strong>Autenticación</strong>: Redis y Memcached se crean sin contraseña, y las conexiones no se encriptan en tránsito</li>
+<li class=""><strong>Acceso de Red</strong>: Todo lo que esté dentro de la VPC del entorno puede llegar al caché, no solo tus cargas de trabajo</li>
 </ul>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="acceso-a-almacenamiento">Acceso a Almacenamiento<a href="#acceso-a-almacenamiento" class="hash-link" aria-label="Enlace directo al Acceso a Almacenamiento" title="Enlace directo al Acceso a Almacenamiento" translate="no">​</a></h4>
 <p>Para servicios de almacenamiento (S3, etc.):</p>
 <ul>
-<li class=""><strong>Políticas de Bucket</strong>: Configuradas automáticamente con acceso de menor privilegio</li>
-<li class=""><strong>Permisos IAM</strong>: Las service accounts reciben solo los permisos necesarios</li>
+<li class=""><strong>Permisos</strong>: Se otorgan automáticamente a los workloads de tu proyecto</li>
 <li class=""><strong>Access Keys</strong>: Gestionadas a través de roles IAM de AWS para mayor seguridad</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="mejores-prácticas-de-seguridad">Mejores Prácticas de Seguridad<a href="#mejores-prácticas-de-seguridad" class="hash-link" aria-label="Enlace directo al Mejores Prácticas de Seguridad" title="Enlace directo al Mejores Prácticas de Seguridad" translate="no">​</a></h3>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="principio-de-menor-privilegio">Principio de Menor Privilegio<a href="#principio-de-menor-privilegio" class="hash-link" aria-label="Enlace directo al Principio de Menor Privilegio" title="Enlace directo al Principio de Menor Privilegio" translate="no">​</a></h4>
 <ul>
-<li class=""><strong>Permisos Mínimos</strong>: Las dependencias reciben solo los permisos mínimos requeridos</li>
-<li class=""><strong>Acceso Específico de Recursos</strong>: El acceso se limita a recursos específicos cuando es posible</li>
+<li class=""><strong>Alcance de los permisos</strong>: Los workloads reciben permisos por servicio de AWS, no por recurso. Usa cuentas de AWS separadas para los proyectos que deban estar aislados entre sí</li>
 <li class=""><strong>Auditorías Regulares</strong>: SleakOps proporciona herramientas para revisar y auditar el acceso a dependencias</li>
 </ul>
-<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="gestión-de-credenciales">Gestión de Credenciales<a href="#gestión-de-credenciales" class="hash-link" aria-label="Enlace directo al Gestión de Credenciales" title="Enlace directo al Gestión de Credenciales" translate="no">​</a></h4>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="gestión-de-credenciales">Gestión de Credenciales<a href="#gestión-de-credenciales" class="hash-link" aria-label="Enlace directo al Gesti ón de Credenciales" title="Enlace directo al Gestión de Credenciales" translate="no">​</a></h4>
 <ul>
 <li class=""><strong>Rotación Automática</strong>: Las credenciales se rotan automáticamente cuando es posible</li>
 <li class=""><strong>Almacenamiento Seguro</strong>: Todas las credenciales se almacenan como secrets de Kubernetes</li>
