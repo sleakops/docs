@@ -14,7 +14,7 @@ import TabItem from '@theme/TabItem';
 ## Streamline CI/CD with SleakOps CLI
 
 SleakOps CLI is a Python package designed to simplify your CI/CD workflows.
-With just two straightforward subcommands, you can effortlessly create builds and deploy your applications, ensuring a smooth and efficient development process.
+With its two main subcommands, `build` and `deploy`, you can effortlessly create builds and deploy your applications, ensuring a smooth and efficient development process.
 To get started, simply install SleakOps using pip:
 
 ```plain
@@ -54,6 +54,16 @@ Besides, you might add a **commit** to build a previous commit, a **tag** for th
 As previously mentioned the key might be an input here or a environment variable.
 
 Also, you might mark if you want the process to **wait** the build to be finished or not.
+
+:::tip DockerArgs from the CLI
+You can also set DockerArgs when you build with the SleakOps CLI. Use the `--docker-args` option to pass build arguments from the command line:
+
+```bash
+sleakops build -p myproject -b main --docker-args "ARG1=value1,ARG2=value2"
+```
+
+This is especially useful in CI/CD pipelines that pass different arguments depending on the environment or build context.
+:::
 
 You can set a **timeout** (in minutes) for a build. This is the build's maximum lifetime on the backend: if the build runs longer, SleakOps stops it and marks it as failed, so a stuck build can't hang forever. It defaults to **180 minutes**, and every build is bounded even if you don't pass it. The build step of a Dockerfile build also has its own limit, **60 minutes** by default, which `--timeout` doesn't raise. When you also use **wait**, `--timeout` caps how long the CLI watches the build too. The CLI's default can be set through the `BUILD_TIMEOUT_MINUTES` environment variable.
 

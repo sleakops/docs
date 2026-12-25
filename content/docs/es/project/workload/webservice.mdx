@@ -47,7 +47,7 @@ Si la verificación de salud falla de manera consecutiva y alcanza el umbral de 
 <summary>
 ### ¿Cómo puedo configurar la memoria y los ajustes de CPU para mi Web Service?
 </summary>
-Puedes configurar la asignación de recursos para tu Web Service en el **Paso 5: Finalizar la configuración** al crear o actualizar el servicio:
+Puedes configurar la asignación de recursos para tu Web Service en la sección **Resource Set** al crear o actualizar el servicio:
 
 - **CPU Request**: Los recursos mínimos de CPU garantizados para cada instancia
 - **CPU Limit**: Los recursos máximos de CPU que cada instancia puede usar
@@ -99,7 +99,7 @@ El **terminationGracePeriod** es una configuración de Kubernetes que define cu�
 
 **Cómo configurarlo en SleakOps:**
 
-Al crear o actualizar un Web Service, puedes configurar el **terminationGracePeriod** en el **Paso 4: Ajustes del servicio**. Este campo te permite especificar el número de segundos que Kubernetes debe esperar antes de detener forzosamente tu servicio.
+Al crear o actualizar un Web Service, puedes configurar este valor en el campo **Grace Period**, dentro de **Advanced** en la sección **Service Settings**. Este campo te permite especificar el número de segundos que Kubernetes debe esperar antes de detener forzosamente tu servicio.
 
 **A través de los values globales del Project:**
 
@@ -117,9 +117,9 @@ Esto le da a tu aplicación tiempo suficiente para manejar procedimientos de apa
 <summary>
 ### Como puedo desplegar mi sitio web estatico?
 </summary>
-SleakOps soporta sitios estáticos de forma nativa: crea un Project con el build method **Static site** y la plataforma compila tu frontend y lo sirve desde S3 a través de CloudFront en tu propio dominio — ver [Sitio Estático](/docs/project/workload/static). Requiere la feature `static` en tu suscripción.
+SleakOps soporta sitios estáticos de forma nativa: crea un Project con el build method **Static site** y la plataforma compila tu frontend y lo sirve desde S3 a través de CloudFront en tu propio dominio — ver [Sitio Estático](/docs/project/workload/static). Los sitios estáticos se habilitan por empresa.
 
-Sin esa feature, todavía puedes desplegar un sitio estático como un Web Service normal, contenedorizándolo con un servidor web como Nginx. A continuación, se muestra un ejemplo sencillo de un Dockerfile y su correspondiente nginx.conf para servir tu contenido estático.
+Si no están habilitados para tu empresa, todavía puedes desplegar un sitio estático como un Web Service normal, contenedorizándolo con un servidor web como Nginx. A continuación, se muestra un ejemplo sencillo de un Dockerfile y su correspondiente nginx.conf para servir tu contenido estático.
 
 ```
 FROM node:20.11.0-alpine AS base
@@ -244,7 +244,7 @@ Verás los siguientes atributos para especificar las condiciones.
 | **Segundos entre cada Verificación** | Intervalo (en segundos) entre cada prueba de verificación de salud. Predeterminado: `5`. |
 | **Umbral de Éxitos** | Número mínimo de éxitos consecutivos requeridos para que la prueba se considere exitosa después de fallar. Predeterminado: `1`. |
 | **Umbral de Fallos** | Número de fallos consecutivos antes de que la prueba se considere fallida. Predeterminado: `60`. |
-| **terminationGracePeriod** | Tiempo en segundos que Kubernetes espera para el apagado ordenado antes de terminar forzosamente el servicio. Predeterminado en el formulario: `120`.  |
+| **Grace Period** | Tiempo en segundos que Kubernetes espera para el apagado ordenado antes de terminar forzosamente el servicio. Está dentro de **Advanced**. Predeterminado en el formulario: `120`.  |
 
 Una vez completados estos atributos, continúa con la siguiente sección.
 

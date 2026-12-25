@@ -64,7 +64,6 @@ Desplegar n8n en un clúster de Kubernetes con Sleakops proporciona escalabilida
 - **Flujos de trabajo GitOps**: Control de versiones de tu infraestructura n8n como código
 - **Pipelines CI/CD**: Pruebas automatizadas y despliegue de configuraciones n8n
 - **Gestión de secretos**: Integra con secretos de Kubernetes y gestores de secretos externos
-- **Políticas de red**: Controles de seguridad de red de grano fino
 
 ## Prerrequisitos
 
@@ -169,9 +168,9 @@ Si necesitas conectar webhooks públicos (Jira, Slack, Google Drive, etc.), pued
 </Zoom>
 
 
-Sigue hasta el paso 3 "Service settings" y configura el healthcheck 
+Sigue hasta la sección **Service Settings** y configura el healthcheck
 
-Para esto solo necesitamos definir bien el path del healthcheck que trae n8n `/healthz` , y le damos siguiente hasta finalizar el flujo y crear el web services. 
+Para esto activamos **Activate Healthcheck Configuration**, ponemos en **Path** el path del healthcheck que trae n8n, `/healthz`, y hacemos clic en **Create Webservice** al final del formulario.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
@@ -183,7 +182,7 @@ Para esto solo necesitamos definir bien el path del healthcheck que trae n8n `/h
 Este healthcheck es importante para que kubernetes sepa cuando esta listo el servicio para empezar a entregarle trafico http. Esto es util para no tener downtime entre cada deploy o rotacion de nodos. 
 
 
-El ultimo paso del formulario, donde definimos la memoria, cpu y condiciones de escalado por el momento no vamos a modificarlo, lo dejamos como te lo ofrece la plataforma. 
+La última sección del formulario, donde definimos la memoria, cpu y condiciones de escalado, por el momento no vamos a modificarla, la dejamos como te la ofrece la plataforma. 
 
 
 ### Crear el Worker n8n
@@ -203,7 +202,7 @@ En la pantalla de creación de workers tendremos que completar los siguientes ca
 | Name | Definimos el nombre que le vamos a dar al worker. En nuestro caso "n8n-worker". |
 | **Command** | Aquí establecemos el comando para ejecutar el worker n8n: ```worker```|
 
-Con estos campos completados haremos clic en el botón "Next" en la parte inferior derecha y luego "Submit" ya que no necesitamos editar nada más:
+Con estos campos completados, hacemos clic en **Create Worker** al final del formulario, ya que no necesitamos editar nada más:
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
     src="/img/quickstart/n8n/worker-form-1.png"
@@ -473,4 +472,4 @@ Esto nos abrira un dashboard dentro de grafana con el consumo historico de tu pr
 - **Afinidad de nodos**: Programa workers en tipos de nodos apropiados (CPU vs optimizados para memoria). (Esto podes hacerlo desde sleakops usando [Nodepools](/docs/cluster/nodepools))
 - **Presupuestos de disrupción de pods**: Asegura disponibilidad mínima durante mantenimiento del clúster. (Esto ya lo cubre sleakops)
 - **Cuotas de recursos**: Establece límites apropiados para prevenir agotamiento de recursos. (Esto podes hacerlo desde sleakops definiendo limites en tus Workloads y en tus Nodepools)
-- **Políticas de red**: Asegura comunicación inter-pod. (Esto ya lo hace sleakops)
+- **Políticas de red**: SleakOps no crea políticas de red para tus cargas de trabajo, así que el tráfico entre pods del clúster no está restringido.

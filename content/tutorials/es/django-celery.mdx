@@ -107,7 +107,7 @@ Luego seguimos en la misma página hasta la configuración del health check:
   />
 </Zoom>
 
-Editamos el campo path y ponemos el endpoint de healthcheck, que en nuestro caso es "/healthcheck/". Luego hacemos clic en **Create Webservice** al final del formulario:
+Activamos **Activate Healthcheck Configuration**, editamos el campo **Path** y ponemos el endpoint de healthcheck, que en nuestro caso es "/healthcheck/". Luego hacemos clic en **Create Webservice** al final del formulario:
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
@@ -141,7 +141,9 @@ En la pantalla de creación de workers tendremos que completar los siguientes ca
 | --- | --- |
 | **Project** | Seleccionar el proyecto creado previamente. En nuestro caso "example-django-celery". |
 | Name | Definimos el nombre que le vamos a dar al worker. En nuestro caso "celery". |
-| **Command** | Aquí establecemos el comando para ejecutar celery, en nuestro caso es: `celery -A core.celery_app worker -l INFO --concurrency 1 --max-tasks-per-child 1 --prefetch-multiplier 1 -n celery@%h --queues default,build,deployment,cluster,canvas,billing`|
+| **Command** | Aquí establecemos el comando para ejecutar celery, en nuestro caso es: `celery -A core.celery_app worker -l INFO --concurrency 1 --max-tasks-per-child 1 --prefetch-multiplier 1 -n celery@%h --queues default`|
+
+`--queues` debe nombrar las colas a las que tu proyecto envía tareas: cambia `default` si las tuyas son otras.
 
 Con estos campos completados, hacemos clic en **Create Worker** al final del formulario, ya que no necesitamos editar nada más:
 
