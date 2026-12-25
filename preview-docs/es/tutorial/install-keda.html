@@ -13,8 +13,8 @@
 
 <link rel="alternate" type="application/rss+xml" href="/preview-docs/es/changelog/rss.xml" title="SleakOps Documentation RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/preview-docs/es/changelog/atom.xml" title="SleakOps Documentation Atom Feed"><link rel="stylesheet" href="/preview-docs/es/assets/css/styles.d6e8485f.css">
-<script src="/preview-docs/es/assets/js/runtime~main.aa0e180b.js" defer="defer"></script>
-<script src="/preview-docs/es/assets/js/main.6d953d29.js" defer="defer"></script>
+<script src="/preview-docs/es/assets/js/runtime~main.66dd1348.js" defer="defer"></script>
+<script src="/preview-docs/es/assets/js/main.c6d12abd.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -55,8 +55,16 @@
 <p>Ahora crearemos un <code>ScaledObject</code>. Este recurso es el que indica a KEDA cómo y cuándo escalar el despliegue. En este ejemplo, usaremos un trigger de <strong>CPU</strong>, aunque KEDA lo maneja internamente vía <code>HorizontalPodAutoscaler</code> (HPA), pero la lógica se integra con la CRD de KEDA.</p>
 <p>Puedes revisar todos los posibles triggers que ofrece KEDA en la documentación oficial <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> <a href="https://keda.sh/docs/2.16/scalers/" target="_blank" rel="noopener noreferrer" class="">aquí</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="creación-del-scaledobject">Creación del ScaledObject<a href="#creación-del-scaledobject" class="hash-link" aria-label="Enlace directo al Creación del ScaledObject" title="Enlace directo al Creación del ScaledObject" translate="no">​</a></h3>
-<p>Para crear este objeto vamos a usar la función de extend-charts en Sleakops. Para llegar desde el listado de proyectos en Sleakops vamos a <strong>Settings &gt; Chart Configuration</strong>.</p>
-<p>Una vez estés en la pantalla de Chart Configuration puedes agregar tu <code>ScaledObjects</code>.</p>
+<p>Agrega el <code>ScaledObject</code> como un manifest de tu proyecto (necesitas el rol Admin):</p>
+<ol>
+<li class="">Desde el listado de proyectos en Sleakops, ve a <strong>Settings &gt; Chart Configuration</strong>.</li>
+<li class="">En la sección <strong>Manifests</strong>, haz clic en <strong>Add manifest</strong>.</li>
+<li class="">En <strong>Kind</strong>, selecciona <strong>Custom…</strong> y escribe <code>ScaledObject</code> en <strong>Custom kind</strong>.</li>
+<li class="">Escribe un <strong>Name</strong>, por ejemplo <code>http-echo-scaledobject</code>.</li>
+<li class="">En <strong>Template</strong>, pega el YAML de abajo, ajustado a tu Deployment.</li>
+<li class="">Haz clic en <strong>Create manifest</strong>. El cambio queda pendiente hasta que lo despliegues, ver <a class="" href="/preview-docs/es/docs/project/deployment/pending_changes">Cambios pendientes</a>.</li>
+</ol>
+<div class="theme-admonition theme-admonition-info admonition_xJq3 alert alert--info"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z"></path></svg></span>info</div><div class="admonitionContent_BuS1"><p><a class="" href="/preview-docs/es/docs/project/workload/manifests">Manifests</a> y Chart Configuration se habilitan por compañía. Si no los ves, contáctanos a través de <strong>Support</strong>. Los CRDs de KEDA deben estar instalados en el cluster; si no, el despliegue falla.</p></div></div>
 <p>Para poder completar los valores del ScaledObject vas a necesitar algunos valores como el namespace y el nombre del objeto deployment (generado por Sleakops) en el cluster.</p>
 <ul>
 <li class="">El namespace podrías usar la siguiente anotación, como en el siguiente ejemplo: <code>{{ .Values.global.namespace }}</code> para sacarlo de los values que ya genera Sleakops</li>

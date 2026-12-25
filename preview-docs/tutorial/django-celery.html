@@ -13,8 +13,8 @@
 
 <link rel="alternate" type="application/rss+xml" href="/preview-docs/changelog/rss.xml" title="SleakOps Documentation RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/preview-docs/changelog/atom.xml" title="SleakOps Documentation Atom Feed"><link rel="stylesheet" href="/preview-docs/assets/css/styles.d6e8485f.css">
-<script src="/preview-docs/assets/js/runtime~main.607377fc.js" defer="defer"></script>
-<script src="/preview-docs/assets/js/main.76752cbe.js" defer="defer"></script>
+<script src="/preview-docs/assets/js/runtime~main.dcf366c0.js" defer="defer"></script>
+<script src="/preview-docs/assets/js/main.d539ab22.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -46,11 +46,9 @@
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/click-create-web-service.png" alt="click-create-web-service-reference"></div></div>
 <p>In this page we are going to complete the first form with the following fields:</p>
 <table><thead><tr><th><strong>Setting</strong></th><th><strong>Description</strong></th></tr></thead><tbody><tr><td><strong>Project</strong></td><td>We select the project we created previously, in our case “example-django-celery”.</td></tr><tr><td>Name</td><td>We define a name for the web service.</td></tr><tr><td><strong>Command</strong></td><td>By default this will take the value that is in the dockerfile, in our case this is fine.</td></tr><tr><td>Port</td><td>The same as the command.</td></tr></tbody></table>
-<p>Then we continue by clicking on the “Next” button up to step 3:</p>
+<p>Then we continue down the same page to the health check settings:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-web-service.png" alt="create-web-service-reference"></div></div>
-<p>In step 3 we have to edit the path field and put the endpoint of healthcheck
-which in our case is “/healthcheck/”. Then click on the “Next” button until the
-web service is created:</p>
+<p>Edit the path field and put the endpoint of healthcheck, which in our case is “/healthcheck/”. Then click <strong>Create Webservice</strong> at the bottom of the form:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-web-service-2.png" alt="create-web-service-2-reference"></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="deploy-celery-worker">Deploy celery worker<a href="#deploy-celery-worker" class="hash-link" aria-label="Direct link to Deploy celery worker" title="Direct link to Deploy celery worker" translate="no">​</a></h3>
 <p>Well, with this we can see our web service deploying. Now we are going to deploy the celery. For this we have to go to the workers section inside the same workloads screen:</p>
@@ -59,21 +57,21 @@ web service is created:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/click-create-worker.png" alt="click-create-worker-reference"></div></div>
 <p>In the workers creation screen we will have to complete the following fields:</p>
 <table><thead><tr><th><strong>Setting</strong></th><th><strong>Description</strong></th></tr></thead><tbody><tr><td><strong>Project</strong></td><td>Select the previously created project. In our case “example-django-celery”.</td></tr><tr><td>Name</td><td>We define the name that we are going to give to the worker. In our case “celery”.</td></tr><tr><td><strong>Command</strong></td><td>Here we set the command to run celery, in our case it is: <code>celery -A core.celery_app worker -l INFO --concurrency 1 --max-tasks-per-child 1 --prefetch-multiplier 1 -n celery@%h --queues default,build,deployment,cluster,canvas,billing</code></td></tr></tbody></table>
-<p>With these fields filled in we will click on the “Next” button at the bottom right and then “Submit” as we do not need to edit anything else:</p>
+<p>With these fields filled in, click <strong>Create Worker</strong> at the bottom of the form, as we do not need to edit anything else:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-worker.png" alt="create-worker-reference"></div></div>
 <p>With this we will see our celery published. Now we have to configure the hooks. For this we go to the hooks section:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/click-hook.png" alt="click-hook-reference"></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="create-a-migration-hook">Create a migration hook<a href="#create-a-migration-hook" class="hash-link" aria-label="Direct link to Create a migration hook" title="Direct link to Create a migration hook" translate="no">​</a></h3>
 <p>In the hook creation screen we will have the following fields:</p>
 <table><thead><tr><th><strong>Setting</strong></th><th><strong>Description</strong></th></tr></thead><tbody><tr><td><strong>Project</strong></td><td>Select the previously created project. In our case “example-django-celery”.</td></tr><tr><td><strong>Name</strong></td><td>We define the name that we are going to give to the worker. In our case “migrations”.</td></tr><tr><td><strong>Command</strong></td><td>Here we set the command to run celery, in our case it is: <code>python manage.py migrate --no-input </code></td></tr></tbody></table>
-<p>With these fields filled in we will click on the “Next” button at the bottom right and then “Submit” as we do not need to edit anything else:</p>
+<p>With these fields filled in, click <strong>Create Hook</strong> at the bottom of the form, as we do not need to edit anything else:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-hook.png" alt="create-hook-reference"></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="create-a-collect-static-hook">Create a collect static hook<a href="#create-a-collect-static-hook" class="hash-link" aria-label="Direct link to Create a collect static hook" title="Direct link to Create a collect static hook" translate="no">​</a></h3>
 <p>Now we proceed to create another hook that we need for the statics:</p>
 <!-- --> <!-- -->
-<div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/click-create-collectstatic-hook.png" alt="click-create-collectstatic-hook-reference"></div></div>
-<p>In this form we are going to do the same as the previous one but modifying the command. We click next until we create the hook (without modifying anything else):</p>
-<div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-collectstatic-hook.png" alt="create-collectstatic-hook-reference"></div></div>
+<div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/click-create-collecstatic-hook.png" alt="click-create-collectstatic-hook-reference"></div></div>
+<p>In this form we are going to do the same as the previous one but modifying the command. Then click <strong>Create Hook</strong>, without modifying anything else:</p>
+<div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-collecstatic-hook.png" alt="create-collectstatic-hook-reference"></div></div>
 <p>The command we use is as follows:</p>
 <div class="language-plain codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-plain codeBlock_bY9V thin-scrollbar" style="color:#F8F8F2;background-color:#282A36"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#F8F8F2"><span class="token plain">python manage.py collectstatic --no-input</span><br></span></code></pre></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="create-a-postgresql-database">Create a Postgresql Database<a href="#create-a-postgresql-database" class="hash-link" aria-label="Direct link to Create a Postgresql Database" title="Direct link to Create a Postgresql Database" translate="no">​</a></h3>
