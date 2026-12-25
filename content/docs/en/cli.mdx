@@ -55,7 +55,7 @@ As previously mentioned the key might be an input here or a environment variable
 
 Also, you might mark if you want the process to **wait** the build to be finished or not.
 
-You can set a **timeout** (in minutes) for a build. This is the build's maximum lifetime on the backend: if the build runs longer, SleakOps stops it and marks it as failed, so a stuck build can't hang forever. It defaults to **180 minutes**, and every build is bounded even if you don't pass it. When you also use **wait**, `--timeout` caps how long the CLI watches the build too. The CLI's default can be set through the `BUILD_TIMEOUT_MINUTES` environment variable.
+You can set a **timeout** (in minutes) for a build. This is the build's maximum lifetime on the backend: if the build runs longer, SleakOps stops it and marks it as failed, so a stuck build can't hang forever. It defaults to **180 minutes**, and every build is bounded even if you don't pass it. The build step of a Dockerfile build also has its own limit, **60 minutes** by default, which `--timeout` doesn't raise. When you also use **wait**, `--timeout` caps how long the CLI watches the build too. The CLI's default can be set through the `BUILD_TIMEOUT_MINUTES` environment variable.
 
 | **Option**    | **Description**                                                              |
 | ------------- | --------------------------------------------------------------------------- |
@@ -218,7 +218,7 @@ No. SleakOps does not use webhooks to trigger CI/CD pipelines. Instead, the CI/C
 
 </summary>
 
-This message appears when you have multiple projects with the same name across different environments. To resolve this, specify the environment using the `-e` or `--environment` parameter in your build or deploy commands.
+This message appears when you have multiple projects with the same name across different environments. To resolve this, specify the environment using the `-e` parameter in your build or deploy commands (its long form is `--environment` in `build` and `--env` in `deploy`).
 If you need more information about options for this command see `sleakops sub-command --help`
 
 The environment name must match exactly with the environment configured in SleakOps. You can find the correct environment value in the pipeline examples located at Project → Settings → Git Pipelines.

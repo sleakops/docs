@@ -65,7 +65,7 @@ sleakops build -p myproject -b main --docker-args "ARG1=value1,ARG2=value2"
 Esto es particularmente útil para pipelines de CI/CD donde quieres pasar diferentes argumentos basados en el entorno o contexto de construcción.
 :::
 
-Puedes definir un **timeout** (en minutos) para un build. Este es el tiempo de vida máximo del build en el backend: si el build tarda más, SleakOps lo detiene y lo marca como fallido, de modo que un build colgado no se queda corriendo para siempre. El valor por defecto es **180 minutos**, y todo build queda acotado aunque no lo pases. Cuando además usas **wait**, `--timeout` también limita cuánto observa la CLI al build. El valor por defecto de la CLI se puede configurar mediante la variable de entorno `BUILD_TIMEOUT_MINUTES`.
+Puedes definir un **timeout** (en minutos) para un build. Este es el tiempo de vida máximo del build en el backend: si el build tarda más, SleakOps lo detiene y lo marca como fallido, de modo que un build colgado no se queda corriendo para siempre. El valor por defecto es **180 minutos**, y todo build queda acotado aunque no lo pases. El paso de construcción de un build con Dockerfile tiene además su propio límite, de **60 minutos** por defecto, que `--timeout` no aumenta. Cuando además usas **wait**, `--timeout` también limita cuánto observa la CLI al build. El valor por defecto de la CLI se puede configurar mediante la variable de entorno `BUILD_TIMEOUT_MINUTES`.
 
 | **Opción**    | **Descripción**                                                                       |
 | ------------- | ------------------------------------------------------------------------------------- |
@@ -234,7 +234,7 @@ No. SleakOps no utiliza webhooks para activar pipelines de CI/CD. En su lugar, e
 
 </summary>
 
-Este mensaje aparece cuando tenés varios proyectos con el mismo nombre en distintos entornos. Para resolverlo, especificá el entorno usando el parámetro `-e` o `--environment` en tus comandos de build o deploy. Si necesitás más información sobre las opciones de este comando, ejecutá `sleakops sub-command --help`.
+Este mensaje aparece cuando tenés varios proyectos con el mismo nombre en distintos entornos. Para resolverlo, especificá el entorno usando el parámetro `-e` en tus comandos de build o deploy (su forma larga es `--environment` en `build` y `--env` en `deploy`). Si necesitás más información sobre las opciones de este comando, ejecutá `sleakops sub-command --help`.
 
 El nombre del entorno debe coincidir exactamente con el entorno configurado en SleakOps. Podés encontrar el valor correcto del entorno en los ejemplos de pipelines ubicados en Proyecto → Configuración → Git Pipelines.
 </details>

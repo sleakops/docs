@@ -57,7 +57,7 @@ SleakOps precarga el mismo formulario que se usa para crear o editar un node poo
 
 Lo que pasa con el pool real depende del clúster:
 
-- **Clúster aprovisionado por SleakOps** — la EC2NodeClass del pool se clona con el nombre del pool y los nodos existentes rotan de forma gradual, respetando los PodDisruptionBudgets y los disruption budgets.
+- **Clúster aprovisionado por SleakOps** — si la EC2NodeClass del pool tiene el mismo nombre que el pool y ningún otro pool la usa, SleakOps la adopta tal cual, sin copiarla. En caso contrario, crea una copia con el nombre del pool y los nodos existentes rotan de forma gradual, respetando los PodDisruptionBudgets y los disruption budgets.
 - **[Clúster importado](/docs/install-on-your-infra/import-cluster)** — el pool conserva la EC2NodeClass que ya referencia. No se clona nada y ningún nodo rota.
 
 En ambos casos SleakOps pasa a ser la fuente de verdad del pool, y podés seguir el progreso en el listado de node pools. Un node pool importado todavía no se puede eliminar desde SleakOps (**"This NodePool was imported from the cluster. Deleting an imported NodePool is not supported yet."**).
