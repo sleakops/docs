@@ -64,7 +64,7 @@ Para importar un dump de base de datos en tu instancia de PostgreSQL RDS:
     - Ejecuta un contenedor Docker de PostgreSQL con el siguiente comando:
     ```
     sh
-    docker run -it --name postgresql-container -v ./initial_data/:/tmp/data/ -e POSTGRESQL_ROOT_PASSWORD=POSTGRESQL_PASSWORD -d postgres bash
+    docker run -it --name postgresql-container -v ./initial_data/:/tmp/data/ -e POSTGRES_PASSWORD=POSTGRESQL_PASSWORD -d postgres bash
     ```
     - Conéctate al terminal del contenedor:
     ```
@@ -160,7 +160,7 @@ Estos son los parámetros que SleakOps te permite personalizar durante la creaci
 | **Versión del Motor de Base de Datos** | Selecciona la versión específica del motor de base de datos PostgreSQL que deseas usar. Esto asegura la compatibilidad con los requisitos de tu aplicación. Ejemplo: `PostgreSQL 14.9`, `PostgreSQL 16.5`. |
 | **Clase de Instancia de Base de Datos** | Define la clase de instancia que especifica la configuración de hardware para tu base de datos PostgreSQL. Esto controla el rendimiento de CPU, memoria y red. Ejemplo: `db.m6g.large`, `db.t3.medium`. Consulta [detalles de AWS](https://aws.amazon.com/es/rds/instance-types/). |
 | **Almacenamiento de Base de Datos** | Especifica la cantidad de almacenamiento asignado para la base de datos. Ejemplo: 100 GB, 500 GB. |
-| **Nombre de Usuario** | Proporciona el nombre de usuario principal para la base de datos PostgreSQL. Este es el usuario principal con privilegios administrativos. Ejemplo: admin, root. |
+| **Nombre de Usuario** | Proporciona el nombre de usuario principal para la base de datos PostgreSQL. Este es el usuario principal con privilegios administrativos. Ejemplo: `postgres`. `admin` no está permitido. |
 | **Contraseña** | Contraseña para el usuario principal para acceder a la base de datos. |
 | **Zona de Disponibilidad Múltiple (Multi-AZ)** | Habilita o deshabilita la implementación Multi-AZ. Esto asegura alta disponibilidad y soporte de conmutación por error al replicar la base de datos en múltiples zonas de disponibilidad. Se recomienda para entornos de producción. |
 | **Respaldo Automático** | Configura respaldos automáticos para la base de datos PostgreSQL. Esto asegura la protección de datos al habilitar instantáneas diarias y respaldos de registros de transacciones. Configura el _Periodo de Retención de Respaldo_ y la _Ventana de Respaldo_. Se recomienda para entornos de producción. |
@@ -172,13 +172,13 @@ Las réplicas requieren Automated Backup. Puedes agregarlas o quitarlas al crear
 :::
 
 Después de estos datos básicos, necesitarás decidir si se creará una réplica. Para hacerlo:
-1. En el formulario, busca la sección **Definición de Réplicas de Lectura de RDS** y haz clic en + _Añadir Elemento_.
+1. Activa **Automated Backup**: la sección de réplicas solo aparece con esa opción activada, y la plantilla "No Production" la deja desactivada. Luego busca la sección **Definition of RDS Read Replicas** y haz clic en + _Añadir Elemento_.
 2. Completa los siguientes datos: 
 
 | **Configuración** | **Descripción** |
 | --- | --- |
 | **Nombre** | Un nombre para la réplica |
-| **Clase de Instancia de la réplica** | Define la clase de instancia que especifica la configuración de hardware para la réplica. Esto controla el rendimiento de CPU, memoria y red. Ejemplo: `db.m6g.large`, `db.t3.medium`. |
+| **Clase de Instancia de la réplica** | Define la clase de instancia que especifica la configuración de hardware para la réplica. Esto controla el rendimiento de CPU, memoria y red. Elige `db.t3.micro`, `db.t3.small` o `db.t3.medium`. |
 | **Accesibilidad Pública de la réplica** | Decide si la réplica debe tener una IP pública o ser accesible solo dentro de tu red privada. |
 
 ### 3. Personaliza el nombre de tus variables para tu base de datos PostgreSQL.

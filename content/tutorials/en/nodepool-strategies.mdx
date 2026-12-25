@@ -30,12 +30,14 @@ When you create a Cluster, SleakOps configures a set of default nodepools:
 
 | **nodepool** | **Purpose** |
 |---|---|
-| `sleakops-build-arm64` / `sleakops-build-amd64` | Dedicated to project builds. Cannot be edited or deleted. |
-| `sleakops-core` | Runs SleakOps internal components and cluster addons. |
-| `ondemand-arm` / `ondemand-amd` | Ready-to-use On-Demand pools for your workloads. |
-| `spot-arm` / `spot-amd` | Ready-to-use Spot pools for your workloads. |
+| `sleakops-build-arm64` / `sleakops-build-amd64` | Dedicated to project builds. Cannot be deleted; only their AMI can be edited (**Edit AMI**). |
+| `sleakops-core` | Runs SleakOps internal components and cluster addons. Cannot be deleted; you can edit its CPU and memory limits, node types and AMI. |
+| `ondemand-arm64` or `ondemand-amd64` | Ready-to-use On-Demand pool for your workloads. |
+| `spot-arm64` or `spot-amd64` | Ready-to-use Spot pool for your workloads. |
 
-Each Project Environment is assigned to one nodepool. The assignment can be changed at any time from the environment settings.
+The `ondemand` and `spot` pools are created only for the architecture you choose when creating the cluster.
+
+Each Project Environment is assigned to one nodepool. The assignment can be changed at any time from the **Nodepool** field in the project's General settings.
 
 ---
 
@@ -116,7 +118,7 @@ Create a dedicated On-Demand nodepool and assign these Project Environments to i
 | **Best for** | Greenfield services, pure Go/Python/Node workloads | Legacy apps, x86-only native binaries |
 
 :::info
-Changing a Project Environment from one architecture to another triggers an **automatic rebuild** in SleakOps. Once the build completes, the new version is deployed automatically.
+Changing a Project Environment from one architecture to another triggers an **automatic rebuild** in SleakOps. SleakOps also creates a deployment that waits for your approval: the project keeps running on the previous nodepool until you approve it.
 :::
 
 ---
@@ -168,6 +170,6 @@ The following fields are available when creating or editing a nodepool in SleakO
 
 ### What if I need a parameter SleakOps doesn't expose?
 
-Karpenter's `NodePool` spec supports additional fields — consolidation policies, expiration, custom taints, topology spread, and more. If your use case requires a configuration not available in the SleakOps console, contact support or open a ticket describing your requirement.
+Karpenter's `NodePool` spec supports additional fields — consolidation policies, expiration, custom taints, topology spread, and more. To set custom taints, labels or disruption settings, click **Show manifests** in the nodepool editor and add them in the **Custom YAML (delta)** tab. To reserve the nodes for the workloads pinned to the pool, turn on the **Dedicated taint** switch. Internal pools (`sleakops-core` and the build pools) don't accept custom YAML. If you still can't get the configuration you need, contact support.
 
 Full Karpenter NodePool spec reference: [Karpenter NodePool documentation <FiExternalLink/>](https://karpenter.sh/docs/concepts/nodepools/).

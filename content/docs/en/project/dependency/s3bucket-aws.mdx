@@ -29,11 +29,13 @@ You should use Amazon S3 when you need:
 To create a backup of your S3 bucket data, follow these steps:
   1. **Ensure Admin Access**: Verify that you have admin access to the AWS account where the S3 bucket is located.
   2. **Install AWS CLI**: Ensure AWS CLI is installed on your local machine. For installation instructions, refer to the [official AWS CLI documentation <FiExternalLink/>](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
-  3. **Configure AWS CLI**: Ensure that your Access and Secret keys are configured in the default profile. If they are under a different profile, use the `--profile PROFILE_NAME` option with the commands.
-  4. **Run Backup Commands**: ```sh
-  aws sts assume-role --role-arn arn:aws:iam::ACCOUNT_ID:role/SleakopsAdminRole
-
-  aws s3 sync s3://BUCKET_NAME /path/to/local/directory```
+  3. **Configure AWS CLI**: Ensure that your Access and Secret keys are configured in the default profile. If they are under a different profile, use that profile name instead of `default` in step 4.
+  4. **Run Backup Commands**:
+  ```sh
+  aws configure set profile.sleakops-admin.role_arn arn:aws:iam::ACCOUNT_ID:role/SleakopsAdminRole
+  aws configure set profile.sleakops-admin.source_profile default
+  aws s3 sync s3://BUCKET_NAME /path/to/local/directory --profile sleakops-admin
+  ```
   
   Replace ACCOUNT_ID, BUCKET_NAME, and /path/to/local/directory with your specific details.
 </details>
@@ -42,7 +44,7 @@ To create a backup of your S3 bucket data, follow these steps:
 <summary>
 ### Does SleakOps create Variable Groups for S3 dependencies?
 </summary>
-Yes, when you configure an S3 bucket in SleakOps, it will automatically create a Variable Group. This securely stores the access keys and other sensitive information needed to manage and interact with your S3 bucket.
+Yes, when you configure an S3 bucket in SleakOps, it will automatically create a Variable Group. It holds the bucket ARN, name and domain name (and the CloudFront domain when CloudFront is enabled). It does not contain access keys: your project's workloads get access to the bucket through IAM permissions.
 </details>
 
 <details>

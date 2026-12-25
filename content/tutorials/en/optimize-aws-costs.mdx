@@ -35,7 +35,9 @@ MixedInstancesPolicy:
 
 Paying S3 Standard rates for logs, reports, and backups that are rarely accessed is wasteful. **S3 Intelligent-Tiering** automatically moves objects to cheaper storage classes when they're not accessed frequently.
 
-**Enable from the SleakOps console:** navigate to the S3 Dependency settings for the bucket, open the storage configuration, and activate Intelligent-Tiering. You can also configure it directly in the AWS S3 console under **Bucket → Properties → Intelligent-Tiering**.
+Only objects stored in the Intelligent-Tiering storage class are moved, and uploads go to S3 Standard by default. Upload your objects with that class (for example, `aws s3 cp <file> s3://<bucket>/ --storage-class INTELLIGENT_TIERING`) or add an S3 lifecycle rule that transitions them.
+
+The **Enable Intelligent-Tiering** option of the S3 Dependency adds the archive tiers for those objects (**Archive Tier Days** and **Deep Archive Tier Days**). It doesn't change their storage class. Archived objects must be restored before your application can read them.
 
 Storage cost can drop **20–30%** for cold data buckets.
 
