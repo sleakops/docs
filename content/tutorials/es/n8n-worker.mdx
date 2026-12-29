@@ -20,24 +20,99 @@ import { FiExternalLink } from "react-icons/fi";
 
 Aprende cómo desplegar tu proyecto n8n con modo worker distribuido y escalable en Kubernetes usando Sleakops.
 
+## ¿Por qué hospedar n8n por tu cuenta?
+
+Hospedar n8n por tu cuenta tiene varias ventajas frente a las soluciones en la nube:
+
+### 🔒 **Seguridad y Privacidad**
+
+- **Control completo de los datos**: Tus workflows, credenciales y datos sensibles nunca salen de tu infraestructura.
+- **Políticas de seguridad propias**: Implementa los requisitos de seguridad de tu organización.
+- **Aislamiento de red**: Mantén n8n dentro de tu red privada y reduce los vectores de ataque externos.
+- **Cumplimiento**: Cumple requisitos regulatorios estrictos (GDPR, HIPAA, SOC2) con un despliegue en tu propia infraestructura.
+
+### 💰 **Optimización de Costos**
+
+- **Sin límites por ejecución**: Ejecuta workflows ilimitados, sin precios basados en el uso.
+- **Costos predecibles**: Costos de infraestructura fijos, sin importar el volumen de uso.
+- **Eficiencia de recursos**: Escala según tus necesidades reales, no según los planes de un proveedor.
+- **Ahorro a largo plazo**: Reduce los costos en escenarios de automatización de alto volumen.
+
+### ⚡ **Rendimiento y Escalabilidad**
+
+- **Asignación de recursos a medida**: Asigna CPU y memoria según los requisitos de tus workloads.
+- **Baja latencia**: Accede directamente a los sistemas internos, sin pasar por internet.
+- **Alta disponibilidad**: Diseña sistemas redundantes con varias réplicas y mecanismos de failover.
+- **Integraciones propias**: Conéctate a APIs internas y sistemas que no son accesibles desde la nube del proveedor.
+
+### 🎛️ **Control Total y Personalización**
+
+- **Control de versiones**: Elige cuándo actualizar y prueba las versiones nuevas en tu entorno.
+- **Nodos propios**: Instala y desarrolla nodos para tus casos de uso.
+- **Variables de entorno**: Accede a toda la configuración a nivel de sistema y a la gestión de secretos.
+- **Estrategias de backup**: Implementa tus propios procedimientos de backup y recuperación ante desastres.
+
+## Beneficios de Escalar en Kubernetes
+
+Desplegar n8n en un clúster de Kubernetes con Sleakops te da escalabilidad de nivel empresarial:
+
+### 🚀 **Escalado Horizontal**
+
+- **Pods de worker**: Con el autoescalado activado, la cantidad de workers se ajusta según el uso de CPU y memoria.
+- **Distribución de carga**: Reparte la ejecución de workflows entre varios workers.
+- **Autoescalado**: El HPA (Horizontal Pod Autoscaler) de Kubernetes ajusta automáticamente la cantidad de workers.
+- **Optimización de recursos**: Escala cada componente por separado (interfaz web y workers).
+
+### 🏗️ **Resiliencia de la Infraestructura**
+
+- **Alta disponibilidad**: Con varias réplicas, el servicio sigue disponible si falla un nodo.
+- **Actualizaciones continuas**: Despliega versiones nuevas sin interrumpir el servicio.
+- **Health checks**: Kubernetes reinicia automáticamente los pods que fallan y envía el tráfico a las instancias sanas.
+- **Despliegue multizona**: Distribuye la carga entre zonas de disponibilidad para la recuperación ante desastres.
+
+### 📊 **Monitoreo y Observabilidad**
+
+- **Métricas en tiempo real**: Monitorea la ejecución de workflows, la profundidad de la cola y el uso de recursos.
+- **Logs centralizados**: Reúne los logs de todos los componentes de n8n en un solo lugar.
+- **Análisis de rendimiento**: Sigue los tiempos de ejecución, las tasas de error y el throughput.
+- **Alertas**: Recibe avisos de problemas del sistema y cuellos de botella.
+
+### 🔧 **Integración DevOps**
+
+- **Workflows GitOps**: Versiona tu infraestructura de n8n como código.
+- **Pipelines CI/CD**: Automatiza las pruebas y el despliegue de tus configuraciones de n8n.
+- **Gestión de secretos**: Se integra con los secretos de Kubernetes y con gestores de secretos externos.
+
 ## Prerrequisitos
 
 - Cuenta en Sleakops
 - Un Clúster en esta cuenta. Si no lo tienes, [aquí está la documentación sobre cómo hacerlo](/docs/cluster).
 - Un Ambiente configurado. Si no lo tienes, [aquí está la documentación sobre cómo hacerlo](/docs/environment).
-- Proyecto n8n configurado con Docker.
+- Un proyecto n8n configurado con Docker. Si no lo tienes, puedes hacer un fork o una copia de [n8n-code](https://github.com/sleakops/n8n_sleakops). Incluye un Docker Compose para que también puedas desplegarlo en local.
 
 ## Empecemos
 
 Para este ejemplo, vamos a desplegar un proyecto n8n en modo distribuido con procesos worker. Esta configuración incluye el servicio principal de n8n (interfaz web) y procesos worker para ejecutar workflows. También vamos a configurar una base de datos PostgreSQL y Redis para la gestión de colas, que son necesarios para este proyecto.
 
-### Crear un proyecto
+## Crear un proyecto
 
 Los proyectos son nuestros repositorios de código. Todo lo que Sleakops necesita para ejecutar comandos es un Dockerfile.
 
-Para más información, consulta nuestra documentación de proyectos.
+Para más información, consulta nuestra [documentación de proyectos](/docs/project).
 
 Para comenzar, vamos a crear un nuevo proyecto:
+
+1. Haz clic en el botón "Projects" del panel izquierdo.
+2. Luego haz clic en "Create" en la esquina superior derecha.
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/start-project.png"
+    alt="Botón Projects del panel izquierdo"
+  />
+</Zoom>
+
+En el panel Projects puedes ver y gestionar todos tus proyectos.
 
 En la pantalla de creación de proyecto tenemos los siguientes campos:
 
@@ -50,9 +125,33 @@ En la pantalla de creación de proyecto tenemos los siguientes campos:
 | Branch          | Debe coincidir con la rama en nuestro proyecto. En nuestro caso es "main". |
 | Dockerfile path | Esta es la ruta relativa al Dockerfile en tu proyecto.                     |
 
-Una vez configurado todo eso, creamos el proyecto con el botón "Submit" en la parte inferior derecha.
+Una vez configurado todo eso, creamos el proyecto con el botón "Submit" en la parte inferior derecha:
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/project-form.png"
+    alt="Formulario de creación del proyecto"
+  />
+</Zoom>
+
+Con eso, el proyecto comienza a crearse. Mientras tanto, vamos a los workloads con el botón "Workloads" del panel izquierdo:
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/webservice-start.png"
+    alt="Botón Workloads del panel izquierdo"
+  />
+</Zoom>
+
+## Crear los Workloads
+
+Los workloads son los procesos que corre tu proyecto. Como vamos a usar n8n en modo queue, creamos un servicio web para la interfaz y un worker.
+
+Para más información, consulta nuestra [documentación de workloads](/docs/project/workload).
 
 ### Crear un Servicio Web
+
+Aquí vamos a crear el servicio web principal de n8n, que atiende la interfaz de usuario y la API.
 
 En esta página vamos a completar el primer formulario con los siguientes campos:
 
@@ -63,7 +162,34 @@ En esta página vamos a completar el primer formulario con los siguientes campos
 | Command       | Comando por defecto del Dockerfile (usualmente n8n start).                       |
 | Port          | Puerto 5678 (puerto por defecto de n8n).                                         |
 
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/webservice-form-1.png"
+    alt="Formulario del servicio web"
+  />
+</Zoom>
+
 En la sección de conexión, configuraremos el servicio web como **privado**.
+
+**¿Qué significa esto?**
+
+- El servicio de n8n estará dentro de la VPC.
+- Solo será accesible desde servicios en la misma red.
+- Para acceder desde afuera se necesita la VPN.
+
+**Alternativa para webhooks públicos:**
+
+Si necesitas recibir webhooks públicos (Jira, Slack, Google Drive, etc.), puedes:
+
+- Dejar este servicio como público, o
+- Crear un servicio web público adicional con el comando `webhook`.
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/webservice-form-2.png"
+    alt="Configuración de conexión del servicio web"
+  />
+</Zoom>
 
 Después, en la sección de configuración del servicio, activamos **Activate Healthcheck Configuration**, ponemos en **Path** el path del health check que trae n8n, `/healthz`, y hacemos clic en **Create Webservice** al final del formulario.
 
@@ -76,7 +202,18 @@ Después, en la sección de configuración del servicio, activamos **Activate He
 
 Con este health check, Kubernetes sabe cuándo el servicio está listo para recibir tráfico HTTP. Así se evitan caídas entre deployments o rotaciones de nodos.
 
+Por ahora no modificamos la última sección del formulario, donde se definen la memoria, la CPU y las condiciones de escalado: la dejamos como la ofrece la plataforma.
+
 ### Crear un Worker
+
+Ya podemos ver nuestro servicio web desplegándose. Ahora vamos a desplegar el worker de n8n para la ejecución distribuida. Para esto, vamos a la sección Workers dentro de la misma pantalla de Workloads y hacemos clic en el botón "Create".
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/worker-start.png"
+    alt="Sección Workers de la pantalla de Workloads"
+  />
+</Zoom>
 
 En la pantalla de creación de workers tendremos que completar los siguientes campos:
 
@@ -88,7 +225,29 @@ En la pantalla de creación de workers tendremos que completar los siguientes ca
 
 Con estos campos completados, hacemos clic en **Create Worker** al final del formulario, ya que no necesitamos editar nada más.
 
-## Configurar Dependencias
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/worker-form-1.png"
+    alt="Formulario de creación del worker"
+  />
+</Zoom>
+
+Con esto veremos nuestro worker de n8n desplegado.
+
+## Crear las dependencias (Redis y PostgreSQL)
+
+Las dependencias son recursos que tu aplicación necesita para funcionar. En modo queue, n8n necesita una base de datos y un Redis. Sleakops usa los servicios de AWS para ofrecerte alternativas. Puedes ver más información en la [documentación de dependencias](/docs/project/dependency).
+
+Vamos a la sección de dependencias:
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/dependency-start.png"
+    alt="Sección de dependencias"
+  />
+</Zoom>
+
+### Crear la dependencia de Redis
 
 Primero, necesitamos crear una dependencia de Redis para la cola de tareas. En la pantalla de creación de dependencias, selecciona Redis y verás los siguientes campos:
 
@@ -98,6 +257,13 @@ Primero, necesitamos crear una dependencia de Redis para la cola de tareas. En l
 | Project         | Seleccionar el proyecto creado previamente. En nuestro caso "n8n-server". |
 | Name            | Definir el nombre para Redis. En nuestro caso "n8n-redis".                |
 
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/dependency-redis-form-2.png"
+    alt="Formulario de la dependencia de Redis"
+  />
+</Zoom>
+
 Con estos campos completados, haremos clic en el botón "Next" en la parte inferior derecha. En el último paso, antes de hacer clic en "Submit", cambiaremos los nombres de las variables de entorno para que coincidan con lo que n8n espera.
 
 Necesitamos configurar las variables de conexión de Redis para que coincidan con lo que n8n espera:
@@ -106,6 +272,30 @@ Necesitamos configurar las variables de conexión de Redis para que coincidan co
 | --------------------- | ------------------------------ |
 | QUEUE_BULL_REDIS_HOST | (Host de la dependencia Redis) |
 | QUEUE_BULL_REDIS_PORT | 6379                           |
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/dependency-redis-form-3.png"
+    alt="Variables de entorno de la dependencia de Redis"
+  />
+</Zoom>
+
+Con esto le decimos a Sleakops con qué nombres publicar las variables que genera la dependencia de Redis. Asegúrate de que coincidan con los que espera tu configuración de n8n.
+
+### Crear la base de datos PostgreSQL
+
+Ahora creamos la base de datos PostgreSQL donde n8n guarda sus datos:
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/dependency-postgresql-form-1.png"
+    alt="Formulario de la dependencia de PostgreSQL"
+  />
+</Zoom>
+
+Puedes elegir entre "production" y "non-production". Esa elección define los valores por defecto del paso siguiente. Por ejemplo, un entorno de producción activa los backups automáticos y la protección contra borrado. Multi-AZ queda apagado salvo que actives **Database Multi A Z**.
+
+En esta guía, a modo de ejemplo, lo dejamos en "non-production".
 
 Al igual que con Redis, necesitamos configurar los nombres de las variables de entorno según lo que n8n espera. Ve al último paso y antes de hacer clic en submit, cambia los nombres a los siguientes:
 
@@ -118,6 +308,13 @@ Al igual que con Redis, necesitamos configurar los nombres de las variables de e
 | \*\_POSTGRESQL_PORT     | DB_POSTGRESDB_PORT     |
 
 Debería verse similar a la imagen de abajo. Luego haz clic en el botón "Submit" y se creará tu base de datos.
+
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/dependency-postgresql-form-3.png"
+    alt="Variables de entorno de la dependencia de PostgreSQL"
+  />
+</Zoom>
 
 ## Configurar Variables de Entorno
 
@@ -162,12 +359,20 @@ Para ver todas las variables de entorno disponibles para configurar n8n, consult
 
 ## Despliegues
 
-Como último paso vamos a ver nuestro proyecto desplegado. Para esto vamos a la sección "Deployments" del panel izquierdo.
+Como último paso vamos a ver nuestro proyecto desplegado. Para esto vamos a la sección "Deployments" del panel izquierdo:
 
-Aquí vamos a ver todos los despliegues que hacemos. En nuestro caso es el primero y podemos ver que se ha creado correctamente. En caso de que veas algún error si haces clic en "error" puedes ver una descripción del mismo.
-Si no vemos ningún error entonces significa que el proyecto ya está desplegado.
+<Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
+  <img
+    src="/img/quickstart/n8n/deployments-list.png"
+    alt="Lista de deployments"
+  />
+</Zoom>
 
-Esto concluye nuestro proceso de despliegue de proyecto n8n con modo worker.
+Aquí vamos a ver todos los despliegues que hacemos. En nuestro caso es el primero y podemos ver que se ha creado correctamente. Si ves algún error, haz clic en "error" para ver su descripción.
+
+Si no hay errores, el proyecto ya está desplegado y podemos empezar a usarlo desde la URL del servicio web.
+
+Con esto termina el despliegue de n8n en modo worker. A continuación hay un paso opcional: configurar CI/CD con GitHub.
 
 ## Configuración CI/CD (Opcional pero Recomendado)
 
@@ -206,7 +411,7 @@ Con CI/CD configurado:
   />
 </Zoom>
 
-Esto requiere una variable de entorno llamada SLEAKOPS_KEY. Si no la tienes, ve al enlace proporcionado en **Settings -> CLI**, obténla y guárdala como una variable de entorno.
+Esto requiere una variable de entorno llamada SLEAKOPS_KEY. Si no la tienes, ve al enlace proporcionado en **Settings -> CLI**, obtenla y guárdala como una variable de entorno.
 
 Con esto configurado y desplegado, cada vez que hagas push a tu rama "main", se lanzará automáticamente una nueva versión de tu aplicación.
 
@@ -238,7 +443,7 @@ Ahora tenemos nuestro propio n8n instalado y ejecutándose en el clúster. Tenem
 
 #### Para actualizar la versión
 
-Este proceso es muy simple. Modificaremos el Dockerfile y cambiaremos el tag de la imagen. Puedes ver las imágenes disponibles en el repositorio oficial de n8n en Docker Hub.
+Este proceso es muy simple. Modificaremos el Dockerfile y cambiaremos el tag de la imagen. Puedes ver las imágenes disponibles en el [repositorio oficial de n8n en Docker Hub](https://hub.docker.com/r/n8nio/n8n/tags).
 
 Nota: Lee el changelog por si hay cambios disruptivos o algo que pueda romperse entre versiones. Haz backups de la base de datos antes, por si acaso.
 
@@ -254,7 +459,7 @@ Una vez que tu despliegue de n8n esté funcionando, considera estas estrategias 
 
 ### 🎯 **Optimización de Workers**
 
-- **Monitoreo de Cola**: Monitoriza la profundidad de la cola de Redis para determinar cuándo escalar workers.
+- **Monitoreo de Cola**: Monitorea la profundidad de la cola de Redis para determinar cuándo escalar workers.
 - **Asignación de Recursos**: Asigna suficiente CPU y memoria basado en la complejidad del workflow.
 - **Ajuste de Concurrencia**: Ajusta la concurrencia de workers basado en tipos de workflow (intensivo en CPU vs. I/O).
 - **Workers Dedicados**: Crea pools de workers especializados para diferentes categorías de workflow.
@@ -279,7 +484,6 @@ Simple, ve a los detalles de tu worker o servicio web que creamos anteriormente 
 ### 🔧 **Optimización de Base de Datos**
 
 - **Connection Pooling**: Configura pools de conexiones PostgreSQL para alta concurrencia.
-
 - **Read Replicas**: Usa read replicas para consultas de reporting y analytics. (Esto se puede hacer desde Sleakops en la configuración de [Postgres](/docs/project/dependency/postgresql-aws).)
 - **Indexing**: Optimiza índices de base de datos para consultas de ejecución de workflow.
 - **Backup Strategies**: Implementa backups automatizados con recuperación en un punto específico del tiempo. (Esto se puede hacer desde Sleakops en la configuración de [Postgres](/docs/project/dependency/postgresql-aws).)
