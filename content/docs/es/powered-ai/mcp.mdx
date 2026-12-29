@@ -76,11 +76,11 @@ Cada área de la plataforma está cubierta por tools que el agente descubre y ej
 | Node pools                     | "Agregá un node pool arm64 al cluster de producción con 2 a 8 vCPU"                       |
 | Dependencias administradas     | "Agregale una base PostgreSQL al proyecto my-app"                                         |
 | Variables                      | "Creá un var group con estas variables de entorno para my-app"                            |
-| Sitios estáticos (feature `static`) | "Servime www.example.com como sitio estático desde el proyecto landing"              |
+| Sitios estáticos                    | "Servime www.example.com como sitio estático desde el proyecto landing"              |
 | Manifests de Kubernetes        | "Agregá un manifest ConfigMap al servicio web y mostrame el preview"                      |
 | Billing                        | "Mostrame el costo por recurso entre el 1 y el 30 de junio"                               |
 
-Los manifests de Kubernetes requieren la feature de manifests de servicio habilitada en tu company, y los sitios estáticos requieren la feature `static` en tu suscripción.
+Los manifests de Kubernetes y los sitios estáticos se habilitan por empresa.
 
 ### Importar recursos existentes
 
@@ -92,7 +92,7 @@ El onboarding de una cuenta AWS nueva (provider, account, configuración de red)
 
 ### Deployar un sitio estático de punta a punta
 
-Con la feature `static` en tu suscripción, el agente puede llevar un repositorio de frontend a un sitio publicado en una sola conversación. El environment de destino ya debe existir y tener un dominio configurado (ver [Sitio Estático](/docs/project/workload/static)) — los environments se crean en la console.
+Si los sitios estáticos están habilitados para tu empresa, el agente puede llevar un repositorio de frontend a un sitio publicado en una sola conversación. El environment de destino ya debe existir y tener un dominio configurado (ver [Sitio Estático](/docs/project/workload/static)) — los environments se crean en la console.
 
 1. **Creá el proyecto** — "Creá un proyecto static para el repo X en el environment dev, compilando con Node 20, `npm run build`, salida en `dist`". El agente llama a `create_project` con `method="static"` y los tres campos de build (`node_version`, `build_command`, `output_path`).
 2. **Asociá el dominio del sitio** — "Servilo en landing.dev.example.com". El agente llama a `create_static`; la URL debe ser un subdominio directo del dominio del environment. Hacelo **antes** del primer deployment: los workloads deployables de un proyecto static son sus Statics, así que un deployment sin uno se rechaza.

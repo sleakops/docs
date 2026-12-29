@@ -20,7 +20,7 @@ Una dependencia en el contexto de SleakOps se refiere a cualquier infraestructur
 </summary>
 Aquí está la lista actualizada de dependencias incluidas en SleakOps:
   1. **Bases de Datos**
-    - **Amazon RDS**: Bases de datos relacionales gestionadas como MySQL, PostgreSQL, y otras.
+    - **Amazon RDS**: Bases de datos relacionales gestionadas: MySQL, PostgreSQL, MariaDB y Oracle.
     - **Amazon Aurora**: Bases de datos gestionadas compatibles con MySQL y PostgreSQL.
     - **Amazon DocumentDB**: Base de datos de documentos gestionada compatible con MongoDB.
   2. **Servicios de Caché**
@@ -43,7 +43,7 @@ Estas dependencias se integran perfectamente con SleakOps, proporcionando un con
 <summary>
 ### ¿Puedo modificar la configuración de una dependencia después de la configuración inicial?
 </summary>
-Sí, puedes actualizar la configuración de las dependencias en cualquier momento. Asegúrate de guardar los cambios en la interfaz de SleakOps para aplicarlos.
+Sí, en las dependencias creadas con SleakOps. Asegúrate de guardar los cambios en la interfaz de SleakOps para aplicarlos. No puedes editar una dependencia mientras ella, o su Var Group, tiene una operación en curso, y las [dependencias importadas](/docs/project/dependency/import-dependency) no se pueden editar.
 </details>
 
 <details>
@@ -57,7 +57,7 @@ Por el momento, esto no es posible; necesitas una dependencia para cada proyecto
 <summary>
 ### ¿Cómo elimino una dependencia?
 </summary>
-Accede a la sección *Dependency Listing* y haz clic en la opción de eliminar.
+Accede a la sección *Dependency Listing* y haz clic en la opción de eliminar. Si la dependencia tiene **Deletion Protection** activado, desactívalo primero.
 </details>
 
 <details>
@@ -92,7 +92,7 @@ En SleakOps, todas las dependencias comienzan con los mismos pasos. Completa los
 
 | **Configuración** | **Descripción** |
 | --- | --- |
-| **Nombre** | Identifica tu proyecto. |
+| **Nombre** | Identifica tu dependencia. |
 | **Proyecto** | Selecciona entre los proyectos existentes. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -107,11 +107,16 @@ Para continuar, elige entre las siguientes guías:
 
 [S3 Bucket](/docs/project/dependency/s3bucket-aws).  
 [MySQL](/docs/project/dependency/mysql-aws).  
+[MariaDB](/docs/project/dependency/mariadb-aws).  
+[Oracle](/docs/project/dependency/oracle-aws).  
+[Aurora MySQL](/docs/project/dependency/aurora-mysql-aws).  
+[Aurora PostgreSQL](/docs/project/dependency/aurora-postgresql-aws).  
 [PostgreSQL](/docs/project/dependency/postgresql-aws).  
 [Redis](/docs/project/dependency/redis-aws).  
 [Memcached](/docs/project/dependency/memcached-aws).  
 [OpenSearch](/docs/project/dependency/opensearch-aws).  
-[SQS](/docs/project/dependency/sqs-aws).
+[SQS](/docs/project/dependency/sqs-aws).  
+[MSK](/docs/project/dependency/msk-aws).
 
 ## Acceso a Dependencias
 
@@ -119,7 +124,7 @@ El acceso a dependencias se refiere a los mecanismos de seguridad y conectividad
 
 ### Gestión de Acceso
 
-#### Configuración Automática de Service Account
+#### Configuración Automática de Service Account {#service-account-role}
 Cuando creas una dependencia, SleakOps automáticamente:
 - **Crea roles IAM** con permisos apropiados para el tipo específico de dependencia
 - **Configura service accounts** en tu namespace de Kubernetes

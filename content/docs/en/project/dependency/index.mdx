@@ -20,7 +20,7 @@ A Dependency in the context of SleakOps refers to any external infrastructure or
 </summary>
 Here’s the updated list of dependencies included in SleakOps:
   1. **Databases**
-    - **Amazon RDS**: Managed relational databases such as MySQL, PostgreSQL, and others.
+    - **Amazon RDS**: Managed relational databases: MySQL, PostgreSQL, MariaDB and Oracle.
     - **Amazon Aurora**: Managed databases compatible with MySQL and PostgreSQL.
     - **Amazon DocumentDB**: Managed document database compatible with MongoDB.
   2. **Caching Services**
@@ -44,8 +44,10 @@ These dependencies integrate seamlessly with SleakOps, providing a comprehensive
   <summary>
     ### Can I modify dependency configurations after initial setup?
   </summary>
-  Yes, you can update dependency configurations at any time. Make sure to save
-  any changes in the SleakOps interface to apply the updates.
+  Yes, for dependencies created with SleakOps. Make sure to save any changes in
+  the SleakOps interface to apply the updates. You can't edit a dependency while
+  it, or its Var Group, has an operation in progress, and [imported
+  dependencies](/docs/project/dependency/import-dependency) can't be edited.
 </details>
 
 <details>
@@ -59,7 +61,8 @@ These dependencies integrate seamlessly with SleakOps, providing a comprehensive
   <summary>
     ### How do I delete a Dependency?
   </summary>
-  By accessing the *Dependency Listing* and clicking the delete option.
+  By accessing the *Dependency Listing* and clicking the delete option. If the
+  dependency has **Deletion Protection** enabled, disable it first.
 </details>
 
 <details>
@@ -94,13 +97,13 @@ Into the _Left Pane_, access _Dependencies_ option and then, at the top right co
   />
 </Zoom>
 
-### 3. Select the kind of dependency you want to create
+### 3. Complete the initial attributes
 
 In Sleakops all dependecies start with the same step. So, complete these attributes and click _Next_ to continue.
 
 | **Setting** | **Description**                       |
 | ----------- | ------------------------------------- |
-| **Name**    | Identify your Project.                |
+| **Name**    | Identify your Dependency.             |
 | **Project** | Select between the existent projects. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -113,11 +116,16 @@ To move forward choose between the following guides.
 
 [S3 Bucket](/docs/project/dependency/s3bucket-aws).
 [MySQL](/docs/project/dependency/mysql-aws).
+[MariaDB](/docs/project/dependency/mariadb-aws).
+[Oracle](/docs/project/dependency/oracle-aws).
+[Aurora MySQL](/docs/project/dependency/aurora-mysql-aws).
+[Aurora PostgreSQL](/docs/project/dependency/aurora-postgresql-aws).
 [PostgreSQL](/docs/project/dependency/postgresql-aws).
 [Redis](/docs/project/dependency/redis-aws).
 [Memcached](/docs/project/dependency/memcached-aws).
 [OpenSearch](/docs/project/dependency/opensearch-aws).
 [SQS](/docs/project/dependency/sqs-aws).
+[MSK](/docs/project/dependency/msk-aws).
 
 ## Dependency Access
 
@@ -125,7 +133,7 @@ Dependency access refers to the security and connectivity mechanisms that let yo
 
 ### Access Management
 
-#### Automatic Service Account Configuration
+#### Automatic Service Account Configuration {#service-account-role}
 When you create a dependency, SleakOps automatically:
 - **Creates IAM roles** with appropriate permissions for the specific dependency type
 - **Configures service accounts** in your Kubernetes namespace

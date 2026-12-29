@@ -14,7 +14,7 @@ import TabItem from '@theme/TabItem';
 ## Streamline CI/CD with SleakOps CLI
 
 SleakOps CLI is a Python package designed to simplify your CI/CD workflows.
-With just two straightforward subcommands, you can effortlessly create builds and deploy your applications, ensuring a smooth and efficient development process.
+With its two main subcommands, `build` and `deploy`, you can effortlessly create builds and deploy your applications, ensuring a smooth and efficient development process.
 To get started, simply install SleakOps using pip:
 
 ```plain
@@ -52,6 +52,16 @@ There are two required arguments **project** and **branch**, which are used to k
 Besides, you might add a **commit** to build a previous commit, a **tag** for the image, and the _provider_ if you need to specify it. Without `--tag`, each build gets its own unique tag (`<commit>-<id>`). A custom tag must be unique within the project's environment: reusing a tag from another build of the same project and environment returns an error (a failed build's tag can be reused), so a pipeline that passes the same `--tag` on every run (for example, `--tag staging`) must drop it or pass a value that changes per run.
 
 You can also choose whether the command **waits** for the build to finish.
+
+:::tip DockerArgs from the CLI
+You can also set DockerArgs when you build with the SleakOps CLI. Use the `--docker-args` option to pass build arguments from the command line:
+
+```bash
+sleakops build -p myproject -b main --docker-args "ARG1=value1,ARG2=value2"
+```
+
+This is especially useful in CI/CD pipelines that pass different arguments depending on the environment or build context.
+:::
 
 You can set a **timeout** (in minutes) for a build. This is the build's maximum lifetime on the backend: if the build runs longer, SleakOps stops it and marks it as failed, so a stuck build can't hang forever. It defaults to **180 minutes**, and every build is bounded even if you don't pass it. The build step of a Dockerfile build also has its own limit, **60 minutes** by default, which `--timeout` doesn't raise. When you also use **wait**, `--timeout` caps how long the CLI watches the build too. The CLI's default can be set through the `BUILD_TIMEOUT_MINUTES` environment variable.
 
