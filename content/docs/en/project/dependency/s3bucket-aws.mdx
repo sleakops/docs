@@ -89,6 +89,21 @@ custom_headers:
 ```  
 </details>
 
+<details>
+<summary>
+### How do I copy the data of an existing bucket into my new one?
+</summary>
+Create the S3 dependency, open its detail and choose one of these actions. They are enabled per company:
+
+- **Import Bucket**: copies the files of another bucket. Good for most cases.
+- **AWS DataSync**: uses the AWS DataSync service. Better for large volumes of data.
+
+Then:
+1. Enter the name of the source bucket (and its region for AWS DataSync) and click **Next**.
+2. Follow the prerequisites on screen. SleakOps gives you the permissions the source account needs, with a link to create them with CloudFormation. If the source bucket uses KMS encryption, it needs extra permissions.
+3. Tick **I have completed all the prerequisites** and click **Run job**. Follow its progress in *Jobs*.
+</details>
+
 ## Set up your S3 Bucket
 ### 1. Add S3 Bucket as a Dependency
 To integrate S3 Bucket with SleakOps:
@@ -107,6 +122,9 @@ When adding an S3 bucket as a dependency in SleakOps, you will be required to co
 | **Price Class** | Defines the set of global CloudFront edge locations used to serve content. Options: `Use all edge locations (best performance)`, `Use North America`, `Europe`, `Asia`, `Middle East`, and `Africa`, `Use only North America and Europe`.  Check [AWS Price Class <FiExternalLink/>](https://aws.amazon.com/cloudfront/pricing/). |
 | **Custom Headers** | Headers that CloudFront adds to the responses it sends to visitors. Anyone can read them. - Key: The header key, such as `X-Custom-Header`. - Value: The value you wish to assign to the header, like `MyCustomValue`. |
 | **Override** | Specify whether the header replaces one with the same name in the response from the S3 bucket. |
+| **Enable Versioning** | Keeps the previous versions of each object, so you can recover one that was overwritten or deleted. It can't be changed after creation. |
+| **Enable Intelligent-Tiering** | Moves objects you rarely use to cheaper storage. **Archive Tier Days** (90 or more) and **Deep Archive Tier Days** (180 or more) set when. Objects in those archive tiers must be restored before you can read them. |
+| **Enable KMS Encryption** | Encrypts the objects with a key managed by AWS KMS. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img
