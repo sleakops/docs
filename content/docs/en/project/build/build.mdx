@@ -12,7 +12,7 @@ We have repeteadly talked about Build in both [Project documentation ](/docs/pro
 To create a Build you only need four parameters, only the Project field is required as the other three are, if not set, wait until this access is automatically enabled are chosen by default:
 
 - Project: Refers to what we call ProjectEnv, here you choose which ProjectEnv you want to build.
-- Branch: Lets you choose any branch of the repository that you've chosen as Project. Defaults to Environment name.
+- Branch: Lets you choose any branch of the repository that you've chosen as Project. Defaults to the branch configured in the Project.
 - Commit hash: You can also choose the commit has to build a specific commit and not the last one as we do by default. Defaults to last commit.
 - Tag: Optional custom tag for the image. When you leave it empty, SleakOps generates a unique tag for every build, made of the commit plus a short build identifier (`<commit>-<id>`).
 
@@ -41,7 +41,7 @@ SleakOps has its own CLI Tool that you can use to automate Builds and Deployment
 
 ## Build timeout
 
-Every build runs with a maximum lifetime. If a build gets stuck — waiting on a lock, pulling an image that never becomes available, or looping inside a build step — SleakOps stops it automatically and marks it as failed instead of letting it run forever. When you don't set a limit, a platform default of 180 minutes applies, so every build is always bounded.
+Every build runs with a maximum lifetime. If a build gets stuck — waiting on a lock, pulling an image that never becomes available, or looping inside a build step — SleakOps stops it automatically and marks it as failed instead of letting it run forever. When you don't set a limit, a platform default of 180 minutes applies, so every build is always bounded. The build step of a Dockerfile build also has its own limit, 60 minutes by default, which `--timeout` doesn't raise.
 
 Set the limit per build from the [SleakOps CLI](/docs/cli) with the `--timeout` flag, in minutes:
 

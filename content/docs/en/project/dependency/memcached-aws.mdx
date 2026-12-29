@@ -14,7 +14,7 @@ SleakOps integrates Amazon ElastiCache with Memcached, a fully managed, in-memor
 - **In-memory Caching**: All data is stored in memory for ultra-fast access.
 - **No Data Persistence**: Data is volatile and will be lost if the node fails or is restarted. 
 - **Horizontal Scalability**: Easily scale by adding more nodes to your Memcached cluster.
-- **Cost-Effective against Redis**: More affordable than Redis due to the lack of features like persistence and replication.
+- **Cost-Effective against Redis**: More affordable than Redis due to the lack of features like replication.
 - **Performance**: Excellent for high-speed, distributed caching in read-heavy applications.
 
 :::info
@@ -38,14 +38,14 @@ Memcached is ideal for:
 - **Simple Caching Needs**: If you need a basic, high-speed cache for frequently accessed data.
 - **Non-Persistent Data**: When you don’t need data to be persisted and can tolerate data loss upon node failure or restart.
 - **Horizontal Scalability**: For applications that benefit from adding multiple caching nodes to distribute load efficiently.
-- **Cost-Sensitive Applications**: Memcached is more cost-effective than Redis because it lacks advanced features like persistence and replication.
+- **Cost-Sensitive Applications**: Memcached is more cost-effective than Redis because it lacks advanced features like replication.
 </details>
 
 <details>
 <summary>
 ### Why should I choose Memcached over Redis?
 </summary>
-Memcached is a simpler and more cost-effective caching solution if you don't need data persistence, replication, or advanced data types. It's suitable for applications that prioritize fast, distributed caching.
+Memcached is a simpler and more cost-effective caching solution if you don't need replication or advanced data types. It's suitable for applications that prioritize fast, distributed caching.
 </details>
 
 <details>
@@ -66,14 +66,14 @@ No, Memcached does not support data persistence. All cached data is stored in me
 <summary>
 ### What happens to the cached data if a node fails?
 </summary>
-Cached data in Memcached is volatile, meaning it will be lost if a node fails or is restarted. For critical applications, Redis (which supports data persistence) might be a better choice.
+Cached data in Memcached is volatile, meaning it will be lost if a node fails or is restarted. For critical applications, Redis with Cluster Mode and replicas (which fails over to a replica) might be a better choice. Neither cache is backed up, so keep the original data in a database.
 </details>
 
 ## Set up your AWS Memcached
 ### 1. Add AWS Memcached as a Dependency
 To integrate Memcached with SleakOps:
 1. In the SleakOps console, go to the "Dependencies" section
-2. Choose "AWS Redis" from the list of available dependency types. 
+2. Choose "memcached" from the list of available dependency types. 
 For more detail see [Dependencies: Integrating Databases, Caching, and Messaging Services](/docs/project/dependency).
 
 ### 2. Set up your Memcached database.
@@ -89,9 +89,9 @@ When adding  Memcached  as a dependency in SleakOps, you need to configure sever
 
 | **Attribute** | **Description** |
 | --- | --- | 
-| **Node Type** | Instance class that determines the performance and memory capacity of the Redis instance. Examples: `cache.t3.micro`, `cache.m5.large`, `cache.r6g.large`  |
+| **Node Type** | Instance class that determines the performance and memory capacity of the Memcached instance. Examples: `cache.t3.micro`, `cache.m5.large`, `cache.r5.large`  |
 | **Nodes Quantity** | Defines the number of Memcached nodes for horizontal scaling. Adding more nodes increases scalability. Example: 1 or more  |
-| **Port** | The communication port used by Redis to interact with your application. Default: `11121` (can be customized) |
+| **Port** | The communication port used by Memcached to interact with your application. Default: `11211` (can be customized; it can't be changed after creation) |
 
 ### 3. Customize your variable names for your Memcached.
 

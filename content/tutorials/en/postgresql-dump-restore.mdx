@@ -66,6 +66,12 @@ Example configuration:
 
 ### Step 4 — Open the Pod terminal and run the restore
 
+First copy the dump into the Pod, from the machine where you generated it:
+
+```bash
+kubectl cp dump.dump <namespace>/<pod-name>:/tmp/dump.dump
+```
+
 Connect to the terminal of the Pod created by the Job (for example, via Lens), then run:
 
 ```bash
@@ -75,7 +81,7 @@ pg_restore -j 8 -O -v -e --clean --if-exists --no-owner --no-privileges \
   -U POSTGRESQL_USERNAME \
   -W \
   -d POSTGRESQL_DATABASE \
-  dump.dump
+  /tmp/dump.dump
 ```
 
 The `-j 8` flag uses 8 parallel workers to speed up the restore. Adjust based on available CPU.

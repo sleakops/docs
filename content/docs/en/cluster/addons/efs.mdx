@@ -20,7 +20,7 @@ In SleakOps, AWS EFS (Elastic File System) is primarily used for managing the vo
 <summary>
 ### How is EFS used in SleakOps?
 </summary>
-In SleakOps, EFS is utilized for Project volumes. Each Project can have one or more volumes, which are implemented as EFS file systems within the EKS cluster, providing shared storage that can be accessed by different services and pods.
+In SleakOps, EFS is utilized for Project volumes. Each Project can have one or more volumes. Each volume is an EFS access point on one of the file systems configured in the EFS CSI Driver addon (`default` unless you choose another one), providing shared storage that can be accessed by different services and pods.
 
 </details>
 
@@ -38,7 +38,12 @@ EFS offers several advantages, making it a powerful option for shared storage in
 <summary>
 ### What is the EFS Retain Policy in SleakOps?
 </summary>
-SleakOps enforces a retain policy for EFS volumes, which prevents the deletion of an EFS volume in AWS when a volume is removed from SleakOps. This ensures data persistence even if the volume is detached from the cluster.
+You choose a retention policy for each volume:
+
+- **Delete** (default): deleting the volume in SleakOps removes it from AWS, and all its data is permanently lost.
+- **Retain**: the volume and its data stay in AWS after you delete it in SleakOps.
+
+Choose **Retain** for any data you can't afford to lose.
 </details>
 
 <details>
@@ -66,4 +71,24 @@ kubectl get storageclass --all-namespaces
 ### When do I use EFS?
 </summary>
 You should use EFS when you need a volume that will be mounted to more than one pod, for example an application running in the Cluster with two replicas or more.
+</details>
+
+<details>
+<summary>
+### Can I customize the EFS CSI Driver configuration?
+</summary>
+Yes. Edit the EFS CSI Driver addon, turn on **Enable Custom Values** and write the YAML to merge over the SleakOps configuration. For example, to add a toleration to the controller:
+
+```yaml
+controller:
+  tolerations:
+    - key: dedicated
+      operator: Exists
+```
+
+Refer to the [official Helm values](https://github.com/kubernetes-sigs/aws-efs-csi-driver/blob/master/charts/aws-efs-csi-driver/values.yaml) for the available keys. File systems are configured in the addon form, not here.
+
+:::warning Use with caution
+Custom Values override the defaults that SleakOps validates. Overriding keys such as `controller.serviceAccount` can leave the driver without permissions. A key without a value keeps the SleakOps default.
+:::
 </details>

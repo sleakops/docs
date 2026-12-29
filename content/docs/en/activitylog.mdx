@@ -8,7 +8,7 @@ import 'react-medium-image-zoom/dist/styles.css';
 
 # Activity Log
 
-The Activity Log provides a complete audit trail of all actions performed by users on the platform. It records every create, update, and delete operation across all resources, allowing you to track who did what and when.
+The Activity Log provides a complete audit trail of all actions performed by users on the platform. It records creations, updates, deletions, clones and other actions on your resources, allowing you to track who did what and when.
 
 ## FAQs
 
@@ -16,11 +16,14 @@ The Activity Log provides a complete audit trail of all actions performed by use
 <summary>
 ### What actions are recorded in the Activity Log?
 </summary>
-The Activity Log records all three types of operations performed on platform
-resources: 
-- **Create** — A new resource was created. 
-- **Update** — An existing resource was modified. 
-- **Delete** — A resource was deleted.
+The Activity Log records five types of actions:
+- **create**: A new resource was created.
+- **update**: An existing resource was modified.
+- **delete**: A resource was deleted.
+- **clone**: A resource was cloned.
+- **other**: Any other action.
+
+Some entries show their own text instead, such as "password rotation forced".
 </details>
 
 <details>
@@ -48,17 +51,14 @@ The Activity Log tracks actions on all major platform resources, including:
 <summary>
 ### Can I navigate to the resource from the Activity Log?
 </summary>
-Yes. Clicking on the resource icon in the **Name** column takes you directly
-to that resource's detail page. If the resource has been deleted, the link is
-disabled and navigation is not available.
+Yes. Click an entry to open the resource's detail panel. When the resource type has no panel, or the resource was deleted, a side drawer with the details of the event opens instead.
 </details>
 
 <details>
 <summary>
 ### Can I filter the Activity Log?
 </summary>
-Yes. You can filter by user, action type (Create, Update, Delete), resource
-type, and date range. See the [Filtering the Activity
+Yes. You can filter by date range, action type, entity type and users. See the [Filtering the Activity
 Log](#filtering-the-activity-log) section for details.
 </details>
 
@@ -73,16 +73,15 @@ A summary of the most recent platform activity is visible on the main Dashboard 
   />
 </Zoom>
 
-## Understanding the Activity Log Table
+## Understanding the Activity Log timeline
 
-The table displays four columns:
+The page shows a timeline grouped by day. Each entry shows:
 
-| **Column**     | **Description**                                                                                                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Name**       | The name of the affected resource, along with an icon representing its type and the account it belongs to. Click the icon to navigate to the resource (unavailable for deleted resources). |
-| **Action**     | A badge showing the type of operation: **Create**, **Update**, or **Delete**.                                                                                                              |
-| **Created At** | The relative time when the action occurred. Hover over it to see the full date and time.                                                                                                   |
-| **User**       | The full name of the user who performed the action.                                                                                                                                        |
+- The time of the action, and how long ago it happened.
+- The name of the affected resource, with an icon for its type.
+- The action.
+- The resource type and the account it belongs to, plus a **deleted** badge if the resource no longer exists.
+- The user who performed the action.
 
 <Zoom overlayBgColorEnd='rgba(255, 255, 255, 0.8)'>
   <img src='/img/activitylog/activitylog-table.png' alt='activitylog-table' />
@@ -90,7 +89,7 @@ The table displays four columns:
 
 ## Filtering the Activity Log
 
-Use the search input and filter bar at the top of the page to narrow down the results. Filters can be combined.
+Use the filters in the left sidebar to narrow down the results. Filters can be combined. By default, the list shows the **last 7 days**, so widen **Date range** to see older actions.
 
 <Zoom overlayBgColorEnd='rgba(255, 255, 255, 0.8)'>
   <img
@@ -99,10 +98,9 @@ Use the search input and filter bar at the top of the page to narrow down the re
   />
 </Zoom>
 
-| **Filter**     | **Description**                                                                         |
-| -------------- | --------------------------------------------------------------------------------------- |
-| **Search**     | Free-text search by resource name or action type.                                       |
-| **User**       | Show only activities performed by a specific user.                                      |
-| **Action**     | Show only Create, Update, or Delete actions.                                            |
-| **Type**       | Show only activities for a specific resource type (e.g., Cluster, Service, Deployment). |
-| **Date Range** | Show only activities within a specific time period.                                     |
+| **Filter**      | **Description**                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| **Date range**  | Show only activities within a specific time period. Defaults to the last 7 days.          |
+| **Action type** | Show only the selected action types: create, update, delete, clone or other.              |
+| **Entity type** | Show only activities for specific resource types (e.g., cluster, service, deployment).    |
+| **Users**       | Show only activities performed by specific users.                                         |
