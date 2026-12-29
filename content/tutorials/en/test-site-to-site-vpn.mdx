@@ -1,8 +1,8 @@
 ---
-title: Test a Site-to-Site VPN Created with SleakOps
+title: Test a Site-to-Site VPN from Your Cluster
 sidebar_label: Test Site-to-Site VPN
 sidebar_position: 32
-description: Verify connectivity through a SleakOps site-to-site VPN using Nmap from a Kubernetes pod — step-by-step with expected results and a packet flow diagram.
+description: Verify connectivity through an AWS site-to-site VPN using Nmap from a Kubernetes pod — step-by-step with expected results and a packet flow diagram.
 tags:
   - vpn
   - networking
@@ -14,11 +14,11 @@ import Zoom from "react-medium-image-zoom";
 import "react-medium-image-zoom/dist/styles.css";
 import { FiExternalLink } from "react-icons/fi";
 
-Verify that a SleakOps site-to-site VPN is working correctly by running Nmap connectivity tests from a Kubernetes pod inside the cluster.
+Check that your cluster reaches a remote network through an AWS site-to-site VPN by running Nmap from a pod. You create and manage this VPN in your own AWS account; to choose a type, see [Third-party VPN integration](/tutorial/third-party-integration-vpn).
 
 ## Prerequisites
 
-- A site-to-site VPN already created and configured in SleakOps
+- A site-to-site VPN in your AWS account, connected to the cluster's VPC
 - Lens or `kubectl` access to the target cluster
 
 ## Step 1 — Create a Test Pod
@@ -55,12 +55,10 @@ kubectl exec -it vpn-test -n <your-namespace> -- bash
 ## Step 3 — Run Nmap Tests
 
 You need:
-- **NAT_IP**: IP of the NAT instance (e.g., `10.100.0.10`)
 - **REMOTE_IP**: IP of the remote server on the other side of the VPN (e.g., `192.168.0.100`)
 - **PORT**: Port to test (e.g., `443`)
 
 ```bash
-NAT_IP="10.100.0.10"
 REMOTE_IP="192.168.0.100"
 PORT="443"
 nmap -p $PORT $REMOTE_IP
@@ -88,13 +86,12 @@ kubectl delete pod vpn-test -n <your-namespace>
 The following diagram shows how packets travel through the VPN:
 
 ```
-Client request → Route to NAT via Peering → NAT Instance (IP forwarding)
-→ MASQUERADE → VPN Gateway → IPSec tunnel → Customer Gateway
-→ Decrypt → Firewall check → Remote server
+Test pod → VPC route table → VPN gateway (AWS side) → IPSec tunnel
+→ Customer gateway (remote side) → Firewall check → Remote server
 ```
 
 Key failure points to check at each step:
-1. **No route to remote subnet** — Check VPC route tables
-2. **IP forwarding disabled** on NAT instance — Enable via `sysctl net.ipv4.ip_forward=1`
+1. **No route to remote subnet** — Check that the route tables of the cluster's subnets send the remote range to the VPN gateway
+2. **No route back** — Check that the remote side routes your VPC's range through the tunnel
 3. **VPN tunnel DOWN** — Check VPN connection status in AWS Console
 4. **Remote firewall blocking** — Verify security group / firewall rules on the remote side
