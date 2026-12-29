@@ -88,6 +88,21 @@ custom_headers:
 ```  
 </details>
 
+<details>
+<summary>
+### ¿Cómo copio los datos de un cubo existente a mi cubo nuevo?
+</summary>
+Crea la dependencia S3, abre su detalle y elige una de estas acciones. Se habilitan por empresa:
+
+- **Import Bucket**: copia los archivos de otro cubo. Sirve para la mayoría de los casos.
+- **AWS DataSync**: usa el servicio AWS DataSync. Es mejor para grandes volúmenes de datos.
+
+Luego:
+1. Ingresa el nombre del cubo de origen (y su región para AWS DataSync) y haz clic en **Next**.
+2. Sigue los prerrequisitos en pantalla. SleakOps te da los permisos que necesita la cuenta de origen, con un enlace para crearlos con CloudFormation. Si el cubo de origen usa cifrado KMS, necesita permisos adicionales.
+3. Marca **I have completed all the prerequisites** y haz clic en **Run job**. Sigue su progreso en *Jobs*.
+</details>
+
 ## Configura tu cubo S3
 ### 1. Agregar S3 Bucket como Dependencia
 Para integrar S3 Bucket con SleakOps:
@@ -106,6 +121,9 @@ Al agregar un cubo S3 como dependencia en SleakOps, deberás configurar los sigu
 | **Clase de Precio** | Define el conjunto de ubicaciones de borde globales de CloudFront utilizadas para servir contenido. Opciones: `Usar todas las ubicaciones de borde (mejor rendimiento)`, `Usar solo América del Norte`, `Europa`, `Asia`, `Medio Oriente` y `África`, `Usar solo América del Norte y Europa`. Revisa [Clase de Precios de AWS <FiExternalLink/>](https://aws.amazon.com/cloudfront/pricing/). |
 | **Encabezados Personalizados** | Encabezados que CloudFront agrega a las respuestas que envía a los visitantes. Cualquiera puede leerlos. - Clave: La clave del encabezado, como `X-Custom-Header`. - Valor: El valor que deseas asignar al encabezado, como `MyCustomValue`. |
 | **Sobrescribir** | Especifica si el encabezado reemplaza a uno del mismo nombre en la respuesta del cubo S3. |
+| **Enable Versioning** | Conserva las versiones anteriores de cada objeto, para que puedas recuperar uno sobrescrito o eliminado. No se puede cambiar después de la creación. |
+| **Enable Intelligent-Tiering** | Mueve los objetos que usas poco a un almacenamiento más barato. **Archive Tier Days** (90 o más) y **Deep Archive Tier Days** (180 o más) definen cuándo. Los objetos en esos niveles de archivo deben restaurarse antes de poder leerlos. |
+| **Enable KMS Encryption** | Cifra los objetos con una clave gestionada por AWS KMS. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img

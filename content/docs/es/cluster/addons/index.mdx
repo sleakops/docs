@@ -28,12 +28,14 @@ Por defecto, SleakOps incluye en tu infraestructura:
 ### ¿Qué Add-ons opcionales están disponibles?
 </summary>
 - **Grafana**: Visualiza y analiza datos con los tableros de Grafana, facilitando el monitoreo del rendimiento del sistema y la resolución de problemas. Ideal para rastrear el uso de memoria y CPU de las aplicaciones.
-- **LOKI**: Usa Loki para la agregación de logs rentable. Simplifica la gestión de logs etiquetando flujos de logs sin indexar el contenido, ideal para navegar y monitorear logs de aplicaciones.
+- **LOKI** (*Lokiv2* en la lista): Usa Loki para la agregación de logs rentable. Simplifica la gestión de logs etiquetando flujos de logs sin indexar el contenido, ideal para navegar y monitorear logs de aplicaciones.
 - **Kubecost**: Obtén información en tiempo real sobre los costos de la nube en Kubernetes con Kubecost. Este Add-on te ayuda a monitorear y reducir gastos en los proyectos de tu clúster.
 - **Prometheus**: SleakOps implementa Prometheus para monitoreo y alertas, proporcionando información detallada sobre el rendimiento del clúster y la utilización de recursos.
 - **OTEL**: Usa OpenTelemetry para recolectar y analizar trazas distribuidas, permitiéndote monitorear y optimizar el rendimiento de aplicaciones en tu clúster.
 - [**EFS Controller**](./addons/efs): El EFS Controller permite gestionar volúmenes de EFS dentro de tu clúster EKS, proporcionando almacenamiento escalable y compartido para tus aplicaciones. Para más detalles, consulta la [documentación de EFS](/docs/cluster/addons/efs).
 - [**EBS Controller**](./addons/ebs): El EBS Controller permite gestionar volúmenes de EBS dentro de tu clúster EKS, proporcionando almacenamiento de bloques persistente para tus aplicaciones. Para más detalles, consulta la [documentación de EBS](/docs/cluster/addons/ebs).
+- [**KEDA**](./addons/keda): Escala tus workloads según eventos, como la cantidad de mensajes en una cola.
+- [**Headlamp**](./addons/headlamp): Explora tu clúster desde el navegador, sin instalar un IDE de Kubernetes.
 </details>
 
 <details>
@@ -46,5 +48,33 @@ Para configurar un Add-on, sigue estos pasos:
 3. Configura los ajustes del Add-on según sea necesario.
 4. Haz clic en **Install** (**Import** cuando el formulario viene precargado desde una importación) para instalar el Add-on en tu clúster EKS.
 
+Si el Add-on necesita otros para funcionar (por ejemplo, Grafana necesita Prometheus), SleakOps los instala primero.
+
 Para instrucciones más detalladas, consulta la [guía de configuración de Add-ons](/docs/cluster/addons).
+</details>
+
+<details>
+<summary>
+### ¿Puedo instalar un chart de Helm que no está en la lista?
+</summary>
+Sí. Los admins pueden instalar cualquier chart de un repositorio de Helm público y gestionarlo desde SleakOps como los demás Add-ons. Puedes agregar varios por clúster:
+
+1. En la lista de Add-ons, haz clic en **Add custom addon**.
+2. Completa el nombre (único en el clúster), el nombre del release, el chart, la URL del repositorio, la versión del chart, el namespace y los valores en YAML.
+3. Haz clic en **Install**.
+
+SleakOps no crea un dominio para un Add-on propio. Si lo necesita, configúralo en los valores del chart.
+</details>
+
+<details>
+<summary>
+### ¿Cómo elimino un Add-on?
+</summary>
+Abre el detalle del Add-on y haz clic en **Delete**. Esto desinstala su release de Helm y elimina sus recursos, también si lo importaste desde el clúster. No se puede deshacer.
+
+No puedes eliminar:
+
+- Los Add-ons esenciales, en clústeres creados por SleakOps.
+- Un Add-on que otro necesita: elimina primero el otro.
+- OpenTelemetry, mientras haya un proyecto instrumentado con él.
 </details>
