@@ -155,7 +155,42 @@ aws iam attach-role-policy \
   --policy-arn arn:aws:iam::aws:policy/service-role/AmazonDMSVPCManagementRole
 ```
 
-**Target account:** Accept the VPC peering, update route tables, and create a cross-account IAM role — mirror the source account steps with target account credentials.
+**Target account:** the target is a SleakOps-managed RDS, which runs in the **persistence** subnets of its VPC. The return route must go in the route table of those subnets, not in the first table AWS returns for the VPC:
+
+```bash
+REGION="us-east-1"
+TARGET_PROFILE="target-profile"
+TARGET_VPC_ID="<target-vpc-id>"
+TARGET_RDS_SECURITY_GROUP="<target-rds-security-group-id>"
+SOURCE_VPC_CIDR="<source-vpc-cidr>"
+PEERING_CONNECTION_ID="<peering-connection-id>"
+
+# Accept the peering
+aws ec2 accept-vpc-peering-connection \
+  --vpc-peering-connection-id "$PEERING_CONNECTION_ID" \
+  --region "$REGION" --profile "$TARGET_PROFILE"
+
+# Route back to the DMS instance through the persistence route table
+PERSISTENCE_ROUTE_TABLE_ID=$(aws ec2 describe-route-tables \
+  --filters "Name=vpc-id,Values=$TARGET_VPC_ID" "Name=tag:subnet_type,Values=persistence" \
+  --region "$REGION" --profile "$TARGET_PROFILE" \
+  --query "RouteTables[0].RouteTableId" --output text)
+
+aws ec2 create-route \
+  --route-table-id "$PERSISTENCE_ROUTE_TABLE_ID" \
+  --destination-cidr-block "$SOURCE_VPC_CIDR" \
+  --vpc-peering-connection-id "$PEERING_CONNECTION_ID" \
+  --region "$REGION" --profile "$TARGET_PROFILE"
+
+# Allow the source VPC in the RDS security group (replace 5432 with your database port)
+aws ec2 authorize-security-group-ingress \
+  --group-id "$TARGET_RDS_SECURITY_GROUP" \
+  --protocol tcp --port 5432 \
+  --cidr "$SOURCE_VPC_CIDR" \
+  --region "$REGION" --profile "$TARGET_PROFILE"
+```
+
+Then create a cross-account IAM role with the target account credentials, as in the source account.
 
 ### Step 4 — Engine-specific prerequisites
 

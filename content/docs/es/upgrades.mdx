@@ -20,14 +20,14 @@ Upgrades es donde SleakOps muestra los cambios de infraestructura que la platafo
 </Zoom>
 
 :::info
-Los upgrades los crea SleakOps. Vos actuás sobre los que ya están encolados para tus cuentas — no se pueden crear ni cancelar desde el panel.
+Los upgrades los crea SleakOps. Vos actuás sobre los que ya están encolados para tus cuentas — no se pueden crear desde el panel, y sólo podés descartar los que ofrecen el botón **Dismiss**.
 :::
 
 ## Dónde encontrar Upgrades
 
 Upgrades vive en `/upgrades/` y tiene una entrada dedicada en el footer del sidebar para usuarios Admin y Editor.
 
-Cuando hay al menos un upgrade **Pending**, el ícono del sidebar se vuelve rojo y muestra un contador con la cantidad de upgrades pendientes en todas las cuentas.
+Cuando hay al menos un upgrade **Pending** o en **Error**, el ícono del sidebar se vuelve rojo y muestra un contador con la cantidad de esos upgrades en todas las cuentas.
 
 ## Leer la tabla de Upgrades
 
@@ -38,7 +38,7 @@ La lista muestra los upgrades de todas las cuentas a las que tu rol tiene acceso
 | **Upgrade** | Título y estado actual. Cuando el upgrade apunta a un recurso específico (Cluster, NodePool, Service), su ícono y nombre aparecen debajo del título. |
 | **Account** | La cuenta sobre la que se va a ejecutar el upgrade. |
 | **Execution Date** | Fecha programada mientras esté Pending, momento real de ejecución en los demás estados. Pasá el cursor para ver el timestamp exacto. |
-| **Actions** | Ver detalle, Ejecutar y (cuando aplica) Revisar instrucciones. |
+| **Actions** | Ver detalle, Ejecutar (los upgrades de versión del cluster muestran **Review upgrade plan** en su lugar) y (cuando aplica) Revisar instrucciones. |
 
 Filtrá la tabla por **State** (Pending, In Progress, Completed, Error), **Account** o **Model** desde la barra superior. Los deep-links desde otras secciones (por ejemplo, desde un Cluster específico) llegan con el filtro aplicado.
 
@@ -47,9 +47,10 @@ Filtrá la tabla por **State** (Pending, In Progress, Completed, Error), **Accou
 | **Estado** | **Significado** |
 |---|---|
 | **Pending** | Agendado pero no iniciado. Lo podés ejecutar ahora o mover su fecha. |
-| **Running** | Ejecución en curso. El upgrade no se puede cancelar ni reprogramar. |
+| **Running** | Ejecución en curso. El upgrade no se puede cancelar ni reprogramar, y el recurso que actualiza (por ejemplo el Cluster o el Addon) no se puede editar ni borrar hasta que termine. |
 | **Completed** | Terminó con éxito. |
 | **Error** | La ejecución falló. El drawer muestra el error y podés reintentar desde el panel. |
+| **Dismissed** | Descartaste un upgrade opcional. No se ejecuta salvo que lo ejecutes vos. |
 
 Transiciones: `Pending → Running → Completed`. Desde `Running`, ante un fallo el upgrade cae a `Error`; desde `Error` podés reintentar y vuelve a `Running`.
 
@@ -57,7 +58,7 @@ Transiciones: `Pending → Running → Completed`. Desde `Running`, ante un fall
 
 Dos maneras:
 
-1. **Desde la lista** — clic en el ícono verde de play en la columna Actions.
+1. **Desde la lista** — clic en el ícono verde de play en la columna Actions. Los upgrades de versión del cluster no lo tienen: hacé clic en **Review upgrade plan** y ejecutá desde el drawer.
 2. **Desde el drawer** — abrí el upgrade y clic en **Execute** en el header. El popover deja elegir **Execute Now** o modificar la fecha programada.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -67,18 +68,22 @@ Dos maneras:
   />
 </Zoom>
 
-Elegir **Execute Now** abre un modal de confirmación. Cuando el upgrade tiene prerequisites, aparecen como banner de advertencia dentro del modal — completá esos pasos manuales antes de confirmar.
+El ícono de play de la lista y **Execute Now** abren un modal de confirmación. Cuando el upgrade tiene prerequisites, el modal los lista bajo **Before you start**: qué va a hacer el upgrade y qué tener listo, los mismos pasos que la pestaña **Instructions**. Leelos antes de confirmar.
 
-{/* TODO: screenshot - modal de confirmación de Execute con el banner de advertencia de prerequisites. Requiere un MigrationType con prerequisites configurados. */}
+{/* TODO: screenshot - modal de confirmación de Execute con la lista Before you start. Requiere un MigrationType con prerequisites configurados. */}
 
 El botón Execute aparece deshabilitado cuando:
 
 - Tu rol no está autorizado para este tipo de upgrade.
 - El upgrade ya está Running o Completed.
-- Existe un **upgrade Pending más antiguo y de otro tipo** sobre la misma cuenta — ese tiene que terminar primero.
+- **Requiere otro upgrade** que sigue Pending o Running sobre la misma cuenta, o que falló sobre el mismo recurso (por ejemplo, el nuevo servidor VPN antes de retirar el anterior) — ese tiene que completarse primero.
 - La suscripción de tu empresa no está activa.
 
 Una vez confirmado, el upgrade se encola inmediatamente y no se puede detener.
+
+## Descartar un upgrade
+
+Algunos upgrades son opcionales, como **Load Balancer TLS 1.3 Only Security Policy**. Estos muestran un botón **Dismiss** en el header del drawer mientras están Pending o en Error. Un upgrade descartado no se ejecuta en su fecha programada ni al llegar el deadline, y no frena a los demás upgrades de la cuenta. Igual podés ejecutarlo más adelante con **Run now**, hasta que corra un upgrade más nuevo sobre el mismo recurso.
 
 ## Reprogramar un upgrade
 
@@ -93,15 +98,19 @@ Abrí el drawer, clic en **Execute** en el header y usá la sección **Schedule*
 
 La nueva fecha debe caer dentro de `[ahora + 1 hora, deadline]`, donde el deadline es la **Limit Date** del tipo de upgrade. El picker deshabilita todo lo que esté fuera de esa ventana.
 
-Cuando tenés varios upgrades Pending de distintos tipos sobre la misma cuenta, podés reordenar libremente los upgrades del mismo tipo, pero no podés moverlo cruzando uno de otro tipo — su posición relativa queda fija.
+Cuando un upgrade Pending requiere otro sobre la misma cuenta, no se puede programar antes del que requiere, y el requerido no se puede mover después de él. Los demás upgrades se pueden reordenar libremente.
 
 ## El drawer del Upgrade
 
-Hacé clic en cualquier fila para abrir el drawer. Tiene dos pestañas:
+Hacé clic en cualquier fila para abrir el drawer. Tiene dos pestañas, más una pestaña **Upgrade** en los upgrades de versión del cluster:
 
 ### Details
 
-Información básica (nombre de la entidad, tipo, cuenta, descripción, estado), schedule (Execution Date y Deadline, editables en línea), metadata (fecha de creación, parámetros) y el activity log — cada ejecución y cada cambio de schedule con usuario y timestamp.
+Información básica (nombre de la entidad, tipo, cuenta, descripción, un enlace a la documentación cuando el upgrade tiene una guía, estado), schedule (Execution Date y Deadline, editables en línea), metadata (fecha de creación, parámetros) y el activity log — las últimas 10 acciones hechas desde el panel (como ejecuciones y cambios de schedule), con usuario y timestamp.
+
+### Upgrade
+
+Sólo en los upgrades de versión del cluster: el plan del upgrade. Revisalo antes de ejecutar.
 
 ### Instructions
 
@@ -114,6 +123,8 @@ Mientras el upgrade esté Pending, el label de la pestaña **Instructions** se p
 ## Cuando un upgrade falla
 
 Ante un fallo, el upgrade pasa al estado **Error** y el drawer muestra el mensaje arriba de la pestaña Details. Abrí el upgrade y hacé clic en **Execute** de nuevo para reintentar — el retry corre la misma operación con los mismos parámetros.
+
+Un upgrade de versión del cluster que falló mantiene el cluster marcado como pendiente de actualización, y su configuración queda bloqueada para edición hasta que el reintento termine.
 
 SleakOps no hace rollback automático. Si un upgrade debe deshacerse, contactá a soporte.
 
@@ -130,7 +141,7 @@ SleakOps define y agenda los upgrades de forma centralizada. Vos ves los upgrade
 <summary>
 ### ¿Puedo cancelar un upgrade agendado?
 </summary>
-No. La cancelación no está disponible — todo upgrade encolado va a correrse eventualmente. Lo que sí podés hacer es reprogramarlo dentro de la ventana permitida o, cuando se acerca el deadline, ejecutarlo antes en un momento que se acomode a tu ventana de mantenimiento. Si un cambio puntual deja de ser relevante para tu cuenta, contactá al equipo de SleakOps.
+Sólo los upgrades opcionales se pueden [descartar](#descartar-un-upgrade); todos los demás upgrades encolados van a correrse eventualmente. Lo que sí podés hacer es reprogramarlo dentro de la ventana permitida o, cuando se acerca el deadline, ejecutarlo antes en un momento que se acomode a tu ventana de mantenimiento. Si un cambio puntual deja de ser relevante para tu cuenta, contactá al equipo de SleakOps.
 </details>
 
 <details>
@@ -144,14 +155,14 @@ No. La cancelación no está disponible — todo upgrade encolado va a correrse 
 <summary>
 ### Mi upgrade está bloqueado — ¿qué significa "scheduling locked"?
 </summary>
-Cuando una empresa no tiene suscripción activa de SleakOps, sus upgrades se conservan en la lista para auditoría pero no se pueden ejecutar ni reprogramar. Un banner de advertencia se muestra dentro del drawer. Reactivá la suscripción para desbloquearlos.
+Cuando una empresa no tiene suscripción activa de SleakOps, sus upgrades se conservan en la lista para auditoría pero no se pueden ejecutar ni reprogramar. Un banner de advertencia se muestra dentro del drawer. Reactivá la suscripción para desbloquearlos. Los upgrades creados mientras la suscripción estaba inactiva siguen bloqueados después de reactivarla: contactá a soporte.
 </details>
 
 <details>
 <summary>
 ### ¿Cómo veo quién ejecutó o reprogramó un upgrade?
 </summary>
-Abrí la pestaña **Details** del drawer y bajá hasta **Activity Logs**. Cada ejecución y cada cambio de schedule queda registrado con el usuario que lo accionó y el timestamp.
+Abrí la pestaña **Details** del drawer y bajá hasta **Activity Logs**. Las ejecuciones y los cambios de schedule hechos desde el panel quedan registrados con el usuario y el timestamp, y el drawer muestra las últimas 10 entradas. Un upgrade que se ejecuta por su fecha programada no agrega una entrada.
 </details>
 
 <details>

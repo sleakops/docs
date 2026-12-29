@@ -38,14 +38,14 @@ EBS ofrece varios beneficios clave para aplicaciones de alto rendimiento:
 <summary>
   ### ¿Cómo configuro volúmenes con EBS en SleakOps?
 </summary>
-Para configurar y gestionar volúmenes utilizando EBS dentro de SleakOps, consulta la [documentación de volúmenes](/docs/project/volumes). Esta guía proporciona instrucciones sobre cómo crear y gestionar volúmenes EBS para satisfacer los requisitos de almacenamiento de tus aplicaciones.
+Los [Volumes](/docs/project/volumes) de tus Proyectos usan [EFS](/docs/cluster/addons/efs), no EBS. Para usar volúmenes EBS en tus propios charts, mira la siguiente pregunta.
 </details>
 
 <details>
 <summary>
   ### ¿Cómo utilizo volúmenes EBS en mis propios charts?
 </summary>
-Para usar volúmenes EBS, debes pasar al archivo de valores del chart el nombre de la 'StorageClass' como 'default-sc'.
+Para usar volúmenes EBS, debes pasar al archivo de valores del chart el nombre de la 'StorageClass' como `ebs-csi-default-sc`.
 
 Puedes verificar tus StorageClasses actuales con:
 ```
@@ -58,4 +58,36 @@ kubectl get storageclass --all-namespaces
   ### ¿Cuándo debo usar EBS?
 </summary>
 Debes usar EBS cuando necesites un volumen que solo se monte en un pod, por ejemplo, una base de datos que se ejecute en el clúster sin réplicas.
+</details>
+
+<details>
+<summary>
+  ### ¿Puedo personalizar la configuración del EBS CSI Driver?
+</summary>
+Sí. Editá el addon EBS CSI Driver, activá **Enable Custom Values** y escribí el YAML que se combina con la configuración de SleakOps. Por ejemplo, para que los pods de nodo del driver no corran en un nodepool:
+
+```yaml
+node:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: eks.amazonaws.com/compute-type
+                operator: NotIn
+                values: [fargate, auto, hybrid]
+              - key: karpenter.sh/nodepool
+                operator: NotIn
+                values: [my-nodepool]
+```
+
+AWS valida las claves contra el esquema de configuración de la versión instalada del addon y rechaza las desconocidas. Para ver las claves que acepta tu versión:
+
+```
+aws eks describe-addon-configuration --addon-name aws-ebs-csi-driver --addon-version <version>
+```
+
+:::warning
+Cambiá este addon desde SleakOps, no desde la consola ni la CLI de AWS. La próxima vez que SleakOps aplique el addon sobrescribe los cambios externos, y una actualización que omite el rol de IAM lo quita, lo que deja a los pods nuevos del driver sin permisos.
+:::
 </details>

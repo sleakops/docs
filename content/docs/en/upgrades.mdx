@@ -20,14 +20,14 @@ Upgrades is where SleakOps surfaces infrastructure changes the platform plans to
 </Zoom>
 
 :::info
-Upgrades are created by SleakOps. You act on the ones queued for your accounts — you can't create or cancel them from the panel.
+Upgrades are created by SleakOps. You act on the ones queued for your accounts — you can't create them from the panel, and you can only dismiss the ones that offer a **Dismiss** button.
 :::
 
 ## Where to find Upgrades
 
 Upgrades live at `/upgrades/`, with a dedicated entry in the sidebar footer for Admin and Editor users.
 
-When at least one upgrade is **Pending**, the sidebar icon turns red and shows a counter with the number of pending upgrades across every account.
+When at least one upgrade is **Pending** or in **Error**, the sidebar icon turns red and shows a counter with the number of those upgrades across every account.
 
 ## Reading the Upgrades list
 
@@ -38,7 +38,7 @@ The list shows upgrades across every account your role can access — it ignores
 | **Upgrade** | Title and current state. When the upgrade targets a specific resource (Cluster, NodePool, Service), its icon and name appear under the title. |
 | **Account** | The account the upgrade will run against. |
 | **Execution Date** | Scheduled date while Pending, actual execution time otherwise. Hover for the exact timestamp. |
-| **Actions** | View details, Execute, and (when applicable) Review instructions. |
+| **Actions** | View details, Execute (cluster version upgrades show **Review upgrade plan** instead), and (when applicable) Review instructions. |
 
 Filter the list by **State** (Pending, In Progress, Completed, Error), **Account**, or **Model** from the toolbar. Deep links from other sections (e.g. from a specific Cluster) arrive with the filter pre-applied.
 
@@ -47,9 +47,10 @@ Filter the list by **State** (Pending, In Progress, Completed, Error), **Account
 | **State** | **Meaning** |
 |---|---|
 | **Pending** | Scheduled but not yet started. You can execute it now or move its scheduled date. |
-| **Running** | Execution is in progress. The upgrade can't be cancelled or rescheduled. |
+| **Running** | Execution is in progress. The upgrade can't be cancelled or rescheduled, and the resource it upgrades (for example the Cluster or Addon) can't be edited or deleted until it finishes. |
 | **Completed** | Finished successfully. |
 | **Error** | Execution failed. The drawer shows the error, and you can retry from the panel. |
+| **Dismissed** | You declined an optional upgrade. It won't run unless you run it yourself. |
 
 Transitions: `Pending → Running → Completed`. From `Running`, on failure the upgrade lands in `Error`; from `Error` you can retry, which moves it back to `Running`.
 
@@ -57,7 +58,7 @@ Transitions: `Pending → Running → Completed`. From `Running`, on failure the
 
 Two ways:
 
-1. **From the list** — click the green play icon in the row's Actions column.
+1. **From the list** — click the green play icon in the row's Actions column. Cluster version upgrades don't have it: click **Review upgrade plan** and execute from the drawer.
 2. **From the drawer** — open the upgrade and click **Execute** in the header. A popover lets you pick **Execute Now** or update the schedule.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -67,18 +68,22 @@ Two ways:
   />
 </Zoom>
 
-Choosing **Execute Now** opens a confirmation modal. When the upgrade has prerequisites, they appear as a warning banner inside the modal — finish those manual steps before confirming.
+The play icon in the list and **Execute Now** both open a confirmation modal. When the upgrade has prerequisites, the modal lists them under **Before you start**: what the upgrade will do and what to have ready, the same steps as the **Instructions** tab. Read them before confirming.
 
-{/* TODO: screenshot - execute confirmation modal with the prerequisites warning banner. Requires a MigrationType with prerequisites set. */}
+{/* TODO: screenshot - execute confirmation modal with the Before you start list. Requires a MigrationType with prerequisites set. */}
 
 The Execute button is disabled when:
 
 - Your role isn't authorized for this upgrade type.
 - The upgrade is already Running or Completed.
-- An **older Pending upgrade of a different type** exists on the same account — that one needs to clear first.
+- It **requires another upgrade** that is still Pending or Running on the same account, or that failed on the same resource (for example, the new VPN server before retiring the previous one) — that one needs to complete first.
 - Your company's subscription isn't active.
 
 Once confirmed, the upgrade is queued immediately and can't be stopped.
+
+## Dismissing an upgrade
+
+Some upgrades are optional, such as **Load Balancer TLS 1.3 Only Security Policy**. These show a **Dismiss** button in the drawer header while they are Pending or in Error. A dismissed upgrade doesn't run on its schedule or at its deadline, and it doesn't hold back other upgrades on the account. You can still run it later with **Run now**, until a newer upgrade for the same resource runs.
 
 ## Rescheduling an upgrade
 
@@ -93,15 +98,19 @@ Open the drawer, click **Execute** in the header, and use the **Schedule** secti
 
 The new date must fall inside `[now + 1 hour, deadline]`, where the deadline is the upgrade type's **Limit Date**. The picker disables anything outside that window.
 
-When you have several Pending upgrades of different types on the same account, you can reorder upgrades of the same type freely, but you can't move one across a different-type upgrade — its relative position is fixed.
+When one Pending upgrade requires another on the same account, it can't be scheduled before the one it requires, and the required one can't be moved after it. Any other upgrades can be reordered freely.
 
 ## The Upgrade drawer
 
-Click any row to open the drawer. It has two tabs:
+Click any row to open the drawer. It has two tabs, plus an **Upgrade** tab on cluster version upgrades:
 
 ### Details
 
-Basic information (entity name, type, account, description, state), schedule (Execution Date and Deadline, editable inline), metadata (creation date, parameters), and the activity log — every execution and every schedule change with user and timestamp.
+Basic information (entity name, type, account, description, a link to the documentation when the upgrade has a guide, state), schedule (Execution Date and Deadline, editable inline), metadata (creation date, parameters), and the activity log — the latest 10 actions taken from the panel (such as executions and schedule changes), with user and timestamp.
+
+### Upgrade
+
+Only on cluster version upgrades: the upgrade plan. Review it before executing.
 
 ### Instructions
 
@@ -114,6 +123,8 @@ While the upgrade is Pending, the **Instructions** tab label turns orange to rem
 ## When an upgrade fails
 
 On failure the upgrade enters the **Error** state and the drawer shows the message at the top of the Details tab. Open the upgrade and click **Execute** again to retry — the retry runs the same operation with the same parameters.
+
+A failed cluster version upgrade keeps the cluster flagged as needing an update, and its settings stay locked for editing until the retry completes.
 
 SleakOps doesn't perform automatic rollbacks. If an upgrade needs to be undone, contact support.
 
@@ -130,7 +141,7 @@ SleakOps defines and schedules upgrades centrally. You see the upgrades the plat
 <summary>
 ### Can I cancel a scheduled upgrade?
 </summary>
-No. Cancellation isn't available — every queued upgrade will eventually run. What you can do is reschedule it inside the allowed window or, once the deadline approaches, execute it ahead of time at a moment that fits your maintenance window. If a specific change is no longer relevant for your account, contact the SleakOps team.
+Only optional upgrades can be [dismissed](#dismissing-an-upgrade); every other queued upgrade will eventually run. What you can do is reschedule it inside the allowed window or, once the deadline approaches, execute it ahead of time at a moment that fits your maintenance window. If a specific change is no longer relevant for your account, contact the SleakOps team.
 </details>
 
 <details>
@@ -144,14 +155,14 @@ No. Cancellation isn't available — every queued upgrade will eventually run. W
 <summary>
 ### My upgrade is locked — what does "scheduling locked" mean?
 </summary>
-When a company doesn't have an active SleakOps subscription, its upgrades are kept in the list for audit but cannot be executed or rescheduled. A warning banner is shown inside the drawer. Reactivate the subscription to unlock them.
+When a company doesn't have an active SleakOps subscription, its upgrades are kept in the list for audit but cannot be executed or rescheduled. A warning banner is shown inside the drawer. Reactivate the subscription to unlock them. Upgrades created while the subscription was inactive stay locked after you reactivate it: contact support.
 </details>
 
 <details>
 <summary>
 ### How do I see who executed or rescheduled an upgrade?
 </summary>
-Open the drawer's **Details** tab and scroll to **Activity Logs**. Every execution and every schedule change is recorded with the acting user and timestamp.
+Open the drawer's **Details** tab and scroll to **Activity Logs**. Executions and schedule changes made from the panel are recorded with the acting user and timestamp, and the drawer shows the latest 10 entries. An upgrade that runs on its schedule doesn't add an entry.
 </details>
 
 <details>

@@ -116,7 +116,8 @@ Conectar una instancia de GitLab autohospedada requiere crear una aplicación OA
 |-----------|----------|
 | **Nombre** | SleakOps (o cualquier nombre descriptivo) |
 | **URI de Redirección** | https://api.sleakops.com/api/integrations/self-gitlab/callback/ |
-| **Ámbitos** | Selecciona `api` y `offline_access` (requeridos para acceso persistente y renovación automática de tokens) |
+| **Confidential** | Marcado |
+| **Ámbitos** | Selecciona `api` |
 
 :::warning
 La URI de Redirección debe ser **exactamente** como se muestra a continuación (incluyendo la barra final):
@@ -168,7 +169,7 @@ Guarda estas credenciales de forma segura. Si pierdes el Secreto, necesitarás r
 
 #### ¿Qué permisos necesita SleakOps?
 
-SleakOps requiere dos ámbitos:
+SleakOps requiere un ámbito:
 
 **Ámbito `api`** otorga los siguientes permisos:
 - Leer información del repositorio y contenido de archivos
@@ -177,14 +178,7 @@ SleakOps requiere dos ámbitos:
 - Crear merge requests
 - Acceder a información de commits
 
-**Ámbito `offline_access`** permite a SleakOps:
-- Obtener un refresh token para acceso a largo plazo
-- Renovar automáticamente tokens de acceso expirados
-- Mantener conexión persistente sin requerir re-autorización
-
-:::warning
-Sin `offline_access`, el token de acceso expirará después de ~2 horas y la integración se romperá hasta ser re-autorizada manualmente.
-:::
+SleakOps renueva el token de acceso automáticamente, así que no tienes que volver a autorizarlo periódicamente.
 
 Estos permisos son necesarios para que SleakOps pueda clonar tus repositorios, construir imágenes de contenedores, desplegar aplicaciones y administrar infraestructura como código.
 
@@ -198,7 +192,7 @@ Estos permisos son necesarios para que SleakOps pueda clonar tus repositorios, c
 ##### La autorización redirige pero la conexión falla
 - Verifica que la URI de Redirección en tu aplicación OAuth de GitLab coincida exactamente: `https://api.sleakops.com/api/integrations/self-gitlab/callback/`
 - Verifica que el ID de Aplicación y el Secreto sean correctos
-- Asegúrate de que ambos ámbitos `api` y `offline_access` fueron seleccionados al crear la aplicación OAuth
+- Asegúrate de que la casilla **Confidential** y el ámbito `api` fueron seleccionados al crear la aplicación OAuth
 
 ##### Problemas de Red/Firewall
 - Asegúrate de que tu instancia de GitLab autohospedada sea accesible desde los servidores de SleakOps

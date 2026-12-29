@@ -29,7 +29,7 @@ Antes de crear un Entorno, lee [Diseñando tu Infraestructura: Esquema Simple vs
 <summary>
 ### ¿Puedo editar un Entorno?
 </summary>
-No. Debes eliminarlo y crear uno nuevo.
+No puedes cambiar su nombre ni su clúster: elimínalo y crea uno nuevo. Para moverlo a otro dominio, consulta [Cambia el dominio de un Entorno](#cambia-el-dominio-de-un-entorno).
 </details>
 
 <details>
@@ -80,6 +80,57 @@ Con tu [Account](/docs/provider/accounts) seleccionada, accederás al siguiente 
 | --- | --- |
 | **Nombre** | Define un nombre para tu Entorno utilizando letras en minúscula y guiones medios. |
 | **Cluster** | Selecciona uno de los clústeres disponibles para alojar el nuevo Entorno. |
-| **Dominio** | Especifica el dominio para tu Entorno. |
+| **Dominio** | Especifica el dominio para tu Entorno. Para usar el dominio principal de tu proveedor (por ejemplo, `tudominio.com`), crea el Entorno en la cuenta **production**; solo un Entorno por proveedor puede usarlo. |
 
 Una vez que hayas completado el formulario, haz clic en *Crear* para iniciar la creación del Entorno en el clúster seleccionado.
+
+## Clona un Entorno
+
+Copia un Entorno con sus proyectos, por ejemplo para armar una nueva etapa sin configurar todo de nuevo. Esta acción se habilita por empresa. Necesitas el rol admin o editor, y el Entorno debe estar en estado *Created* o *Error*.
+
+1. En la lista de Entornos, haz clic en **Clone** en la columna **Actions**.
+2. Completa el formulario:
+
+| **Configuración** | **Descripción** |
+| --- | --- |
+| **Name** | Nombre del nuevo Entorno, de hasta 30 caracteres. |
+| **Cluster** | Clúster que aloja la copia. Puede estar en otra cuenta del mismo proveedor. |
+| **Domain** | Dominio del nuevo Entorno. SleakOps sugiere uno a partir del nombre. |
+| **Nodepool** | Node pool para todos los proyectos clonados. Elige uno si SleakOps creó el clúster: sin él, los workloads pueden no iniciar. |
+
+3. En **Select Projects to Clone**, elige al menos un proyecto. Para copiar solo una parte de un proyecto, desmarca **Clone All Resources** y elige sus **Dependencies**, **Workloads** y **Variable Groups**.
+4. Confirma para iniciar el clonado.
+
+:::warning
+- **Los datos no se copian.** Las dependencias se crean como recursos de AWS nuevos y vacíos, con la misma configuración, y AWS los cobra por separado.
+- **Los valores de los grupos de variables se copian tal cual.** Si un grupo que creaste apunta a una base de datos o un servicio del Entorno original, la copia usa ese mismo hasta que cambies el valor.
+- **Los alias de los workloads no se copian.** Créalos de nuevo en el nuevo Entorno si los necesitas.
+:::
+
+## Cambia el dominio de un Entorno
+
+Mueve un Entorno a otro dominio sin crearlo de nuevo. Esta acción se habilita por empresa. Necesitas el rol admin o editor, el Entorno debe estar en estado *Created* y su clúster debe estar encendido.
+
+1. En la lista de Entornos, haz clic en el ícono de lápiz (**Change Domain**) en la columna **Domain**.
+2. Ingresa el nuevo dominio en **Domain Name** y confirma.
+3. Si SleakOps no gestiona el DNS del nuevo dominio, crea los registros que te muestra. Consulta [Delegar Dominios](/docs/domain/setup).
+
+:::warning
+El Entorno puede no funcionar bien hasta que el DNS del nuevo dominio esté configurado.
+:::
+
+SleakOps actualiza las URL de tus workloads y vuelve a desplegar los proyectos cuando se emite el certificado del nuevo dominio. Una notificación lista lo que debes actualizar a mano, como los alias, y los proyectos que no se desplegaron.
+
+## Descarga el checklist de validación
+
+El checklist te ayuda a verificar un Entorno después de un clonado o de un cambio grande. Para cada proyecto lista la rama, los workloads y sus URL, las dependencias y los grupos de variables, con enlaces a la consola.
+
+En la lista de Entornos, haz clic en **View Validation Checklist** en la columna **Actions**. Haz clic en **Download** para guardarlo como archivo Markdown.
+
+## Exporta un Entorno
+
+Guarda la estructura de un Entorno en un archivo, para usarla como punto de partida de nuevos proyectos. Abre el detalle del Entorno y haz clic en **Export**. Necesitas el rol admin o editor, y el Entorno debe estar en estado *Created* o *Error*.
+
+El archivo `.sleakops.json` incluye los proyectos con su repositorio y rama, sus workloads, el nombre y tipo de sus dependencias, y los nombres de las variables. No incluye los valores de las variables, la configuración de las dependencias ni los grupos de variables de tipo FILE.
+
+Para usar el archivo, ve a **Projects**, haz clic en el ícono **Application Catalog** y usa la tarjeta **Import project**. El catálogo se habilita por empresa.

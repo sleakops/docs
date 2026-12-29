@@ -20,7 +20,7 @@ En SleakOps, AWS EFS (Elastic File System) se utiliza principalmente para gestio
 <summary>
 ### ¿Cómo se utiliza EFS en SleakOps?
 </summary>
-En SleakOps, EFS se utiliza para los volúmenes de los Proyectos. Cada Proyecto puede tener uno o más volúmenes, que se implementan como sistemas de archivos EFS dentro del clúster EKS, proporcionando almacenamiento compartido al que pueden acceder diferentes servicios y pods.
+En SleakOps, EFS se utiliza para los volúmenes de los Proyectos. Cada Proyecto puede tener uno o más volúmenes. Cada volumen es un access point de EFS en uno de los file systems configurados en el addon EFS CSI Driver (`default`, salvo que elijas otro), y proporciona almacenamiento compartido al que pueden acceder diferentes servicios y pods.
 
 </details>
 
@@ -38,7 +38,12 @@ EFS ofrece varias ventajas, convirtiéndolo en una opción poderosa para almacen
 <summary>
 ### ¿Qué es la política de retención de EFS en SleakOps?
 </summary>
-SleakOps aplica una política de retención para los volúmenes EFS, lo que evita que se elimine un volumen EFS en AWS cuando se elimina un volumen de SleakOps. Esto garantiza la persistencia de los datos incluso si el volumen se desvincula del clúster.
+Eliges una política de retención para cada volumen:
+
+- **Delete** (por defecto): al eliminar el volumen en SleakOps se borra de AWS y todos sus datos se pierden de forma permanente.
+- **Retain**: el volumen y sus datos permanecen en AWS después de eliminarlo en SleakOps.
+
+Elige **Retain** para cualquier dato que no puedas perder.
 </details>
 
 <details>
@@ -66,4 +71,24 @@ kubectl get storageclass --all-namespaces
 ### ¿Cuándo debo usar EFS?
 </summary>
 Debes usar EFS cuando necesites un volumen que sea montado en más de un pod, por ejemplo, una aplicación ejecutándose en el clúster con dos réplicas o más.
+</details>
+
+<details>
+<summary>
+### ¿Puedo personalizar la configuración del EFS CSI Driver?
+</summary>
+Sí. Editá el addon EFS CSI Driver, activá **Enable Custom Values** y escribí el YAML que se combina con la configuración de SleakOps. Por ejemplo, para agregar una toleration al controller:
+
+```yaml
+controller:
+  tolerations:
+    - key: dedicated
+      operator: Exists
+```
+
+Consultá los [valores oficiales del Helm chart](https://github.com/kubernetes-sigs/aws-efs-csi-driver/blob/master/charts/aws-efs-csi-driver/values.yaml) para ver las claves disponibles. Los file systems se configuran en el formulario del addon, no acá.
+
+:::warning Usar con precaución
+Los Custom Values sobrescriben los defaults que SleakOps valida. Cambiar claves como `controller.serviceAccount` puede dejar al driver sin permisos. Una clave sin valor conserva el default de SleakOps.
+:::
 </details>

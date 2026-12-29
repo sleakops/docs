@@ -62,17 +62,10 @@ Al configurar cualquier workload en SleakOps (Web Service, Worker, CronJob, Job 
 - **Min/Request**: La cantidad mínima de recursos garantizada para tu workload. Kubernetes usa este valor para programar tu workload en un nodo con recursos disponibles suficientes.
 - **Max/Limit**: La cantidad máxima de recursos que tu workload puede consumir. Si tu workload excede este límite, puede ser limitado (CPU) o terminado (memoria).
 
-**Comportamiento Predeterminado de SleakOps:**
+**Cómo se completan los límites:**
 
-Cuando creas un workload y especificas valores de **Request** pero **no especificas valores de Limit**, SleakOps automáticamente establece los límites al **130% de los valores de request**.
+- **Formulario de Web Service:** cuando cambias un valor de **Request**, SleakOps establece el **Limit** correspondiente en el **130% del request**. Por ejemplo, un **CPU Request** de `1000m` pone **CPU Limit** en `1300m`, y un **Memory Request** de `512Mi` pone **Memory Limit** en `666Mi`.
+- **Formularios de creación de Worker, CronJob, Job y Hook:** los límites conservan sus valores predefinidos cuando cambias los requests. Revisa **CPU Limit** y **Memory Limit** y edítalos tú.
 
-Por ejemplo:
-- Si estableces **CPU Request** en `1000m` (1 núcleo de CPU) sin especificar un límite, SleakOps establecerá automáticamente **CPU Limit** en `1300m` (1.3 núcleos de CPU)
-- Si estableces **Memory Request** en `512Mi` sin especificar un límite, SleakOps establecerá automáticamente **Memory Limit** en `665Mi` (aproximadamente 130%)
-
-**Sobrescribir el Valor Predeterminado:**
-
-Puedes sobrescribir este límite automático del 130% estableciendo explícitamente tus propios valores de **CPU Limit** y **Memory Limit** en el formulario de configuración del workload. Cuando especificas límites personalizados, SleakOps usará tus valores en lugar del cálculo automático del 130%.
-
-Esto te da control total sobre la asignación de recursos mientras proporciona valores predeterminados sensatos para despliegues rápidos.
+Los límites son obligatorios, tanto en los formularios como en la API.
 </details>

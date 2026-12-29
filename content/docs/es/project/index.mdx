@@ -38,7 +38,7 @@ Cuando se crea un ProjectEnv, se configuran los siguientes recursos:
 - **AWS Elastic Container Registry (ECR)** para almacenar imágenes de contenedores y Helm charts.
 - Un **Namespace de Kubernetes** para gestionar servicios de forma aislada.
 - Una **Service Account** para manejar permisos y conexiones seguras con recursos de AWS.
-- Un **análisis del Dockerfile** para verificar su corrección y construir una imagen de contenedor usando Kaniko.
+- Un **análisis del Dockerfile** para verificar su corrección y construir una imagen de contenedor usando BuildKit.
 </details>
 
 <details>
@@ -52,7 +52,7 @@ Si se requieren **Docker Args** (argumentos) durante el tiempo de construcción,
 <summary>
 ### ¿Cuál es el propósito del Dockerfile en mi projecto?
 </summary>
-El **Dockerfile** define cómo tu aplicación se construye en una imagen de contenedor. Durante la creación del ProjectEnv, SleakOps analiza el Dockerfile para garantizar que esté correctamente configurado y luego construye la imagen usando **Kaniko**.
+El **Dockerfile** define cómo tu aplicación se construye en una imagen de contenedor. Durante la creación del ProjectEnv, SleakOps analiza el Dockerfile para garantizar que esté correctamente configurado y luego construye la imagen usando **BuildKit**.
 </details>    
 
 <details>
@@ -73,7 +73,7 @@ La **Service Account** maneja los permisos para recursos dentro del clúster de 
 <summary>
 ### ¿Puedo actualizar el repositorio, la rama o la ruta del Dockerfile después de crear un projecto?
 </summary>
-Solo se pueden actualizar la *Rama* y la *Ruta del Dockerfile*. Si necesitas trabajar con un *Entorno*, *Repositorio o Nombre* diferentes, deberás crear un nuevo registro.
+Puedes actualizar la *Rama* y el *Nodepool* en **General Configuration** del proyecto, y la *Ruta del Dockerfile* en **Dockerfile Settings**. Si necesitas trabajar con un *Entorno*, *Repositorio o Nombre* diferentes, deberás crear un nuevo registro.
 </details> 
     
 <details>
@@ -172,7 +172,7 @@ Las políticas personalizadas te permiten crear políticas IAM adaptadas que oto
 
 1. **Navega a la Consola IAM de AWS** en la cuenta de AWS de tu proyecto
 2. **Crea una nueva política** con los permisos específicos que requiere tu aplicación
-3. **Referencia la política** en SleakOps usando el ARN de la política
+3. **Adjunta la política** a tu proyecto en SleakOps
 
 :::tip Mejores Prácticas de Políticas
 - Sigue el principio de menor privilegio - otorga solo los permisos mínimos necesarios
@@ -180,13 +180,9 @@ Las políticas personalizadas te permiten crear políticas IAM adaptadas que oto
 - Revisa y audita regularmente los permisos de las políticas
 :::
 
-#### Referenciar Políticas Personalizadas en SleakOps
+#### Adjuntar Políticas Personalizadas en SleakOps
 
-Al configurar ProjectAccess, puedes referenciar tus políticas personalizadas proporcionando el ARN de la política:
-
-```
-arn:aws:iam::ACCOUNT_ID:policy/YourCustomPolicyName
-```
+En **Access Configuration** del proyecto (Project Settings), haz clic en **Attach more policies**, busca tu política por nombre en **Select Extra Policies**, selecciónala y luego haz clic en **Apply changes**. Ver [Configuración de Acceso a Dependencias](/docs/project/access_config).
 
 ### Políticas Gestionadas por AWS
 

@@ -22,14 +22,18 @@ import "react-medium-image-zoom/dist/styles.css";
 
 ## Introduction and Current Case
 
-Currently, all databases deployed with SleakOps have the same access configuration:
+If you only need to **read** data from outside, you don't need this tutorial: edit your PostgreSQL, MySQL, MariaDB or Aurora dependency, add a read replica and turn on its public access option (**Replica Publicly Accessible**, or **Publicly Accessible** when you edit MySQL). Except on Aurora, replicas require Automated Backup. That replica is reachable from the internet, from any address; your main database stays private.
+
+The main database of a dependency deployed with SleakOps has this access configuration:
 
 - Publicly Accessible ❌
 - Allocated in a SubnetGroup composed of "Persistence" subnets created in the SleakOps VPC.
 
-Under this configuration, there is no direct way to make the database publicly accessible, so a small workaround must be performed.
+There is no option to make the main database public, so a small workaround must be performed.
 
-**Why can't a database be made public directly?**
+SleakOps manages the database's subnet group and security groups, so a later update of the dependency can revert these manual changes or fail.
+
+**Why can't the main database be made public directly?**
 
 - A SubnetGroup of RDS cannot be edited.
 - AWS does not allow editing the SubnetGroup associated with an RDS without a VPC change. Therefore, it forces us to do it using an external VPC.
