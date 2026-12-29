@@ -32,6 +32,13 @@ Configura los recursos asignados durante el proceso de construcción:
 
 - **Build Request CPU**: Especifica la asignación de CPU para procesos de construcción (medido en millicores)
 - **Build Request Memory**: Especifica la asignación de memoria para procesos de construcción (medido en GiB)
+- **Build Storage**: Tamaño del disco de cada nodo que corre builds, de 20 a 1024 GB (20 por defecto). Auméntalo si tus builds se quedan sin espacio en disco
+
+:::info
+**Build Storage** es una configuración del Node Pool de build del clúster (`sleakops-build-arm64` o `sleakops-build-amd64`, según la arquitectura de tu proyecto). La comparten todos los proyectos del clúster que hacen build en ese Node Pool. También puedes cambiarla en la [configuración del Node Pool](/docs/cluster/nodepools/managing-nodepool).
+
+Los nodos de build nuevos usan el tamaño nuevo. Los que están corriendo mantienen el suyo hasta terminar sus builds. No puedes cambiarla mientras el clúster está apagado o actualizándose. Este campo no está disponible en clústeres importados.
+:::
 
 ### Recursos de Solicitud de Deploy
 
@@ -84,6 +91,7 @@ Si estás experimentando fallos en builds o deployments debido a restricciones d
 3. Aumenta los valores para el recurso que está causando problemas:
    - **Build Request CPU**: Aumenta si los builds son lentos o sufren throttling de CPU
    - **Build Request Memory**: Aumenta si los builds fallan con errores OOMKilled
+   - **Build Storage**: Aumenta si los builds fallan con "no space left on device"
    - **Deploy Request CPU**: Aumenta si los deployments son lentos
    - **Deploy Request Memory**: Aumenta si los deployments fallan durante el proceso
 4. Haz clic en **Save** para aplicar los cambios
