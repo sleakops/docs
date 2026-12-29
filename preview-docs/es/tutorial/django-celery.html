@@ -13,8 +13,8 @@
 
 <link rel="alternate" type="application/rss+xml" href="/preview-docs/es/changelog/rss.xml" title="SleakOps Documentation RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/preview-docs/es/changelog/atom.xml" title="SleakOps Documentation Atom Feed"><link rel="stylesheet" href="/preview-docs/es/assets/css/styles.d6e8485f.css">
-<script src="/preview-docs/es/assets/js/runtime~main.dee0ed87.js" defer="defer"></script>
-<script src="/preview-docs/es/assets/js/main.d35c514f.js" defer="defer"></script>
+<script src="/preview-docs/es/assets/js/runtime~main.584d9877.js" defer="defer"></script>
+<script src="/preview-docs/es/assets/js/main.18659b14.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -48,7 +48,7 @@
 <table><thead><tr><th><strong>Configuración</strong></th><th><strong>Descripción</strong></th></tr></thead><tbody><tr><td><strong>Project</strong></td><td>Seleccionamos el proyecto que creamos previamente, en nuestro caso &quot;example-django-celery&quot;.</td></tr><tr><td>Name</td><td>Definimos un nombre para el servicio web.</td></tr><tr><td><strong>Command</strong></td><td>Por defecto esto tomará el valor que está en el dockerfile, en nuestro caso esto está bien.</td></tr><tr><td>Port</td><td>Lo mismo que el command.</td></tr></tbody></table>
 <p>Luego seguimos en la misma página hasta la configuración del health check:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-web-service.png" alt="create-web-service-reference"></div></div>
-<p>Editamos el campo path y ponemos el endpoint de healthcheck, que en nuestro caso es &quot;/healthcheck/&quot;. Luego hacemos clic en <strong>Create Webservice</strong> al final del formulario:</p>
+<p>Activamos <strong>Activate Healthcheck Configuration</strong>, editamos el campo <strong>Path</strong> y ponemos el endpoint de healthcheck, que en nuestro caso es &quot;/healthcheck/&quot;. Luego hacemos clic en <strong>Create Webservice</strong> al final del formulario:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-web-service-2.png" alt="create-web-service-2-reference"></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="desplegar-celery-worker">Desplegar celery worker<a href="#desplegar-celery-worker" class="hash-link" aria-label="Enlace directo al Desplegar celery worker" title="Enlace directo al Desplegar celery worker" translate="no">​</a></h3>
 <p>Bueno, con esto podemos ver nuestro servicio web desplegándose. Ahora vamos a desplegar el celery. Para esto tenemos que ir a la sección workers dentro de la misma pantalla de workloads:</p>
@@ -56,7 +56,8 @@
 <p>Y hacemos clic en el botón &quot;Create&quot; para crear uno nuevo:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/click-create-worker.png" alt="click-create-worker-reference"></div></div>
 <p>En la pantalla de creación de workers tendremos que completar los siguientes campos:</p>
-<table><thead><tr><th><strong>Configuración</strong></th><th><strong>Descripción</strong></th></tr></thead><tbody><tr><td><strong>Project</strong></td><td>Seleccionar el proyecto creado previamente. En nuestro caso &quot;example-django-celery&quot;.</td></tr><tr><td>Name</td><td>Definimos el nombre que le vamos a dar al worker. En nuestro caso &quot;celery&quot;.</td></tr><tr><td><strong>Command</strong></td><td>Aquí establecemos el comando para ejecutar celery, en nuestro caso es: <code>celery -A core.celery_app worker -l INFO --concurrency 1 --max-tasks-per-child 1 --prefetch-multiplier 1 -n celery@%h --queues default,build,deployment,cluster,canvas,billing</code></td></tr></tbody></table>
+<table><thead><tr><th><strong>Configuración</strong></th><th><strong>Descripción</strong></th></tr></thead><tbody><tr><td><strong>Project</strong></td><td>Seleccionar el proyecto creado previamente. En nuestro caso &quot;example-django-celery&quot;.</td></tr><tr><td>Name</td><td>Definimos el nombre que le vamos a dar al worker. En nuestro caso &quot;celery&quot;.</td></tr><tr><td><strong>Command</strong></td><td>Aquí establecemos el comando para ejecutar celery, en nuestro caso es: <code>celery -A core.celery_app worker -l INFO --concurrency 1 --max-tasks-per-child 1 --prefetch-multiplier 1 -n celery@%h --queues default</code></td></tr></tbody></table>
+<p><code>--queues</code> debe nombrar las colas a las que tu proyecto envía tareas: cambia <code>default</code> si las tuyas son otras.</p>
 <p>Con estos campos completados, hacemos clic en <strong>Create Worker</strong> al final del formulario, ya que no necesitamos editar nada más:</p>
 <div aria-owns="rmiz-modal-" data-rmiz=""><div data-rmiz-content="not-found" style="visibility:visible"><img src="/img/quickstart/django_celery/create-worker.png" alt="create-worker-reference"></div></div>
 <p>Con esto veremos nuestro celery publicado. Ahora tenemos que configurar los hooks. Para esto vamos a la sección hooks:</p>
