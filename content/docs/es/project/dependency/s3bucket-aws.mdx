@@ -7,7 +7,7 @@ import { FiExternalLink } from "react-icons/fi";
 
 # AWS S3 Bucket
 
-SleakOps se integra perfectamente con Amazon Simple Storage Service (S3), un servicio de almacenamiento de objetos altamente duradero y seguro. Amazon S3 proporciona una solución escalable para almacenar y recuperar cualquier cantidad de datos, lo que lo convierte en una opción ideal para almacenamiento de copias de seguridad, gestión de activos y archivo de datos dentro de tus aplicaciones. Al aprovechar SleakOps para la integración con S3, puedes gestionar fácilmente tus cubos S3 y acceder a los datos almacenados directamente desde tu entorno EKS (Elastic Kubernetes Service).
+SleakOps se integra perfectamente con Amazon Simple Storage Service (S3), un servicio de almacenamiento de objetos altamente duradero y seguro. Amazon S3 proporciona una solución escalable para almacenar y recuperar cualquier cantidad de datos, lo que lo convierte en una opción ideal para almacenamiento de copias de seguridad, gestión de activos y archivo de datos dentro de tus aplicaciones. Al aprovechar SleakOps para la integración con S3, puedes gestionar fácilmente tus buckets S3 y acceder a los datos almacenados directamente desde tu entorno EKS (Elastic Kubernetes Service).
 
 ## Preguntas Frecuentes
 
@@ -26,8 +26,8 @@ Deberías usar Amazon S3 cuando necesites:
 <summary>
 ### ¿Cómo creo un backup de S3?
 </summary>
-Para crear una copia de seguridad de los datos de tu cubo S3, sigue estos pasos:
-  1. **Asegúrate de tener acceso de administrador**: Verifica que tienes acceso de administrador a la cuenta de AWS donde se encuentra el cubo S3.
+Para crear una copia de seguridad de los datos de tu bucket S3, sigue estos pasos:
+  1. **Asegúrate de tener acceso de administrador**: Verifica que tienes acceso de administrador a la cuenta de AWS donde se encuentra el bucket S3.
   2. **Instala AWS CLI**: Asegúrate de que AWS CLI esté instalado en tu máquina local. Para instrucciones de instalación, consulta la [documentación oficial de AWS CLI <FiExternalLink/>](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
   3. **Configura AWS CLI**: Asegúrate de que tus claves de acceso y secretas estén configuradas en el perfil predeterminado. Si están bajo un perfil diferente, usa ese nombre de perfil en lugar de `default` en el paso 4.
   4. **Ejecuta los comandos de copia de seguridad**:
@@ -43,21 +43,21 @@ Para crear una copia de seguridad de los datos de tu cubo S3, sigue estos pasos:
 <summary>
 ### ¿SleakOps crea Grupos de Variables para las dependencias de S3?
 </summary>
-Sí, cuando configuras un cubo S3 en SleakOps, automáticamente creará un Grupo de Variables. Contiene el ARN, el nombre y el nombre de dominio del cubo (y el dominio de CloudFront cuando CloudFront está habilitado). No contiene claves de acceso: las cargas de trabajo de tu proyecto acceden al cubo mediante permisos de IAM.
+Sí, cuando configuras un bucket S3 en SleakOps, automáticamente creará un Grupo de Variables. Contiene el ARN, el nombre y el nombre de dominio del bucket (y el dominio de CloudFront cuando CloudFront está habilitado). No contiene claves de acceso: las cargas de trabajo de tu proyecto acceden al bucket mediante permisos de IAM.
 </details>
 
 <details>
 <summary>
 ### ¿Qué es una Lista de Control de Acceso (ACL) de S3?
 </summary>
-Una Lista de Control de Acceso (ACL) de S3 define los permisos sobre quién puede acceder a tu cubo S3 y su contenido. Controla el nivel de acceso que se concede a usuarios, grupos o entidades de AWS predefinidas.  
-Puedes elegir un ACL que defina quién puede acceder al cubo y qué nivel de permiso tienen. Las opciones disponibles son:  
-- `private`: Solo el propietario del cubo tiene acceso completo. (Por defecto)
-- `public-read`: Cualquier persona puede leer los objetos en el cubo.
-- `public-read-write`: Cualquier persona puede leer y escribir en el cubo.
+Una Lista de Control de Acceso (ACL) de S3 define los permisos sobre quién puede acceder a tu bucket S3 y su contenido. Controla el nivel de acceso que se concede a usuarios, grupos o entidades de AWS predefinidas.  
+Puedes elegir un ACL que defina quién puede acceder al bucket y qué nivel de permiso tienen. Las opciones disponibles son:  
+- `private`: Solo el propietario del bucket tiene acceso completo. (Por defecto)
+- `public-read`: Cualquier persona puede leer los objetos en el bucket.
+- `public-read-write`: Cualquier persona puede leer y escribir en el bucket.
 - `aws-exec-read`: Otorga acceso de lectura a los servicios de AWS como CloudFront.
 - `authenticated-read`: Otorga acceso de lectura a usuarios autenticados de AWS.
-- `log-delivery-write`: Otorga acceso de escritura al cubo para fines de registro.
+- `log-delivery-write`: Otorga acceso de escritura al bucket para fines de registro.
 Para más detalles, consulta la [documentación de S3 ACL de AWS <FiExternalLink/>](https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html).
 </details>
 
@@ -79,7 +79,7 @@ Sí, SleakOps te permite establecer un alias personalizado (subdominio) para tu 
 <summary>
 ### ¿Qué es un encabezado personalizado en CloudFront?
 </summary>
-Los Encabezados Personalizados se agregan a las respuestas que CloudFront envía a tus visitantes (navegadores u otros clientes). No se envían a tu cubo S3.  
+Los Encabezados Personalizados se agregan a las respuestas que CloudFront envía a tus visitantes (navegadores u otros clientes). No se envían a tu bucket S3.  
 Puedes usarlos, por ejemplo, para encabezados de seguridad o de caché. Cualquiera que pida tu contenido puede leerlos, así que nunca pongas secretos en ellos.  
 ```
 custom_headers:  
@@ -88,24 +88,24 @@ custom_headers:
 ```  
 </details>
 
-## Configura tu cubo S3
+## Configura tu bucket S3
 ### 1. Agregar S3 Bucket como Dependencia
 Para integrar S3 Bucket con SleakOps:
 1. En la consola de SleakOps, ve a la sección "Dependencias"
 2. Elige "S3 Bucket" de la lista de tipos de dependencias disponibles. 
 Para más detalles, consulta [Dependencias: Integración de Bases de Datos, Caching y Servicios de Mensajería](/docs/project/dependency).
 
-### 2. Configura tu cubo S3.
-Al agregar un cubo S3 como dependencia en SleakOps, deberás configurar los siguientes atributos:
+### 2. Configura tu bucket S3.
+Al agregar un bucket S3 como dependencia en SleakOps, deberás configurar los siguientes atributos:
 
 | **Atributo** | **Descripción** |
 | --- | --- |
-| **Lista de Control de Acceso (ACL) de S3** | Especifica el nivel de acceso para el cubo S3 y su contenido. Opciones: `private`, `public-read`, `public-read-write`, `aws-exec-read`, `authenticated-read`, `log-delivery-write` |
-| **Habilitar CloudFront** | Permite habilitar Amazon CloudFront, una CDN para entregar el contenido del cubo S3 a nivel global. |
+| **Lista de Control de Acceso (ACL) de S3** | Especifica el nivel de acceso para el bucket S3 y su contenido. Opciones: `private`, `public-read`, `public-read-write`, `aws-exec-read`, `authenticated-read`, `log-delivery-write` |
+| **Habilitar CloudFront** | Permite habilitar Amazon CloudFront, una CDN para entregar el contenido del bucket S3 a nivel global. |
 | **Alias** | Etiqueta de subdominio para la distribución de CloudFront (por ejemplo, `static`), creada dentro del dominio de tu Environment. Solo letras, números, `_` y `-`. Requiere CloudFront habilitado y un proveedor en `us-east-1`. |
 | **Clase de Precio** | Define el conjunto de ubicaciones de borde globales de CloudFront utilizadas para servir contenido. Opciones: `Usar todas las ubicaciones de borde (mejor rendimiento)`, `Usar solo América del Norte`, `Europa`, `Asia`, `Medio Oriente` y `África`, `Usar solo América del Norte y Europa`. Revisa [Clase de Precios de AWS <FiExternalLink/>](https://aws.amazon.com/cloudfront/pricing/). |
 | **Encabezados Personalizados** | Encabezados que CloudFront agrega a las respuestas que envía a los visitantes. Cualquiera puede leerlos. - Clave: La clave del encabezado, como `X-Custom-Header`. - Valor: El valor que deseas asignar al encabezado, como `MyCustomValue`. |
-| **Sobrescribir** | Especifica si el encabezado reemplaza a uno del mismo nombre en la respuesta del cubo S3. |
+| **Sobrescribir** | Especifica si el encabezado reemplaza a uno del mismo nombre en la respuesta del bucket S3. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img
