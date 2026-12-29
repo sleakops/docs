@@ -6,7 +6,7 @@
  * 1. Links like `/cluster/*` → `/docs/cluster/*` (add /docs prefix)
  * 2. Links ending in `/index` or `/index.mdx` → remove index
  * 3. Links with `.mdx` extension → remove extension
- * 4. Relative links like `./extra_templates` in wrong context
+ * 4. Relative links like `./some-page` in wrong context
  *
  * Usage: node fix_links.js
  */
