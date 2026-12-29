@@ -46,7 +46,9 @@ SleakOps almacena de forma segura los Vargroups como secretos de Kubernetes dent
 ### ¿Puedo eliminar un Variable Group?
 
 </summary>
-Sí, los Vargroups se pueden eliminar o actualizar según sea necesario. Sin embargo, ten cuidado al eliminarlos, ya que puede interrumpir tu aplicación.
+Sí, los Vargroups se pueden eliminar o actualizar según sea necesario. Sin embargo, ten cuidado al eliminarlos, ya que puede interrumpir tu aplicación: SleakOps despliega de inmediato el proyecto sin esas variables, y también los proyectos en los que el grupo estaba replicado.
+
+Un Variable Group creado por una dependencia no se puede eliminar por separado: se elimina cuando eliminas la dependencia.
 </details>
 
 <details>
@@ -77,7 +79,7 @@ Sí, es posible. Aunque las variables de entorno globales afectan a todos los de
 Si existen claves duplicadas en diferentes Vargroups:
 
 - Si la clave existe tanto en un Vargroup global como en uno con Ámbito de Servicio, el valor del Vargroup con Ámbito de Servicio tiene prioridad.
-- Si dos Vargroups globales tienen la misma clave, se usará el más recientemente creado.
+- Si dos Vargroups globales tienen la misma clave, no está garantizado cuál se usa: define cada clave en un solo Vargroup global.
 </details>
 
 <details>
@@ -88,7 +90,7 @@ Si existen claves duplicadas en diferentes Vargroups:
 </summary>
 
 - **ENV**: Las variables se inyectan como variables de entorno en los contenedores de tu workload. Cada par clave-valor se convierte en una variable de entorno accesible en tiempo de ejecución.
-- **FILE**: Las variables se montan como archivos dentro de los contenedores de tu workload. Cada par clave-valor crea un archivo en el mount path configurado. El nombre del Vargroup se convierte en un subdirectorio, cada clave en un nombre de archivo y cada valor en el contenido del archivo.
+- **FILE**: Las variables se montan como archivos dentro de los contenedores de tu workload. Cada par clave-valor crea un archivo en el mount path configurado. Cada clave se convierte en un nombre de archivo y cada valor en el contenido del archivo.
 
 </details>
 
@@ -100,6 +102,8 @@ Si existen claves duplicadas en diferentes Vargroups:
 </summary>
 
 La opción **Replicate To** te permite seleccionar entornos de proyecto adicionales donde también se creará el Secret de Kubernetes del Vargroup. Esto hace que las variables estén disponibles en múltiples namespaces sin necesidad de recrear el Vargroup manualmente en cada entorno.
+
+Solo puedes seleccionar proyectos que corren en el mismo clúster, y solo para un Vargroup global: un Vargroup limitado a un workload no se puede replicar.
 
 </details>
 
@@ -126,14 +130,16 @@ Completa los siguientes atributos para crear un nuevo Vargroup:
 | **Servicio** | Un microservicio o componente dentro del proyecto. Si se selecciona, el Vargroup está limitado a él; si no, al seleccionar global estará accesible dentro del namespace. |
 | **Nombre** | Un identificador único para el Vargroup, utilizado para diferenciarlo dentro del proyecto. Debe ser descriptivo del propósito del grupo. |
 | **Desplegar** | Habilita esta opción si deseas que SleakOps publique y despliegue automáticamente tu servicio en el proyecto. |
-| **Replicar en** | Opcional. Selecciona entornos de proyecto adicionales donde también se creará el Secret de Kubernetes de este Vargroup, haciendo que sus variables estén disponibles en múltiples namespaces. |
+| **Replicar en** | Opcional. Selecciona entornos de proyecto adicionales donde también se creará el Secret de Kubernetes de este Vargroup, haciendo que sus variables estén disponibles en múltiples namespaces. Solo puedes seleccionar proyectos del mismo clúster. |
 
 :::info
-Si eliges agregar el argumento usando la opción de texto: Cada argumento debe agregarse en una nueva línea, separada por un signo de igual (`=`), sin espacios adicionales.
+Si eliges agregar el argumento usando la opción de texto: Cada argumento debe agregarse en una nueva línea, separada por un signo de igual (`=`).
 
+```
 NOMBRE_ARGUMENTO=VALOR
 ARGUMENTO_DOS=VALOR
 ARGUMENTO_UNO=VALOR
+```
 :::
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -163,17 +169,20 @@ Selecciona **ENV** para inyectar las variables como variables de entorno en los 
 
 #### FILE — Archivos de Configuración Montados
 
-Selecciona **FILE** para montar las variables como archivos dentro de los contenedores de tu workload. Al usar este tipo, también debes proporcionar un **Mount Path** — el directorio donde se montarán los archivos.
+Selecciona **FILE** para montar las variables como archivos dentro de los contenedores de tu workload. Al usar este tipo, también debes proporcionar un **Mount Path** — el directorio donde se montarán los archivos. Debe empezar con `/`, y cada Vargroup del proyecto necesita uno distinto.
 
 Cada par clave-valor crea un archivo siguiendo esta estructura:
 
 - El **Mount Path** es el directorio base (ej. `/nginx/`).
-- El **nombre del Vargroup** se convierte en un subdirectorio dentro de él (ej. `my-config`).
 - Cada **Clave** se convierte en el nombre del archivo (ej. `nginx.conf`).
 - Cada **Valor** se convierte en el contenido del archivo.
 
 :::info
-**Ejemplo:** con Mount Path `/nginx/`, nombre de Vargroup `my-config` y una clave `nginx.conf`, el archivo se montará en `/nginx/my-config/nginx.conf` con el valor como contenido.
+**Ejemplo:** con Mount Path `/nginx/` y una clave `nginx.conf`, el archivo se montará en `/nginx/nginx.conf` con el valor como contenido.
+:::
+
+:::warning
+El directorio montado reemplaza al de tu imagen: los archivos que ya existan en el Mount Path quedan ocultos. Usa un directorio dedicado a estos archivos.
 :::
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -183,3 +192,7 @@ Cada par clave-valor crea un archivo siguiendo esta estructura:
     style={{maxHeight: '700px' }} 
 />
 </Zoom>
+
+#### Límites de los valores
+
+Cada valor, de cualquiera de los dos tipos, puede ocupar hasta 4096 bytes en UTF-8 (un carácter no ASCII ocupa más de un byte) y no puede contener secuencias `{{ ... }}`.

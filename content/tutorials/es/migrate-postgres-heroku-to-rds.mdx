@@ -52,11 +52,11 @@ Conectate a la terminal del Pod creado por el Job (por ejemplo, desde Lens).
 
 ### Paso 3 — Ejecutar la migración inicial
 
-Configurá las URLs de conexión origen y destino, y ejecutá `pgcopydb clone`:
+Configurá las URLs de conexión origen y destino, y ejecutá `pgcopydb clone`. Las variables `POSTGRESQL_*` vienen del Var Group de tu Dependency RDS y están disponibles en el Pod cuando el Job pertenece al mismo Project que la Dependency. Son los nombres por defecto: si las renombraste, usá los tuyos.
 
 ```bash
 export PG_SOURCE_URL="postgres://user:pass@host:5432/dbname"
-export PG_TARGET_URL="postgres://${USERNAME}:${PASSWORD}@${ADDRESS}:5432/${NAME}?sslmode=require&keepalives=1&keepalives_idle=30"
+export PG_TARGET_URL="postgres://${POSTGRESQL_USERNAME}:${POSTGRESQL_PASSWORD}@${POSTGRESQL_ADDRESS}:5432/${POSTGRESQL_NAME}?sslmode=require&keepalives=1&keepalives_idle=30"
 
 pgcopydb clone \
   --source "$PG_SOURCE_URL" \

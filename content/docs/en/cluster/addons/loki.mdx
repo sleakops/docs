@@ -13,6 +13,10 @@ import { FiExternalLink } from "react-icons/fi";
 Introduction
 [Loki <FiExternalLink/>](https://grafana.com/oss/loki/) is an Addon that enables you to store and query logs from the containers deployed inside the cluster. Loki depends on [Grafana <FiExternalLink/>](/docs/cluster/addons/grafana) as Sleakops uses it as log viewer. It is a crucial tool for troubleshooting as it can store logs of everything inside the cluster which is useful for root cause analysis of problems in your applications or from any resource allocated inside the cluster.
 
+:::info
+The Loki addon you can install is **Lokiv2**, which collects logs with [Grafana Alloy <FiExternalLink/>](https://grafana.com/docs/alloy/latest/). The addon named Loki, which uses Promtail, is deprecated and can't be installed.
+:::
+
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
     src="/img/cluster/addons/loki/loki-log-explorer.png"
@@ -27,8 +31,8 @@ Introduction
 ### Which dashboards allow me to read logs?
 </summary>
 At this moment, Sleakops provide two dashboard to consult the logs that were recollected by Loki.
-- Log Explorer: It's a simple dashboard that allows you to filter by Namespace, Pod, Container and Stream where you can choose between 'stdout' and 'stderr'. It also allows you to search expressions through the 'Search Query' field above.
-- Container Log Dashboard: Similar to the previous but is more close to a Logs Dashboard that lets you analyze more complex cases that you might need. It's slower as it required more processing and for general querying it will not be needed.
+- Log Explorer V2: It's a simple dashboard that allows you to filter by Namespace, Service, Pod, Container and Stream where you can choose between 'stdout' and 'stderr'. It also allows you to search expressions through the 'Search Query' field above.
+- Container Log Dashboard V2: Similar to the previous but is more close to a Logs Dashboard that lets you analyze more complex cases that you might need. It's slower as it required more processing and for general querying it will not be needed.
 </details>
 
 
@@ -57,12 +61,12 @@ SleakOps allows you to modify the processing capacity of the deployed Loki throu
 <summary>
 ### How does Loki capture and store logs?
 </summary>
-Loki collects logs from each Node of the cluster and therefore, from every container that it's running on it. In order to achieve this, SleakOps uses Promtail that is the default log Collector for Loki, for that reason, every Node of the cluster will have a Promtail instance deployed on it that is in charge of scrapping and pushing them to the Loki write instance that after a certain period of time pushes it to the S3 for long-term storage.
+Loki collects logs from each Node of the cluster and therefore, from every container that it's running on it. In order to achieve this, SleakOps uses Grafana Alloy as the log collector, for that reason, every Node of the cluster will have an Alloy instance deployed on it that is in charge of scrapping and pushing them to the Loki write instance that after a certain period of time pushes it to the S3 for long-term storage.
 </details>
 
 <details>
 <summary>
 ### How is the log collection process?
 </summary>
-The log collector, Promtail, collects and streams to Loki all the logs output through 'stdout' or 'stderr' from each running container in the cluster
+The log collector, Grafana Alloy, collects and streams to Loki all the logs output through 'stdout' or 'stderr' from each running container in the cluster
 </details>

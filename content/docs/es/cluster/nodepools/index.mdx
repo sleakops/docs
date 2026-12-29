@@ -11,10 +11,10 @@ Todos los nodos en un Node Pool están configurados de manera idéntica, lo que 
 
 Cuando se crea un clúster en SleakOps, se genera un conjunto de Node Pools basado en el tipo de arquitectura que seleccionaste durante la configuración del clúster.
 
-- **sleakops-build-arm64 & sleakops-build-amd64:** Node Pools predeterminados para ejecutar correctamente tus builds. Solo puedes cambiar su AMI, y no se pueden eliminar.
-- **sleakops-core:** Garantiza la escalabilidad de los componentes críticos y los complementos del clúster. Puedes editar su CPU y memoria máximas, sus tipos de capacidad (Spot y On-Demand, o solo On-Demand) y su AMI. SleakOps gestiona el resto de su configuración, y no se puede eliminar.
-- **ondemand-arm/amd:** Listos para que los uses.
-- **spot-arm/amd:** Listos para que los uses.
+- **sleakops-build-arm64 & sleakops-build-amd64:** Node Pools predeterminados para ejecutar correctamente tus builds. No se pueden eliminar. En los clústeres creados por SleakOps, solo puedes cambiar su AMI (botón **Edit AMI**).
+- **sleakops-core:** Garantiza la escalabilidad de los componentes críticos y los complementos del clúster. Puedes editar su CPU y memoria máximas, sus tipos de capacidad (Spot y On-Demand, o solo On-Demand) y, en los clústeres creados por SleakOps, su AMI. SleakOps gestiona el resto de su configuración, y no se puede eliminar.
+- **ondemand-arm64** o **ondemand-amd64:** Se crean para la arquitectura que elijas al crear el clúster. Listos para que los uses.
+- **spot-arm64** o **spot-amd64:** Se crean para la arquitectura que elijas al crear el clúster. Listos para que los uses.
 
 :::warning
 No elimines manualmente los siguientes Node Pools: sleakops-build-arm64, sleakops-build-amd64, sleakops-core.
@@ -33,10 +33,7 @@ No elimines manualmente los siguientes Node Pools: sleakops-build-arm64, sleakop
 <summary>
 ### ¿Cuáles son los diferentes tipos de Node Pools?
 </summary>
-- **Reserved:** Son instancias a las que te comprometes a usar por un período específico (1 o 3 años) a cambio de ahorros significativos en costos (hasta 75% menos que el precio On-Demand). Proporcionan el mejor precio con compromiso y son ideales para:
-    - **Cargas de Trabajo Predecibles:** Aplicaciones con patrones de uso estables y predecibles que pueden beneficiarse de un compromiso a largo plazo.
-    - **Entornos de Producción:** Aplicaciones críticas que requieren capacidad garantizada y optimización de costos.
-    - **Optimización de Costos:** Cargas de trabajo donde puedes comprometerte al uso por períodos extendidos para maximizar los ahorros.
+- **Reserved:** apunta a las Capacity Reservations de EC2, es decir, capacidad que reservaste en AWS. Los node pools no usan tus reservas automáticamente: contáctanos antes de pagar una, para ayudarte a conectarla. Selecciona esta opción junto con Spot u On-Demand, nunca sola.
 
 - **Spot:** Son instancias que aprovechan la capacidad sobrante en los centros de datos del proveedor de la nube. Están disponibles con un descuento significativo en comparación con las instancias On-Demand, pero conllevan el riesgo de ser terminadas si el proveedor necesita la capacidad de nuevo. Son ideales para:
     - **Aplicaciones Sin Estado:** Adecuadas para cargas de trabajo que pueden tolerar interrupciones, como trabajos de procesamiento por lotes, entornos de prueba y computación distribuida.
@@ -46,7 +43,7 @@ No elimines manualmente los siguientes Node Pools: sleakops-build-arm64, sleakop
     - **Tareas Críticas:** Aplicaciones que requieren tiempo de actividad constante, como bases de datos, sistemas financieros u otros servicios críticos.
     - **Tareas de Larga Duración:** Tareas que no pueden interrumpirse sin consecuencias significativas.
 
-**Orden de Prioridad:** Cuando seleccionas múltiples tipos de nodos, el sistema los priorizará automáticamente en el siguiente orden para optimizar costos: **Reserved** (mejor precio con compromiso) → **Spot** (mejor precio sin compromiso) → **On-Demand** (precio más alto pero más flexible).
+**Orden de Prioridad:** Cuando seleccionas múltiples tipos de nodos, el sistema los priorizará automáticamente en el siguiente orden para optimizar costos: **Reserved** (solo cuando hay una reserva de capacidad conectada al node pool) → **Spot** (mejor precio sin compromiso) → **On-Demand** (precio más alto pero más flexible).
 
 Para obtener orientación detallada sobre cómo elegir los tipos de instancias correctos y evaluar la compatibilidad de aplicaciones, consulta [Tipos de Instancias y Manejo de Nodos](/docs/cluster/nodepools/instance-types).
 </details>
@@ -62,11 +59,7 @@ El plan base de SleakOps te permite tener tres Node Pools adicionales, además d
 <summary>
 ### ¿Puedo convertir un Node Pool Spot en uno On-Demand y viceversa?
 </summary>
-No puedes convertir directamente un Node Pool Spot en uno On-Demand o viceversa, pero puedes lograr el resultado deseado siguiendo una serie de pasos en SleakOps. Así es como puedes hacer la transición entre tipos de Node Pools:
-
-1. Crea un Node Pool del nuevo tipo deseado. 
-2. Actualiza tus Workloads y proyectos para que se ejecuten en el nuevo Node Pool. 
-3. Elimina el Node Pool anterior si ya no es necesario.
+Sí. Haz clic en el botón **Edit** de la tarjeta del Node Pool, cambia **Node Type** y haz clic en **Save**. El cambio puede provocar una rotación de nodos, que puede afectar temporalmente tus Workloads. Esto aplica a los Node Pools que gestionas tú; para `sleakops-core` y los Node Pools de build, mira más arriba.
 </details>
 
 <details>

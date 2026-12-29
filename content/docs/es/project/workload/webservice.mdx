@@ -40,14 +40,14 @@ El código de éxito predeterminado es el 200, que indica que el servicio está 
 <summary>
 ### ¿Qué pasa si mi verificación de salud falla repetidamente?
 </summary>
-Si la verificación de salud falla de manera consecutiva y alcanza el umbral de fallos (el valor predeterminado es 60), el servicio se marcará como no saludable, y Kubernetes podría reiniciar o terminar la instancia del servicio para intentar una recuperación.
+Si la verificación de salud falla de manera consecutiva y alcanza el umbral de fallos (el valor predeterminado es 60), esa instancia se marca como no lista y deja de recibir tráfico hasta que la verificación vuelva a pasar. La verificación de salud no la reinicia.
 </details>
 
 <details>
 <summary>
 ### ¿Cómo puedo configurar la memoria y los ajustes de CPU para mi Web Service?
 </summary>
-Puedes configurar la asignación de recursos para tu Web Service en el **Paso 5: Finalizar la configuración** al crear o actualizar el servicio:
+Puedes configurar la asignación de recursos para tu Web Service en la sección **Resource Set** al crear o actualizar el servicio:
 
 - **CPU Request**: Los recursos mínimos de CPU garantizados para cada instancia
 - **CPU Limit**: Los recursos máximos de CPU que cada instancia puede usar
@@ -56,13 +56,13 @@ Puedes configurar la asignación de recursos para tu Web Service en el **Paso 5:
 
 **Importante - Comportamiento Predeterminado de SleakOps:**
 
-Si especificas valores de **Request** pero dejas los campos de **Limit** vacíos, SleakOps automáticamente establece los límites al **130% de los valores de request**.
+Cuando cambias un valor de **Request** en el formulario del Web Service, SleakOps establece el **Limit** correspondiente en el **130% del request**. Los límites son obligatorios, así que no los dejes vacíos.
 
 Por ejemplo:
 - **CPU Request** = `1000m` → **CPU Limit** se convierte automáticamente en `1300m`
-- **Memory Request** = `512Mi` → **Memory Limit** se convierte automáticamente en `665Mi`
+- **Memory Request** = `512Mi` → **Memory Limit** se convierte automáticamente en `666Mi`
 
-Para sobrescribir este valor predeterminado y establecer límites personalizados, simplemente especifica tus propios valores de **CPU Limit** y **Memory Limit** en el formulario de configuración. Se usarán tus valores personalizados en lugar del cálculo automático del 130%.
+Para establecer límites personalizados, edita **CPU Limit** y **Memory Limit** después de definir los requests: al cambiar un request se recalcula su límite.
 </details>
 
 <details>
@@ -90,7 +90,7 @@ El **terminationGracePeriod** es una configuración de Kubernetes que define cu�
 
 **Cómo funciona:** Cuando Kubernetes necesita detener tu contenedor (durante un despliegue, un evento de escalado o un apagado), primero envía una señal **SIGTERM** a tu proceso y luego espera la cantidad de segundos definida por `terminationGracePeriod` antes de matar forzosamente el contenedor. La mayoría de los frameworks con los que construimos aplicaciones manejan SIGTERM automáticamente, pero si tenés algo personalizado, asegurate de que tu aplicación escuche SIGTERM y cierre correctamente todas sus conexiones y procesos en curso — de lo contrario, Kubernetes puede matar el contenedor mientras una operación está a medias.
 
-**Valor predeterminado:** 30 segundos
+**Valor predeterminado:** el formulario viene con 120 segundos
 
 **Cuándo ajustarlo:**
 - Auméntalo si tu servicio necesita más tiempo para completar tareas de larga duración durante el apagado.
@@ -99,14 +99,15 @@ El **terminationGracePeriod** es una configuración de Kubernetes que define cu�
 
 **Cómo configurarlo en SleakOps:**
 
-Al crear o actualizar un Web Service, puedes configurar el **terminationGracePeriod** en el **Paso 4: Ajustes del servicio**. Este campo te permite especificar el número de segundos que Kubernetes debe esperar antes de detener forzosamente tu servicio.
+Al crear o actualizar un Web Service, puedes configurar este valor en el campo **Grace Period**, dentro de **Advanced** en la sección **Service Settings**. Este campo te permite especificar el número de segundos que Kubernetes debe esperar antes de detener forzosamente tu servicio.
 
-**A través de Chart Templates:**
+**A través de los values globales del Project:**
 
-También puedes configurar este valor a través de Chart Templates añadiéndolo a tus values:
+También puedes configurar este valor en **Project → Settings → Chart Configuration** (se habilita por empresa), en el editor de **Values** de la sección **Extends Values**. Anídalo bajo la clave de tu Web Service: su nombre con los guiones reemplazados por guiones bajos (ver [Values globales del Project](/docs/project/workload/values#values-globales-del-project)).
 
 ```yaml
-terminationGracePeriodSeconds: 60  # Esperar 60 segundos antes de la terminación forzada
+my_web_service:
+  terminationGracePeriodSeconds: 60  # Esperar 60 segundos antes de la terminación forzada
 ```
 
 Esto le da a tu aplicación tiempo suficiente para manejar procedimientos de apagado ordenado, asegurando la integridad de los datos y una mejor experiencia de usuario durante actualizaciones u operaciones de escalado.
@@ -116,9 +117,9 @@ Esto le da a tu aplicación tiempo suficiente para manejar procedimientos de apa
 <summary>
 ### Como puedo desplegar mi sitio web estatico?
 </summary>
-SleakOps soporta sitios estáticos de forma nativa: crea un Project con el build method **Static site** y la plataforma compila tu frontend y lo sirve desde S3 a través de CloudFront en tu propio dominio — ver [Sitio Estático](/docs/project/workload/static). Requiere la feature `static` en tu suscripción.
+SleakOps soporta sitios estáticos de forma nativa: crea un Project con el build method **Static site** y la plataforma compila tu frontend y lo sirve desde S3 a través de CloudFront en tu propio dominio — ver [Sitio Estático](/docs/project/workload/static). Los sitios estáticos se habilitan por empresa.
 
-Sin esa feature, todavía puedes desplegar un sitio estático como un Web Service normal, contenedorizándolo con un servidor web como Nginx. A continuación, se muestra un ejemplo sencillo de un Dockerfile y su correspondiente nginx.conf para servir tu contenido estático.
+Si no están habilitados para tu empresa, todavía puedes desplegar un sitio estático como un Web Service normal, contenedorizándolo con un servidor web como Nginx. A continuación, se muestra un ejemplo sencillo de un Dockerfile y su correspondiente nginx.conf para servir tu contenido estático.
 
 ```
 FROM node:20.11.0-alpine AS base
@@ -191,16 +192,16 @@ En el _Panel izquierdo_, accede a _Workloads_. Luego selecciona la pestaña _Ser
 </Zoom>
 
 ### 2. Selecciona un Proyecto y un Nombre para el Web Service
-Comienza con la información básica, completa estos atributos y haz clic en Siguiente para continuar.
+El formulario de creación es una sola página con secciones numeradas y se envía una única vez con **Create Webservice**, al final. Comienza con la información básica.
 
 | **Atributo** | **Descripción** |
 | --- | --- |
 | **Nombre** | Identifica tu Web Service. |
 | **Proyecto** | Selecciona entre los proyectos existentes. |
-| **Comando** | El comando que ejecuta el servicio. |
+| **Comando** | El comando que ejecuta el servicio. Hasta 4096 caracteres. |
 | **Puerto** | El número de puerto donde se ejecuta el servicio. Predeterminado: `8000` |
 
-Una vez completados estos atributos, haz clic en el botón _Siguiente_ para continuar.
+Una vez completados estos atributos, continúa con la siguiente sección.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img
@@ -210,7 +211,7 @@ Una vez completados estos atributos, haz clic en el botón _Siguiente_ para cont
 </Zoom>
 
 ### 3. Define la conexión
-Selecciona cómo será tu conexión y haz clic en _Siguiente_.
+Selecciona cómo será tu conexión.
 
 | **Atributo** | **Descripción** |
 | --- | --- |
@@ -239,13 +240,13 @@ Verás los siguientes atributos para especificar las condiciones.
 | **Ruta** | La ruta donde Kubernetes verifica si el Web Service está operativo. Predeterminado: `/` |
 | **Código de Éxito** | El código HTTP de éxito que indica la salud del servicio. Predeterminado: `200`. |
 | **Retraso Inicial en Segundos** | Número de segundos después del inicio antes de que comiencen las verificaciones de salud. Predeterminado: `10`. |
-| **Segundos de Tiempo de Espera** | Número de segundos después del inicio antes de que comiencen las verificaciones de salud. Predeterminado: `1`. |
+| **Segundos de Tiempo de Espera** | Número de segundos que cada verificación de salud espera una respuesta antes de contarse como fallida. Predeterminado: `1`. |
 | **Segundos entre cada Verificación** | Intervalo (en segundos) entre cada prueba de verificación de salud. Predeterminado: `5`. |
 | **Umbral de Éxitos** | Número mínimo de éxitos consecutivos requeridos para que la prueba se considere exitosa después de fallar. Predeterminado: `1`. |
 | **Umbral de Fallos** | Número de fallos consecutivos antes de que la prueba se considere fallida. Predeterminado: `60`. |
-| **terminationGracePeriod** | Tiempo en segundos que Kubernetes espera para el apagado ordenado antes de terminar forzosamente el servicio. Predeterminado: `30`.  |
+| **Grace Period** | Tiempo en segundos que Kubernetes espera para el apagado ordenado antes de terminar forzosamente el servicio. Está dentro de **Advanced**. Predeterminado en el formulario: `120`.  |
 
-Una vez completados estos atributos, haz clic en el botón Siguiente para continuar con el siguiente paso.
+Una vez completados estos atributos, continúa con la siguiente sección.
 
 ### 5. Finalizar la configuración
 Este paso describe los atributos clave para configurar los recursos de un Servicio Web en SleakOps, permitiendo una gestión flexible de CPU, memoria y comportamientos de escalado.

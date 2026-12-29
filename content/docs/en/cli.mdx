@@ -14,7 +14,7 @@ import TabItem from '@theme/TabItem';
 ## Streamline CI/CD with SleakOps CLI
 
 SleakOps CLI is a Python package designed to simplify your CI/CD workflows.
-With just two straightforward subcommands, you can effortlessly create builds and deploy your applications, ensuring a smooth and efficient development process.
+With its two main subcommands, `build` and `deploy`, you can effortlessly create builds and deploy your applications, ensuring a smooth and efficient development process.
 To get started, simply install SleakOps using pip:
 
 ```plain
@@ -24,7 +24,7 @@ pip install sleakops
 ### 1. Authentication
 
 To authenticate with the SleakOps CLI, you need an API_KEY. You can obtain this key from the [console <FiExternalLink/>](https://console.sleakops.com/settings/apikey) by clicking on Generate API-Key.
-Each company is allowed to have only one active API_KEY at a time. If you request a new API_KEY, the old one will be automatically revoked. The page shows the company keys and who generated them.
+A company can have up to two active API keys; with two, the **Generate API-Key** button is disabled. Generating a new key does not revoke the old one. To rotate a key, for example if it leaked, generate the new one and then revoke the old one yourself with the remove icon on its row (**Confirm API Key Revocation**): until you do, the old key keeps working. The page shows the company keys and who generated them.
 
 Once you have your API_KEY, you can use it as an argument when running SleakOps commands or set it as an environment variable named SLEAKOPS_KEY.
 
@@ -53,7 +53,17 @@ Besides, you might add a **commit** to build a previous commit, a **tag** for th
 
 You can also choose whether the command **waits** for the build to finish.
 
-You can set a **timeout** (in minutes) for a build. This is the build's maximum lifetime on the backend: if the build runs longer, SleakOps stops it and marks it as failed, so a stuck build can't hang forever. It defaults to **180 minutes**, and every build is bounded even if you don't pass it. When you also use **wait**, `--timeout` caps how long the CLI watches the build too. The CLI's default can be set through the `BUILD_TIMEOUT_MINUTES` environment variable.
+:::tip DockerArgs from the CLI
+You can also set DockerArgs when you build with the SleakOps CLI. Use the `--docker-args` option to pass build arguments from the command line:
+
+```bash
+sleakops build -p myproject -b main --docker-args "ARG1=value1,ARG2=value2"
+```
+
+This is especially useful in CI/CD pipelines that pass different arguments depending on the environment or build context.
+:::
+
+You can set a **timeout** (in minutes) for a build. This is the build's maximum lifetime on the backend: if the build runs longer, SleakOps stops it and marks it as failed, so a stuck build can't hang forever. It defaults to **180 minutes**, and every build is bounded even if you don't pass it. The build step of a Dockerfile build also has its own limit, **60 minutes** by default, which `--timeout` doesn't raise. When you also use **wait**, `--timeout` caps how long the CLI watches the build too. The CLI's default can be set through the `BUILD_TIMEOUT_MINUTES` environment variable.
 
 | **Option**              | **Description**                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |

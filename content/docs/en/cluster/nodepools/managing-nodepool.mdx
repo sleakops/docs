@@ -13,13 +13,13 @@ Here you will find:
 
 :::info
 
-Remember that build node pools can't be deleted, and that the AMI is the only setting you can change on them.
+Remember that build node pools can’t be deleted. On clusters created by SleakOps, you can only change their AMI (**Edit AMI** button).
 
 :::
 
 ### 1. Access your cluster’s settings to access the Node Pools section
 
-From the *Cluster Listing*, select a node pool and access the *Setting* option. Then, click on the *Node Pools* box.
+From the *Cluster Listing*, find your cluster and click its **Settings** button. Then, click on the *Node Pools* box.
 
 ### 2. Select the Node Pool 
 
@@ -35,7 +35,7 @@ From the *Cluster Listing*, select a node pool and access the *Setting* option. 
 
 ### 1. Click the setting button at the top right of the node pool card
 
-Update the parameters into the modal and click on *Save*.
+On the **Editing Node Pool** page, update the parameters and click **Save**.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
@@ -43,6 +43,10 @@ Update the parameters into the modal and click on *Save*.
     alt="cluster-nodepool-modifying"
   />
 </Zoom>
+
+:::info
+SleakOps rejects the change if the new CPU or memory is lower than what the workloads of its projects need. You can't create or edit node pools while the cluster is off, or being created or updated.
+:::
 
 ## Changing the AMI of your nodes
 
@@ -90,3 +94,10 @@ These fields aren't available on imported clusters or imported node pools.
     <p>Click on Delete to confirm and trigger the action on SleakOps.</p>
   </div>
 </div>
+
+You can't delete a node pool when:
+
+- A project uses it. Change the node pool of that project first, in its settings.
+- It is the last one of the cluster, not counting the build node pools.
+- It was imported from the cluster.
+- The cluster is off.

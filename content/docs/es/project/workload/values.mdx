@@ -22,10 +22,12 @@ Los values se mergean nivel por nivel (deep merge) al momento del deploy. Cada n
 Los niveles 2 y 3 son persistentes: aplican a todos los deployments siguientes hasta que los cambies.
 
 :::info Merge de listas
-A diferencia de Helm puro, el merge entre niveles **combina las listas** en lugar de reemplazarlas — un override que redefine una lista suma entradas a las generadas en vez de descartarlas.
+A diferencia de Helm puro, el merge entre niveles **combina las listas** en lugar de reemplazarlas — un override que redefine una lista suma entradas a las generadas en vez de descartarlas. La excepción es `command`: su orden importa, así que tu lista reemplaza a la generada.
 :::
 
 ## El tab Values del Workload
+
+La vista **Advanced**, con su override del workload, se habilita por empresa, igual que la **Chart Configuration** (nivel 2). Si no las ves, consulta con tu contacto de SleakOps.
 
 Abre un Workload, cambia a **Advanced** y selecciona el tab **Values**:
 
@@ -56,7 +58,7 @@ En el ejemplo de arriba, `resources.limits.memory` se genera como `1331Mi`, sube
 
 ## Values globales del Project
 
-Los overrides a nivel Project viven en **Project → Settings → Chart Configuration**, en el editor de **Values** de la sección **Extends Values**. Esa sección solo contiene values: los recursos custom de Kubernetes se administran como [Manifests](/docs/project/workload/manifests). Guarda con **Apply changes**. Anida las claves bajo el nombre del Workload (o bajo `global:` para values de todo el chart):
+Los overrides a nivel Project viven en **Project → Settings → Chart Configuration**, en el editor de **Values** de la sección **Extends Values**. Esa sección solo contiene values: los recursos custom de Kubernetes se administran como [Manifests](/docs/project/workload/manifests). Guarda con **Apply changes**. Anida las claves bajo la clave del Workload (o bajo `global:` para values de todo el chart). La clave es el nombre del Workload con los guiones reemplazados por guiones bajos (`back-office` pasa a `back_office`); en los CronJobs además va en minúsculas, y los nombres largos se acortan. Una clave que no coincide no tiene efecto:
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img

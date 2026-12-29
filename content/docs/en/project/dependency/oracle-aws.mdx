@@ -45,18 +45,14 @@ SleakOps facilitates the integration of Oracle databases through Amazon RDS (Rel
   <summary>
     ### Can I change the Oracle version after the database is deployed?
   </summary>
-  No, the database engine version cannot be changed after deployment. You would
-  need to create a new Oracle instance with the desired version and migrate your
-  data. Or change it manually into the AWS Console.
+  Yes. Edit the dependency and pick a newer version in **Database Engine Version**. The upgrade can involve downtime, and you can't go back to an older version, so make a backup and try it in a non-production environment first.
 </details>
 
 <details>
   <summary>
     ### What happens if I need more storage for my Oracle database?
   </summary>
-  You can adjust the storage size when configuring your database. If you need
-  more storage after deployment, you can scale modifying the settings in AWS as
-  at the moment SleakOps does not support it.
+  You can adjust the storage size when configuring your database. If you need more storage after deployment, edit the dependency and increase **Database Storage** (up to 6144 GB). Storage can't be reduced. Make the change in SleakOps, not in the AWS Console.
 </details>
 
 <details>
@@ -143,10 +139,10 @@ Here the parameters that SleakOps allows you to customize during the creation:
 
 | **Attribute**               | **Description**                                                                                                                                                                                                                                             |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Database Engine Version** | Select the specific version of the Oracle database engine you wish to use. This ensures compatibility with your application requirements. Example: `19.0.0.0.ru-2024-01.rur-2024-01.r1`                                                                     |
-| **Database Instance Class** | Define the instance class that specifies the hardware configuration for your Oracle database. This controls CPU, memory, and network performance. Example: `db.m6g.large`, `db.t3.medium`. See [AWS detail](https://aws.amazon.com/es/rds/instance-types/). |
+| **Database Engine Version** | Select the specific version of the Oracle database engine you wish to use. This ensures compatibility with your application requirements. Example: `19.0.0.0.ru-2025-07.rur-2025-07.r1`, `21.0.0.0.ru-2025-07.rur-2025-07.r1`                                                                     |
+| **Database Instance Class** | Define the instance class that specifies the hardware configuration for your Oracle database. This controls CPU, memory, and network performance. Example: `db.m5.large`, `db.t3.medium`. See [AWS detail](https://aws.amazon.com/es/rds/instance-types/). |
 | **Database Storage**        | Specify the amount of storage allocated for the database. Example: 100 GB, 500 GB.                                                                                                                                                                          |
-| **Username**                | Provide the master username for the Oracle database. This is the main user with administrative privileges. Example: admin, root.                                                                                                                            |
+| **Username**                | Provide the master username for the Oracle database. This is the main user with administrative privileges. Example: `oraclemaster`. `admin` is not allowed.                                                                                                 |
 | **Password**                | Password for the master user to access the database.                                                                                                                                                                                                        |
 | **Multi-Availability Zone** | Enable or disable Multi-AZ deployment. This ensures high availability and failover support by replicating the database across multiple availability zones. Recommended for production environments.                                                         |
 | **Automated Backup**        | Configure automated backups for the Oracle database. This ensures data protection by enabling daily snapshots and transaction log backups. Set up the _Backup Retention Period_ and the _Backup Window_. Recommended for production environments.           |

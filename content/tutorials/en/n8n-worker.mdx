@@ -82,7 +82,6 @@ Deploying n8n on a Kubernetes cluster with Sleakops provides enterprise-level sc
 - **GitOps Workflows**: Version control of your n8n infrastructure as code
 - **CI/CD Pipelines**: Automated testing and deployment of n8n configurations
 - **Secret Management**: Integrates with Kubernetes secrets and external secret managers
-- **Network Policies**: Fine-grained network security controls
 
 ## Prerequisite
 
@@ -169,7 +168,7 @@ On this page, we will complete the first form with the following fields:
   />
 </Zoom>
 
-In the second step, we'll configure the web service as **private**:
+In the connection settings, we'll configure the web service as **private**:
 
 **What does this mean?**
 
@@ -190,9 +189,9 @@ If you need to connect to public webhooks (Jira, Slack, Google Drive, etc.), you
   />
 </Zoom>
 
-Continue to step 3, "Service settings," and configure the health check.
+Continue to the section with the service settings and configure the health check.
 
-To do this, simply define the path for the health check, which comes with n8n `/healthz`, and click "Next" until the flow is complete and the web service is created.
+To do this, turn on **Activate Healthcheck Configuration**, set **Path** to `/healthz`, the health check path that comes with n8n, and click **Create Webservice** at the bottom of the form.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
@@ -203,7 +202,7 @@ To do this, simply define the path for the health check, which comes with n8n `/
 
 This health check is important so Kubernetes knows when the service is ready to start delivering HTTP traffic. This is useful for avoiding downtime between deployments or node rotations.
 
-We won't modify the last step of the form, where we define memory, CPU, and scaling conditions, for now; we'll leave it as the platform provides.
+We won't modify the last section of the form, where we define memory, CPU, and scaling conditions, for now; we'll leave it as the platform provides.
 
 ### Creating the n8n Worker
 
@@ -224,7 +223,7 @@ On the worker creation screen, we will need to complete the following fields:
 | Name | Define the name we will give to the worker. In our case, "n8n-worker". |
 | Command | Here we set the command to run the n8n worker: `worker` |
 
-With these fields completed, we will click the "Next" button in the lower right corner and then "Submit," as we do not need to edit anything else.
+With these fields completed, click **Create Worker** at the bottom of the form, as we do not need to edit anything else.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
@@ -296,7 +295,7 @@ Now we proceed to create the PostgreSQL database for n8n data storage:
   />
 </Zoom>
 
-You can switch between "production" and "non-production" environments. This gives you default configuration values ​​in the next step for each environment. For example, in a production environment, it enables multi-A-Z, automatic backups, etc.
+You can switch between "production" and "non-production" environments. This gives you default configuration values ​​in the next step for each environment. For example, a production environment enables automatic backups and deletion protection. Multi-AZ stays off unless you turn on **Database Multi A Z**.
 As an example in this guide, we'll leave it as "non-production."
 
 Just like with Redis, we need to configure the environment variable names as n8n expects. Go to the last step and before clicking submit, change the names to the following:
@@ -389,7 +388,6 @@ Without CI/CD, every change to your code requires:
 With CI/CD configured:
 
 - ✅ Push to `main` → Automatic deployment
-- ✅ Automatic rollback in case of error
 - ✅ Deployment status notifications
 
 ### Setup steps:
@@ -496,4 +494,4 @@ Simple, go to the details of your worker or web service that we created earlier 
 - **Node Affinity**: Schedule workers on appropriate node types (CPU vs. memory-optimized). (You can do this from Sleakops using [Nodepools](/docs/cluster/nodepools))
 - **Pod Disruption Budgets**: Ensures minimum availability during cluster maintenance. (Sleakops already handles this)
 - **Resource Quotas**: Sets appropriate limits to prevent resource exhaustion. (You can do this from Sleakops by defining limits on your Workloads and Nodepools)
-- **Network Policies**: Ensures inter-pod communication. (Sleakops already handles this)
+- **Network Policies**: SleakOps doesn't create network policies for your workloads, so traffic between pods in the cluster isn't restricted.

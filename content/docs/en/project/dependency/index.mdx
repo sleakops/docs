@@ -20,10 +20,13 @@ A Dependency in the context of SleakOps refers to any external infrastructure or
 </summary>
 Here’s the updated list of dependencies included in SleakOps:
   1. **Databases**
-    - **Amazon RDS**: Managed relational databases such as MySQL, PostgreSQL, and others.
+    - **Amazon RDS**: Managed relational databases: MySQL, PostgreSQL, MariaDB and Oracle.
+    - **Amazon Aurora**: Managed databases compatible with MySQL and PostgreSQL.
+    - **Amazon DocumentDB**: Managed document database compatible with MongoDB.
   2. **Caching Services**
     - **Amazon ElastiCache for Redis**: In-memory data store for caching frequently accessed data.
     - **Amazon ElastiCache for Memcached**: In-memory caching service for improved performance and reduced database load.
+    - **Amazon ElastiCache for Valkey**: In-memory data store compatible with Redis.
   3. **Object Storage**
     - **Amazon S3**: Scalable and secure object storage for storing and retrieving any amount of data.
   4. **Search and Analytics**
@@ -31,6 +34,7 @@ Here’s the updated list of dependencies included in SleakOps:
   5. **Message Queuing**
     - **Amazon SQS**: Fully managed message queuing service that enables you to decouple components and enhance application scalability and reliability.
     - **RabbitMQ**: A widely used open-source message broker that facilitates reliable messaging and integration between application components.
+    - **Amazon MSK**: Managed Apache Kafka for streaming data.
 
 These dependencies integrate seamlessly with SleakOps, providing a comprehensive suite of AWS and open-source services to enhance your application's functionality, performance, and scalability.
 
@@ -40,8 +44,10 @@ These dependencies integrate seamlessly with SleakOps, providing a comprehensive
   <summary>
     ### Can I modify dependency configurations after initial setup?
   </summary>
-  Yes, you can update dependency configurations at any time. Make sure to save
-  any changes in the SleakOps interface to apply the updates.
+  Yes, for dependencies created with SleakOps. Make sure to save any changes in
+  the SleakOps interface to apply the updates. You can't edit a dependency while
+  it, or its Var Group, has an operation in progress, and [imported
+  dependencies](/docs/project/dependency/import-dependency) can't be edited.
 </details>
 
 <details>
@@ -55,7 +61,8 @@ These dependencies integrate seamlessly with SleakOps, providing a comprehensive
   <summary>
     ### How do I delete a Dependency?
   </summary>
-  By accessing the *Dependency Listing* and clicking the delete option.
+  By accessing the *Dependency Listing* and clicking the delete option. If the
+  dependency has **Deletion Protection** enabled, disable it first.
 </details>
 
 <details>
@@ -66,7 +73,9 @@ These dependencies integrate seamlessly with SleakOps, providing a comprehensive
   it and all what is related to it will stop working. To solve that SleakOps
   create a Deployment in PENDING_APPROVAL status, that must be run manually ASAP
   to stop the downtime. In case you delete a database, SleakOps will generate a
-  final snapshot before its deletion.
+  final snapshot before its deletion, except for DocumentDB: take your own
+  snapshot in AWS first. If the database has **Deletion Protection** enabled,
+  disable it before you delete the dependency.
 </details>
 
 ## Lets add a Dependency for your Project
@@ -88,13 +97,13 @@ Into the _Left Pane_, access _Dependencies_ option and then, at the top right co
   />
 </Zoom>
 
-### 3. Select the kind of dependency you want to create
+### 3. Complete the initial attributes
 
 In Sleakops all dependecies start with the same step. So, complete these attributes and click _Next_ to continue.
 
 | **Setting** | **Description**                       |
 | ----------- | ------------------------------------- |
-| **Name**    | Identify your Project.                |
+| **Name**    | Identify your Dependency.             |
 | **Project** | Select between the existent projects. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -107,11 +116,16 @@ To move forward choose between the following guides.
 
 [S3 Bucket](/docs/project/dependency/s3bucket-aws).
 [MySQL](/docs/project/dependency/mysql-aws).
+[MariaDB](/docs/project/dependency/mariadb-aws).
+[Oracle](/docs/project/dependency/oracle-aws).
+[Aurora MySQL](/docs/project/dependency/aurora-mysql-aws).
+[Aurora PostgreSQL](/docs/project/dependency/aurora-postgresql-aws).
 [PostgreSQL](/docs/project/dependency/postgresql-aws).
 [Redis](/docs/project/dependency/redis-aws).
 [Memcached](/docs/project/dependency/memcached-aws).
 [OpenSearch](/docs/project/dependency/opensearch-aws).
 [SQS](/docs/project/dependency/sqs-aws).
+[MSK](/docs/project/dependency/msk-aws).
 
 ## Dependency Access
 
@@ -119,7 +133,7 @@ Dependency access refers to the security and connectivity mechanisms that let yo
 
 ### Access Management
 
-#### Automatic Service Account Configuration
+#### Automatic Service Account Configuration {#service-account-role}
 When you create a dependency, SleakOps automatically:
 - **Creates IAM roles** with appropriate permissions for the specific dependency type
 - **Configures service accounts** in your Kubernetes namespace
@@ -142,35 +156,27 @@ For database dependencies (MySQL, PostgreSQL, etc.):
   - You can turn it off or configure your own KMS key when you create it
   - Aurora (PostgreSQL/MySQL) is always encrypted, with no way to opt out
   - If the dependency was created before this improvement shipped, check the specific case: it may not be encrypted
-- **Connection Pooling**: Optimized connection management for better performance
 
 #### Cache Access
 For caching services (Redis, Memcached):
 - **Endpoint Configuration**: Automatically configured in your application's environment
-- **Authentication**: Secure access through IAM roles and service-specific credentials
-- **Network Policies**: Access restricted to authorized workloads only
+- **Authentication**: Redis and Memcached are created without a password, and connections are not encrypted in transit
+- **Network Access**: Anything inside the environment's VPC can reach the cache, not only your own workloads
 
 #### Storage Access
 For storage services (S3, etc.):
-- **Bucket Policies**: Automatically configured with least-privilege access
-- **IAM Permissions**: Service accounts receive only the permissions they need
+- **Permissions**: Granted automatically to your project's workloads
 - **Access Keys**: Managed through AWS IAM roles for greater security
 
 ### Security Best Practices
 
 #### Principle of Least Privilege
-- **Minimal Permissions**: Dependencies receive only the minimum required permissions
-- **Resource-Specific Access**: Access is scoped to specific resources whenever possible
-- **Regular Audits**: SleakOps provides tools to review and audit dependency access
+- **Permissions Scope**: Workloads get permissions per AWS service, not per resource. Use separate AWS accounts for projects that must be isolated from each other
 
 #### Credential Management
-- **Automatic Rotation**: Credentials are rotated automatically when possible
+- **No Automatic Rotation**: SleakOps does not rotate database passwords for you
 - **Secure Storage**: All credentials are stored as Kubernetes secrets
 - **No Hardcoded Secrets**: Applications access dependencies through environment variables
-
-:::info Access Monitoring
-SleakOps provides monitoring and logging capabilities to track dependency access patterns, helping you identify potential security issues and optimize performance.
-:::
 
 :::tip Troubleshooting Access Issues
 If you run into access issues with dependencies:

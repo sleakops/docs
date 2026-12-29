@@ -20,10 +20,13 @@ Una dependencia en el contexto de SleakOps se refiere a cualquier infraestructur
 </summary>
 Aquí está la lista actualizada de dependencias incluidas en SleakOps:
   1. **Bases de Datos**
-    - **Amazon RDS**: Bases de datos relacionales gestionadas como MySQL, PostgreSQL, y otras.
+    - **Amazon RDS**: Bases de datos relacionales gestionadas: MySQL, PostgreSQL, MariaDB y Oracle.
+    - **Amazon Aurora**: Bases de datos gestionadas compatibles con MySQL y PostgreSQL.
+    - **Amazon DocumentDB**: Base de datos de documentos gestionada compatible con MongoDB.
   2. **Servicios de Caché**
     - **Amazon ElastiCache para Redis**: Almacén de datos en memoria para cachear datos frecuentemente accedidos.
     - **Amazon ElastiCache para Memcached**: Servicio de caché en memoria para mejorar el rendimiento y reducir la carga de la base de datos.
+    - **Amazon ElastiCache para Valkey**: Almacén de datos en memoria compatible con Redis.
   3. **Almacenamiento de Objetos**
     - **Amazon S3**: Almacenamiento de objetos escalable y seguro para almacenar y recuperar cualquier cantidad de datos.
   4. **Búsqueda y Análisis**
@@ -31,6 +34,7 @@ Aquí está la lista actualizada de dependencias incluidas en SleakOps:
   5. **Colas de Mensajes**
     - **Amazon SQS**: Servicio de colas de mensajes completamente gestionado que permite desacoplar componentes y mejorar la escalabilidad y confiabilidad de las aplicaciones.
     - **RabbitMQ**: Un broker de mensajes de código abierto ampliamente utilizado que facilita la mensajería confiable y la integración entre componentes de aplicaciones.
+    - **Amazon MSK**: Apache Kafka gestionado para datos en streaming.
 
 Estas dependencias se integran perfectamente con SleakOps, proporcionando un conjunto completo de servicios de AWS y de código abierto para mejorar la funcionalidad, el rendimiento y la escalabilidad de tu aplicación.
 </details>
@@ -39,7 +43,7 @@ Estas dependencias se integran perfectamente con SleakOps, proporcionando un con
 <summary>
 ### ¿Puedo modificar la configuración de una dependencia después de la configuración inicial?
 </summary>
-Sí, puedes actualizar la configuración de las dependencias en cualquier momento. Asegúrate de guardar los cambios en la interfaz de SleakOps para aplicarlos.
+Sí, en las dependencias creadas con SleakOps. Asegúrate de guardar los cambios en la interfaz de SleakOps para aplicarlos. No puedes editar una dependencia mientras ella, o su Var Group, tiene una operación en curso, y las [dependencias importadas](/docs/project/dependency/import-dependency) no se pueden editar.
 </details>
 
 <details>
@@ -53,7 +57,7 @@ Por el momento, esto no es posible; necesitas una dependencia para cada proyecto
 <summary>
 ### ¿Cómo elimino una dependencia?
 </summary>
-Accede a la sección *Dependency Listing* y haz clic en la opción de eliminar.
+Accede a la sección *Dependency Listing* y haz clic en la opción de eliminar. Si la dependencia tiene **Deletion Protection** activado, desactívalo primero.
 </details>
 
 <details>
@@ -61,7 +65,7 @@ Accede a la sección *Dependency Listing* y haz clic en la opción de eliminar.
 ### ¿Qué sucede cuando elimino una dependencia?
 </summary>
 Al eliminar una dependencia, SleakOps eliminará toda la información relacionada con ella, y todo lo que dependa de esta dejará de funcionar. Para resolver esto, SleakOps crea un Deployment con el estado PENDING_APPROVAL, que debe ejecutarse manualmente lo antes posible para evitar tiempos de inactividad.  
-En caso de eliminar una base de datos, SleakOps generará una instantánea final antes de su eliminación.
+En caso de eliminar una base de datos, SleakOps generará una instantánea final antes de su eliminación, excepto en DocumentDB: toma primero tu propio snapshot en AWS. Si la base de datos tiene **Deletion Protection** activado, desactívalo antes de eliminar la dependencia.
 </details>
 
 ## Agregar una dependencia a tu proyecto
@@ -88,7 +92,7 @@ En SleakOps, todas las dependencias comienzan con los mismos pasos. Completa los
 
 | **Configuración** | **Descripción** |
 | --- | --- |
-| **Nombre** | Identifica tu proyecto. |
+| **Nombre** | Identifica tu dependencia. |
 | **Proyecto** | Selecciona entre los proyectos existentes. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -103,11 +107,16 @@ Para continuar, elige entre las siguientes guías:
 
 [S3 Bucket](/docs/project/dependency/s3bucket-aws).  
 [MySQL](/docs/project/dependency/mysql-aws).  
+[MariaDB](/docs/project/dependency/mariadb-aws).  
+[Oracle](/docs/project/dependency/oracle-aws).  
+[Aurora MySQL](/docs/project/dependency/aurora-mysql-aws).  
+[Aurora PostgreSQL](/docs/project/dependency/aurora-postgresql-aws).  
 [PostgreSQL](/docs/project/dependency/postgresql-aws).  
 [Redis](/docs/project/dependency/redis-aws).  
 [Memcached](/docs/project/dependency/memcached-aws).  
 [OpenSearch](/docs/project/dependency/opensearch-aws).  
-[SQS](/docs/project/dependency/sqs-aws).
+[SQS](/docs/project/dependency/sqs-aws).  
+[MSK](/docs/project/dependency/msk-aws).
 
 ## Acceso a Dependencias
 
@@ -115,7 +124,7 @@ El acceso a dependencias se refiere a los mecanismos de seguridad y conectividad
 
 ### Gestión de Acceso
 
-#### Configuración Automática de Service Account
+#### Configuración Automática de Service Account {#service-account-role}
 Cuando creas una dependencia, SleakOps automáticamente:
 - **Crea roles IAM** con permisos apropiados para el tipo específico de dependencia
 - **Configura service accounts** en tu namespace de Kubernetes
@@ -138,35 +147,27 @@ Para dependencias de base de datos (MySQL, PostgreSQL, etc.):
   - Podés desactivarla o configurar tu propia KMS key al crearla
   - Aurora (PostgreSQL/MySQL) siempre está encriptada, sin opción de desactivarlo
   - Si la dependencia ya existía antes de esta mejora, verificá el caso puntual: puede no estar encriptada
-- **Connection Pooling**: Gestión optimizada de conexiones para mejor rendimiento
 
 #### Acceso a Cache
 Para servicios de caché (Redis, Memcached):
 - **Configuración de Endpoint**: Configurada automáticamente en el entorno de tu aplicación
-- **Autenticación**: Acceso seguro a través de roles IAM y credenciales específicas del servicio
-- **Políticas de Red**: Acceso restringido solo a cargas de trabajo autorizadas
+- **Autenticación**: Redis y Memcached se crean sin contraseña, y las conexiones no se encriptan en tránsito
+- **Acceso de Red**: Todo lo que esté dentro de la VPC del entorno puede llegar al caché, no solo tus cargas de trabajo
 
 #### Acceso a Almacenamiento
 Para servicios de almacenamiento (S3, etc.):
-- **Políticas de Bucket**: Configuradas automáticamente con acceso de menor privilegio
-- **Permisos IAM**: Las service accounts reciben solo los permisos necesarios
+- **Permisos**: Se otorgan automáticamente a los workloads de tu proyecto
 - **Access Keys**: Gestionadas a través de roles IAM de AWS para mayor seguridad
 
 ### Mejores Prácticas de Seguridad
 
 #### Principio de Menor Privilegio
-- **Permisos Mínimos**: Las dependencias reciben solo los permisos mínimos requeridos
-- **Acceso Específico de Recursos**: El acceso se limita a recursos específicos cuando es posible
-- **Auditorías Regulares**: SleakOps proporciona herramientas para revisar y auditar el acceso a dependencias
+- **Alcance de los permisos**: Los workloads reciben permisos por servicio de AWS, no por recurso. Usa cuentas de AWS separadas para los proyectos que deban estar aislados entre sí
 
 #### Gestión de Credenciales
-- **Rotación Automática**: Las credenciales se rotan automáticamente cuando es posible
+- **Sin Rotación Automática**: SleakOps no rota las contraseñas de las bases de datos por ti
 - **Almacenamiento Seguro**: Todas las credenciales se almacenan como secrets de Kubernetes
 - **Sin Secrets Hardcodeados**: Las aplicaciones acceden a dependencias a través de variables de entorno
-
-:::info Monitoreo de Acceso
-SleakOps proporciona capacidades de monitoreo y logging para rastrear patrones de acceso a dependencias, ayudándote a identificar posibles problemas de seguridad y optimizar el rendimiento.
-:::
 
 :::tip Resolución de Problemas de Acceso
 Si encuentras problemas de acceso con dependencias:

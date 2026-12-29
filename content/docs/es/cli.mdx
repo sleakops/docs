@@ -14,7 +14,7 @@ import TabItem from '@theme/TabItem';
 ## Optimiza tu CI/CD con la CLI de SleakOps
 
 La CLI de SleakOps es un paquete de Python diseñado para simplificar tus flujos de trabajo de CI/CD.
-Con solo dos subcomandos sencillos, puedes crear compilaciones y desplegar tus aplicaciones con facilidad, garantizando un proceso de desarrollo fluido y eficiente.
+Con sus dos subcomandos principales, `build` y `deploy`, puedes crear compilaciones y desplegar tus aplicaciones con facilidad, garantizando un proceso de desarrollo fluido y eficiente.
 Para comenzar, simplemente instala SleakOps usando pip:
 
 ```plain
@@ -23,8 +23,8 @@ pip install sleakops
 
 ### 1. Autenticación
 
-Para autenticarte con el SleakOps CLI, necesitas una API_KEY. Puedes obtener esta clave desde la [consola <FiExternalLink/>](https://console.sleakops.com/settings/apikey) haciendo clic en Generar API-Key.
-Cada empresa puede tener solo una API_KEY activa a la vez. Si solicitas una nueva API_KEY, la antigua será revocada automáticamente. En la página se muestran las claves de la empresa y quién las generó.
+Para autenticarte con el SleakOps CLI, necesitas una API_KEY. Puedes obtener esta clave desde la [consola <FiExternalLink/>](https://console.sleakops.com/settings/apikey) haciendo clic en **Generate API-Key**.
+Una empresa puede tener hasta dos API keys activas; con dos, el botón **Generate API-Key** queda deshabilitado. Generar una clave nueva no revoca la anterior. Para rotar una clave, por ejemplo si se filtró, genera la nueva y luego revoca tú la anterior con el ícono de eliminar de su fila (**Confirm API Key Revocation**): hasta que lo hagas, la clave anterior sigue funcionando. En la página se muestran las claves de la empresa y quién las generó.
 
 Una vez que tengas tu API_KEY, puedes usarla como argumento al ejecutar comandos de SleakOps o configurarla como una variable de entorno llamada SLEAKOPS_KEY.
 
@@ -53,7 +53,7 @@ Además, puedes añadir un **commit** para compilar un commit anterior, una **ta
 
 También puedes indicar si el comando **espera** a que el build termine.
 
-Puedes definir un **timeout** (en minutos) para un build. Este es el tiempo de vida máximo del build en el backend: si el build tarda más, SleakOps lo detiene y lo marca como fallido, de modo que un build colgado no se queda corriendo para siempre. El valor por defecto es **180 minutos**, y todo build queda acotado aunque no lo pases. Cuando además usas **wait**, `--timeout` también limita cuánto observa la CLI al build. El valor por defecto de la CLI se puede configurar mediante la variable de entorno `BUILD_TIMEOUT_MINUTES`.
+Puedes definir un **timeout** (en minutos) para un build. Este es el tiempo de vida máximo del build en el backend: si el build tarda más, SleakOps lo detiene y lo marca como fallido, de modo que un build colgado no se queda corriendo para siempre. El valor por defecto es **180 minutos**, y todo build queda acotado aunque no lo pases. El paso de construcción de un build con Dockerfile tiene además su propio límite, de **60 minutos** por defecto, que `--timeout` no aumenta. Cuando además usas **wait**, `--timeout` también limita cuánto observa la CLI al build. El valor por defecto de la CLI se puede configurar mediante la variable de entorno `BUILD_TIMEOUT_MINUTES`.
 
 | **Opción**              | **Descripción**                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |

@@ -29,11 +29,13 @@ You should use Amazon S3 when you need:
 To create a backup of your S3 bucket data, follow these steps:
   1. **Ensure Admin Access**: Verify that you have admin access to the AWS account where the S3 bucket is located.
   2. **Install AWS CLI**: Ensure AWS CLI is installed on your local machine. For installation instructions, refer to the [official AWS CLI documentation <FiExternalLink/>](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
-  3. **Configure AWS CLI**: Ensure that your Access and Secret keys are configured in the default profile. If they are under a different profile, use the `--profile PROFILE_NAME` option with the commands.
-  4. **Run Backup Commands**: ```sh
-  aws sts assume-role --role-arn arn:aws:iam::ACCOUNT_ID:role/SleakopsAdminRole
-
-  aws s3 sync s3://BUCKET_NAME /path/to/local/directory```
+  3. **Configure AWS CLI**: Ensure that your Access and Secret keys are configured in the default profile. If they are under a different profile, use that profile name instead of `default` in step 4.
+  4. **Run Backup Commands**:
+  ```sh
+  aws configure set profile.sleakops-admin.role_arn arn:aws:iam::ACCOUNT_ID:role/SleakopsAdminRole
+  aws configure set profile.sleakops-admin.source_profile default
+  aws s3 sync s3://BUCKET_NAME /path/to/local/directory --profile sleakops-admin
+  ```
   
   Replace ACCOUNT_ID, BUCKET_NAME, and /path/to/local/directory with your specific details.
 </details>
@@ -42,7 +44,7 @@ To create a backup of your S3 bucket data, follow these steps:
 <summary>
 ### Does SleakOps create Variable Groups for S3 dependencies?
 </summary>
-Yes, when you configure an S3 bucket in SleakOps, it will automatically create a Variable Group. This securely stores the access keys and other sensitive information needed to manage and interact with your S3 bucket.
+Yes, when you configure an S3 bucket in SleakOps, it will automatically create a Variable Group. It holds the bucket ARN, name and domain name (and the CloudFront domain when CloudFront is enabled). It does not contain access keys: your project's workloads get access to the bucket through IAM permissions.
 </details>
 
 <details>
@@ -71,20 +73,35 @@ Amazon CloudFront is a Content Delivery Network (CDN) that speeds up the deliver
 <summary>
 ### Can I use a custom domain name with CloudFront?
 </summary>
-Yes, SleakOps allows you to set a custom alias (subdomain) for your CloudFront distribution. For example, you could use `cdn.mydomain.com` as the URL for your CloudFront distribution instead of the default CloudFront URL.
+Yes, SleakOps allows you to set a custom alias (subdomain) for your CloudFront distribution. Enter only the label, for example `static`: it creates that subdomain under your Environment domain, instead of the default CloudFront URL. The alias is only available with CloudFront enabled and when your provider region is `us-east-1`.
 </details>
 
 <details>
 <summary>
 ### What is a Custom Header in CloudFront?
 </summary>
-Custom Headers allow you to include additional information in every request that CloudFront makes to your S3 bucket. This feature provides more control over how your S3 content is accessed and delivered by attaching specific metadata to the requests.  
-SleakOps allows you to define custom headers for CloudFront, which will be included in all requests sent to your S3 bucket. This is useful for adding security measures, managing permissions, or tracking requests.  
+Custom Headers are added to the responses CloudFront sends to your visitors (browsers or other clients). They are not sent to your S3 bucket.  
+You can use them for things like security or caching headers. Anyone who requests your content can read them, so never put secrets in them.  
 ```
 custom_headers:  
   - key: "X-Custom-Header"  
     value: "MyCustomValue"
 ```  
+</details>
+
+<details>
+<summary>
+### How do I copy the data of an existing bucket into my new one?
+</summary>
+Create the S3 dependency, open its detail and choose one of these actions. They are enabled per company:
+
+- **Import Bucket**: copies the files of another bucket. Good for most cases.
+- **AWS DataSync**: uses the AWS DataSync service. Better for large volumes of data.
+
+Then:
+1. Enter the name of the source bucket (and its region for AWS DataSync) and click **Next**.
+2. Follow the prerequisites on screen. SleakOps gives you the permissions the source account needs, with a link to create them with CloudFormation. If the source bucket uses KMS encryption, it needs extra permissions.
+3. Tick **I have completed all the prerequisites** and click **Run job**. Follow its progress in *Jobs*.
 </details>
 
 ## Set up your S3 Bucket
@@ -101,10 +118,13 @@ When adding an S3 bucket as a dependency in SleakOps, you will be required to co
 | --- | --- |
 | **S3 Access Control List (ACL)** | Specifies the level of access for the S3 bucket and its contents. Options:  `private`, `public-read`, `public-read-write`, `aws-exec-read`, `authenticated-read`, `log-delivery-write` |
 | **Enable CloudFront** | Allows you to enable Amazon CloudFront, a CDN for delivering S3 bucket content globally. |
-| **Alias** | The alias for the S3 bucket or CloudFront distribution (e.g., `cdn.mydomain.com`). |
+| **Alias** | Subdomain label for the CloudFront distribution (e.g., `static`), created under your Environment domain. Only letters, numbers, `_` and `-`. Requires CloudFront enabled and a provider in `us-east-1`. |
 | **Price Class** | Defines the set of global CloudFront edge locations used to serve content. Options: `Use all edge locations (best performance)`, `Use North America`, `Europe`, `Asia`, `Middle East`, and `Africa`, `Use only North America and Europe`.  Check [AWS Price Class <FiExternalLink/>](https://aws.amazon.com/cloudfront/pricing/). |
-| **Custom Headers** | Custom headers that CloudFront includes in all requests sent to the S3 bucket. - Key: The header key, such as `X-Custom-Header`. - Value: The value you wish to assign to the header, like `MyCustomValue`. |
-| **Override** | Specify whether CloudFront should override existing headers in requests from the origin. |
+| **Custom Headers** | Headers that CloudFront adds to the responses it sends to visitors. Anyone can read them. - Key: The header key, such as `X-Custom-Header`. - Value: The value you wish to assign to the header, like `MyCustomValue`. |
+| **Override** | Specify whether the header replaces one with the same name in the response from the S3 bucket. |
+| **Enable Versioning** | Keeps the previous versions of each object, so you can recover one that was overwritten or deleted. It can't be changed after creation. |
+| **Enable Intelligent-Tiering** | Moves objects you rarely use to cheaper storage. **Archive Tier Days** (90 or more) and **Deep Archive Tier Days** (180 or more) set when. Objects in those archive tiers must be restored before you can read them. |
+| **Enable KMS Encryption** | Encrypts the objects with a key managed by AWS KMS. |
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img

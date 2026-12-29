@@ -12,15 +12,11 @@ import { FiExternalLink } from "react-icons/fi";
 One critical aspect of working with SleakOps is ensuring proper domain delegation. Domain delegation is essential for seamless integration and functionality, as it determines how your domains and subdomains are managed and how they interact with your AWS environment.
 Depending on your specific needs, there are several scenarios for domain delegation with SleakOps:
 
-#### 1. Navigate to the providers section
+#### 1. Delegating the Main Domain
 
 This is the simplest option, where the NS record of the main domain is pointed to your AWS Hosted Zone. All subdomains will be handled automatically, ensuring effortless management.
 
 #### 2. Delegating Only Subdomains
-
-If you prefer to keep your principal domain managed by your current DNS provider—perhaps because it hosts core services like email—this option allows you to delegate only the necessary subdomains. You'll need to set the NS records for each subdomain you wish to delegate.
-
-#### 2. No Delegation of Main Domain or Subdomains
 
 If you prefer to keep your principal domain managed by your current DNS provider—perhaps because it hosts core services like email—this option allows you to delegate only the necessary subdomains. You'll need to set the NS records for each subdomain you wish to delegate.
 
@@ -35,10 +31,16 @@ In this case, you maintain full control over your domain and subdomains, without
 
 If you want to use a domain other than the principal one or have multiple domains pointing to the same service, you'll need to create an ALIAS:
 
-- If the ALIAS belongs to a domain managed by SleakOps, it will be handled automatically.
+- If the ALIAS is one level below a domain managed by SleakOps in the same account, it will be handled automatically.
 - If not, you'll need to manually create:
   - A CNAME record to validate the SSL Certificate.'
   - An additional record for each ALIAS.
+
+Some limits apply to the domains you enter:
+
+- The last part of the domain can have up to 6 letters (`.com`, `.io`, `.dev`).
+- An alias can't be a wildcard (`*.yourdomain.com`): create one alias per subdomain.
+- The name of an alias can't be changed: delete it and create it again.
 
 By understanding and applying the appropriate domain delegation strategy for your environment, you can ensure that SleakOps integrates smoothly with your AWS infrastructure, providing optimal performance and security.
 
@@ -57,8 +59,9 @@ SleakOps provides a detailed information regarding domains, subdomains and alias
 To access it, there are are different ways, based on what you need to do:
 
 #### If you want to delegate your main domain
-  a. Access the Dashboard and look for the domain widget.
-  b. Click on the desired domain to display the detail. 
+  a. Access the Dashboard and look for the **Domain** widget.
+  b. If your domain shows **No Hosted Zone**, click **Create** and confirm (you need the admin role). This creates its hosted zone.
+  c. Click on the desired domain to display the detail. 
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img
@@ -68,8 +71,8 @@ To access it, there are are different ways, based on what you need to do:
 </Zoom>
 
 #### To delegate an environment’s subdomain
-  a. Access the Environment’s list and select an Environment. 
-  b. Click on the Cloud icon to display the domain detail.
+  a. Access the Environment’s list. 
+  b. In the **Domain** column of the Environment, click **Detail** (or **Setup domain** while its setup is pending) to display the domain detail.
 
 
 #### Create an Alias for a web service workload and delegate it 
@@ -98,9 +101,10 @@ To access it, there are are different ways, based on what you need to do:
 - Locate the DNS settings for your domain.
 - Replace the existing records with the ones provided.
 
-### 3. Update Name Servers with Domain Registrar
+### 3. Verify the Delegation
 - It may take some time for the DNS changes to propagate globally (usually within a few hours).
 - SleakOps periodically checks it but, if you want to manually verify it, you can click the yellow button _Check Delegation_  to trigger the process. 
+- If your domain has a CAA record that doesn't allow Amazon, the certificate can't be issued. SleakOps shows you the record to add in the domain detail (`0 issue "amazon.com"`): create it in your DNS and check again.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
 <img

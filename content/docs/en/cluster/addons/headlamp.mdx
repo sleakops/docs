@@ -9,7 +9,7 @@ import { FiExternalLink } from "react-icons/fi";
 
 # Headlamp
 
-[Headlamp <FiExternalLink/>](https://headlamp.dev/docs/latest/) is an Addon that gives you a web-based UI for browsing and managing the Kubernetes resources of your Cluster — Pods, Deployments, Nodes, Namespaces, ConfigMaps, Events and more — without leaving the browser. SleakOps deploys Headlamp inside the Cluster, exposes it behind the SleakOps VPN, and issues a short-lived access token that mirrors the permissions of the logged-in SleakOps user.
+[Headlamp <FiExternalLink/>](https://headlamp.dev/docs/latest/) is an Addon that gives you a web-based UI for browsing and managing the Kubernetes resources of your Cluster — Pods, Deployments, Nodes, Namespaces, ConfigMaps, Events and more — without leaving the browser. SleakOps deploys Headlamp inside the Cluster, exposes it behind the SleakOps VPN, and issues an expiring access token that mirrors the permissions of the logged-in SleakOps user.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
   <img
@@ -71,7 +71,7 @@ Once Headlamp is installed the Cluster card shows a small Headlamp icon next to 
 Click that icon to open the **Headlamp Access** dialog. The dialog walks you through three steps:
 
 1. **Connect to the VPN.** Headlamp lives behind the Cluster network. Use the **Get Pritunl Credentials** button to fetch the VPN profile if you do not have it yet.
-2. **Get the access token.** SleakOps generates a fresh token bound to your user. You will see a green checkmark once the token is ready.
+2. **Get the access token.** SleakOps gives you an access token bound to your user. You will see a green checkmark once the token is ready.
 3. **Open Headlamp.** Click **Open Headlamp** to launch the dashboard in a new tab, then paste the token in the **ID token** field shown on the Headlamp login screen.
 
 <Zoom overlayBgColorEnd="rgba(255, 255, 255, 0.8)">
@@ -95,9 +95,9 @@ If the token is generated but the dashboard does not load, the VPN connection is
 <summary>
 ### How long is the access token valid?
 </summary>
-The token is **short-lived**. It is issued on demand each time you open the access dialog and expires after a short window — long enough to complete a debugging session, short enough that an accidentally shared token cannot be used indefinitely.
+The token lasts **24 hours** by default. Until it expires, opening the access dialog again shows you the same token, so treat it as a password and don't share it.
 
-If your Headlamp session starts returning authentication errors, close the dashboard tab, reopen the access dialog from the SleakOps console, copy the new token and paste it again. SleakOps will mint a fresh one without any extra steps.
+If your Headlamp session starts returning authentication errors because the token expired, close the dashboard tab, reopen the access dialog from the SleakOps console, copy the new token and paste it again.
 </details>
 
 <details>
