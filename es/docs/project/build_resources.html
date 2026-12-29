@@ -13,8 +13,8 @@
 
 <link rel="alternate" type="application/rss+xml" href="/es/changelog/rss.xml" title="SleakOps Documentation RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/es/changelog/atom.xml" title="SleakOps Documentation Atom Feed"><link rel="stylesheet" href="/es/assets/css/styles.d6e8485f.css">
-<script src="/es/assets/js/runtime~main.3484fb8f.js" defer="defer"></script>
-<script src="/es/assets/js/main.db87f4e1.js" defer="defer"></script>
+<script src="/es/assets/js/runtime~main.725361c5.js" defer="defer"></script>
+<script src="/es/assets/js/main.1374dea8.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -27,7 +27,7 @@
 <p>Accede a la configuración de Recursos de Deploy Build:</p>
 <ol>
 <li class="">Navega a <strong>Proyecto</strong> → <strong>Configuración</strong></li>
-<li class="">Selecciona <strong>Deploy Build Resources</strong> del menú de configuración</li>
+<li class="">Selecciona <strong>Deploy and Build Resources</strong> del menú de configuración</li>
 <li class="">Configura los valores de recursos según los requisitos de tu proyecto</li>
 <li class="">Haz clic en <strong>Save</strong> para aplicar los cambios</li>
 </ol>
@@ -52,10 +52,10 @@
 <li class="">Asegúrate de que tu clúster tenga recursos suficientes para acomodar las asignaciones solicitadas</li>
 </ul></div></div>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="faqs">FAQs<a href="#faqs" class="hash-link" aria-label="Enlace directo al FAQs" title="Enlace directo al FAQs" translate="no">​</a></h2>
-<details class="details_lb9f alert alert--info details_b_Ee" data-collapsed="true"><summary><h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="qué-sucede-si-mi-build-o-deployment-excede-los-recursos-configurados">¿Qué sucede si mi build o deployment excede los recursos configurados?<a href="#qué-sucede-si-mi-build-o-deployment-excede-los-recursos-configurados" class="hash-link" aria-label="Enlace directo al ¿Qué sucede si mi build o deployment excede los recursos configurados?" title="Enlace directo al ¿Qué sucede si mi build o deployment excede los recursos configurados?" translate="no">​</a></h3></summary><div><div class="collapsibleContent_i85q"><div class="theme-admonition theme-admonition-info admonition_xJq3 alert alert--info"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z"></path></svg></span>Revisa los Logs Primero</div><div class="admonitionContent_BuS1"><p>Antes de ajustar recursos, siempre revisa tus logs de build y deployment para confirmar que las restricciones de recursos son la causa real del fallo. Busca mensajes de error específicos como <code>OOMKilled</code> o indicadores de límites de recursos.</p></div></div><p>Cuando un proceso de build o deployment consume más CPU o memoria que los valores de solicitud configurados, el Pod que ejecuta el proceso puede ser terminado por Kubernetes antes de completarse. Esto resulta en:</p><ul>
+<details class="details_lb9f alert alert--info details_b_Ee" data-collapsed="true"><summary><h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="qué-sucede-si-mi-build-o-deployment-excede-los-recursos-configurados">¿Qué sucede si mi build o deployment excede los recursos configurados?<a href="#qué-sucede-si-mi-build-o-deployment-excede-los-recursos-configurados" class="hash-link" aria-label="Enlace directo al ¿Qué sucede si mi build o deployment excede los recursos configurados?" title="Enlace directo al ¿Qué sucede si mi build o deployment excede los recursos configurados?" translate="no">​</a></h3></summary><div><div class="collapsibleContent_i85q"><div class="theme-admonition theme-admonition-info admonition_xJq3 alert alert--info"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z"></path></svg></span>Revisa los Logs Primero</div><div class="admonitionContent_BuS1"><p>Antes de ajustar recursos, siempre revisa tus logs de build y deployment para confirmar que las restricciones de recursos son la causa real del fallo. Busca mensajes de error específicos como <code>OOMKilled</code> o indicadores de límites de recursos.</p></div></div><p>Cada proceso de build o deployment tiene un límite del 130% de la solicitud configurada (200% en los builds que usan Buildpacks). Si necesita más memoria que ese límite, Kubernetes termina el Pod que lo ejecuta (<code>OOMKilled</code>); la CPU por encima del límite se restringe (throttling), lo que lo hace más lento pero no lo termina. Un Pod terminado resulta en:</p><ul>
 <li class=""><strong>Builds fallidos</strong>: El proceso de build se detiene a mitad de ejecución y no logra producir una imagen Docker</li>
 <li class=""><strong>Deployments fallidos</strong>: El proceso de deployment se interrumpe y no se completa exitosamente</li>
-<li class=""><strong>Mensajes de error</strong>: Verás errores indicando que el Pod fue terminado debido a restricciones de recursos (OOMKilled para memoria o throttling de CPU)</li>
+<li class=""><strong>Mensajes de error</strong>: Verás errores indicando que el Pod fue terminado debido a restricciones de recursos (OOMKilled para memoria)</li>
 </ul><p>Este es un problema común cuando se trabaja con:</p><ul>
 <li class="">Bases de código grandes que requieren memoria significativa durante la compilación</li>
 <li class="">Procesos de build complejos con múltiples dependencias</li>
@@ -63,7 +63,7 @@
 </ul></div></div></details>
 <details class="details_lb9f alert alert--info details_b_Ee" data-collapsed="true"><summary><h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="cómo-aumento-los-recursos-de-build-y-deployment">¿Cómo aumento los recursos de build y deployment?<a href="#cómo-aumento-los-recursos-de-build-y-deployment" class="hash-link" aria-label="Enlace directo al ¿Cómo aumento los recursos de build y deployment?" title="Enlace directo al ¿Cómo aumento los recursos de build y deployment?" translate="no">​</a></h3></summary><div><div class="collapsibleContent_i85q"><p>Si estás experimentando fallos en builds o deployments debido a restricciones de recursos, puedes aumentar los recursos asignados:</p><ol>
 <li class="">Navega a <strong>Proyecto</strong> → <strong>Configuración</strong> en la interfaz de SleakOps</li>
-<li class="">Selecciona <strong>Deploy Build Resources</strong> del menú de configuración</li>
+<li class="">Selecciona <strong>Deploy and Build Resources</strong> del menú de configuración</li>
 <li class="">Aumenta los valores para el recurso que está causando problemas:<!-- -->
 <ul>
 <li class=""><strong>Build Request CPU</strong>: Aumenta si los builds son lentos o sufren throttling de CPU</li>
