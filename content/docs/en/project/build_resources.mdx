@@ -32,6 +32,13 @@ Configure the resources allocated during the build process:
 
 - **Build Request CPU**: Specifies the CPU allocation for build processes (measured in millicores)
 - **Build Request Memory**: Specifies the memory allocation for build processes (measured in GiB)
+- **Build Storage**: Disk size of each node that runs builds, from 20 to 1024 GB (20 by default). Increase it if your builds run out of disk space
+
+:::info
+**Build Storage** is a setting of the cluster's build node pool (`sleakops-build-arm64` or `sleakops-build-amd64`, depending on the architecture of your project). Every project of the cluster that builds on that node pool shares it. You can also change it in the [node pool settings](/docs/cluster/nodepools/managing-nodepool).
+
+New build nodes use the new size. The ones that are running keep theirs until they finish their builds. You can't change it while the cluster is off or being updated. This field isn't available on imported clusters.
+:::
 
 ### Deploy Request Resources
 
@@ -84,6 +91,7 @@ If you're experiencing build or deployment failures due to resource constraints,
 3. Increase the values for the resource that's causing issues:
    - **Build Request CPU**: Increase if builds are slow or CPU-throttled
    - **Build Request Memory**: Increase if builds fail with OOMKilled errors
+   - **Build Storage**: Increase if builds fail with "no space left on device"
    - **Deploy Request CPU**: Increase if deployments are slow
    - **Deploy Request Memory**: Increase if deployments fail during the process
 4. Click **Save** to apply the changes
